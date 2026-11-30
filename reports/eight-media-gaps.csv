@@ -3601,9 +3601,9 @@ series_game_of_thrones,مسلسل صراع العروش (Game of Thrones),series
 series_game_of_thrones,مسلسل صراع العروش (Game of Thrones),series_game_of_thrones_more_q22_600,600,ما اسم الملك المجنون والد دينيريس؟,إيريس الثاني تارغارين,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
 series_game_of_thrones,مسلسل صراع العروش (Game of Thrones),series_game_of_thrones_more_q23_600,600,ما اسم الفارس الذي قتل الملك المجنون؟,جيمي لانيستر,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
 series_game_of_thrones,مسلسل صراع العروش (Game of Thrones),series_game_of_thrones_more_q24_600,600,من أصبح ملك الممالك في نهاية مسلسل صراع العروش؟,بران ستارك,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
-series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q17_600,600,ما رقم «فيكنا» الأصلي في مختبر هوكينز؟,001,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
-series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q21_600,600,ما اسم أخت لوكاس الصغيرة؟,إريكا سنكلير,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
-series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q22_600,600,ما اسم والدة مايك؟,كارين ويلر,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
+series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q17_600,600,ما رقم «فيكنا» الأصلي في مختبر هوكينز؟,001,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,ما تأكدت صورة توضح الإجابة
+series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q21_600,600,ما اسم أخت لوكاس الصغيرة؟,إريكا سنكلير,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,ما تأكدت صورة توضح الإجابة
+series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q22_600,600,ما اسم والدة مايك؟,كارين ويلر,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,ما تأكدت صورة توضح الإجابة
 anime_one_piece,أنمي ون بيس,anime_one_piece_more_q11_400,400,ما اسم جد لوفي نائب الأدميرال؟,مونكي دي غارب,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
 anime_one_piece,أنمي ون بيس,anime_one_piece_more_q12_400,400,ما اسم والد لوفي قائد الجيش الثوري؟,مونكي دي دراغون,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
 anime_one_piece,أنمي ون بيس,anime_one_piece_more_q19_600,600,ما اسم الجزيرة التي حكمها كايدو؟,وانو,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
@@ -11527,3 +11527,13 @@ series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_gam
 series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q14_400,400,في أي عام عُرض الموسم الأول؟,2021م,image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,ما تأكدت صورة توضح الإجابة
 series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q17_600,600,ما اسم الجائزة الكبرى التي حصل عليها لي جونغ جاي عام 2022 كأول آسيوي؟,جائزة إيمي لأفضل ممثل في مسلسل درامي,image,,ما تأكدت صورة توضح الإجابة
 series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q24_600,600,في أي عام صدر الموسم الثاني من «لعبة الحبار»؟,2024م,image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,ما تأكدت صورة توضح الإجابة
+series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q2_200,200,ما اسم صديق مايك الذي يعاني من نقص الأسنان؟,داستن هندرسون,image,,ما تأكدت صورة توضح الإجابة
+series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q3_200,200,ما اسم الأم التي تتواصل مع ابنها عبر أضواء عيد الميلاد؟,جويس بايرز,image,,ما تأكدت صورة توضح الإجابة
+series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q4_200,200,على أي منصة يُعرض «سترينجر ثينغز»؟,نتفليكس,image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,
+series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q5_200,200,ما اسم الشاب الذي يحمي الأطفال بمضرب بيسبول فيه مسامير؟,ستيف هارينغتون,image,,ما تأكدت صورة توضح الإجابة
+series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q8_200,200,في أي ولاية أمريكية تقع مدينة هوكينز الخيالية؟,إنديانا,image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,
+series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q10_400,400,ما اسم شقيق ويل الأكبر؟,جوناثان بايرز,image,,ما تأكدت صورة توضح الإجابة
+series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q11_400,400,ما اسم صديق مايك الذي يستخدم المقلاع؟,لوكاس سنكلير,image,,ما تأكدت صورة توضح الإجابة
+series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q13_400,400,ما اسم الفتاة التي تعمل في محل المثلجات مع ستيف؟,روبن,image,,ما تأكدت صورة توضح الإجابة
+series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q23_600,600,ما اسم الموسيقي ذو الشعر الطويل الذي عزف «ماستر أوف بابتس» في العالم المقلوب؟,إدي مانسون,image,,ما تأكدت صورة توضح الإجابة
+series_stranger_things,مسلسل سترينجر ثينغز (Stranger Things),series_stranger_things_more_q24_600,600,ما اسم صديقة نانسي التي اختفت في الموسم الأول؟,باربرا هولاند (بارب),image,,ما تأكدت صورة توضح الإجابة
