@@ -3586,8 +3586,8 @@ series_friends_photo_trial,مسلسل فريندز (تجربة الصور),serie
 series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q10_400,400,من هي زوجة روس الأولى التي اكتشف أنها تحب النساء؟,كارول,image,,ما تأكدت صورة توضح الإجابة
 series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q11_400,400,مع من تزوجت فيبي في النهاية؟,مايك هانيغان,image,,ما تأكدت صورة توضح الإجابة
 series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q13_400,400,ما اسم الشخصية التي تُعرف بضحكتها المزعجة وعبارة «Oh. My. God»؟,جانيس,image,,ما تأكدت صورة توضح الإجابة
-series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q6_200,200,ما اسم شخصية العجوز «اللاعب 001»؟,أو إيل نام,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
-series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q22_600,600,ما اسم الأخ الشرطي الذي تسلل إلى الجزيرة بحثاً عن أخيه؟,هوانغ جون هو,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
+series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q6_200,200,ما اسم شخصية العجوز «اللاعب 001»؟,أو إيل نام,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,ما تأكدت صورة توضح الإجابة
+series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q22_600,600,ما اسم الأخ الشرطي الذي تسلل إلى الجزيرة بحثاً عن أخيه؟,هوانغ جون هو,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,ما تأكدت صورة توضح الإجابة
 series_game_of_thrones,مسلسل صراع العروش (Game of Thrones),series_game_of_thrones_more_q2_200,200,ما اسم الجدار الجليدي الضخم في الشمال؟,الجدار,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
 series_game_of_thrones,مسلسل صراع العروش (Game of Thrones),series_game_of_thrones_more_q4_200,200,ما اسم القزم الذكي من عائلة لانيستر؟,تيريون لانيستر,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
 series_game_of_thrones,مسلسل صراع العروش (Game of Thrones),series_game_of_thrones_more_q8_200,200,ما اسم والد عائلة ستارك سيد وينترفيل؟,إدارد (نيد) ستارك,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
@@ -11518,3 +11518,12 @@ series_friends_photo_trial,مسلسل فريندز (تجربة الصور),serie
 series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q20_600,600,كم عدد أطفال فيبي الذين حملتهم عن أخيها فرانك؟,ثلاثة توائم,image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,ما تأكدت صورة توضح الإجابة
 series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q21_600,600,ما اسم الكلب الخزفي الأبيض الكبير الذي يملكه جوي؟,بات (Pat the Dog),image,,ما تأكدت صورة توضح الإجابة
 series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q24_600,600,ما اسم المسلسل المنبثق عن «فريندز» بطولة جوي؟,Joey,image,,ما تأكدت صورة توضح الإجابة
+series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q2_200,200,على أي منصة عُرض مسلسل «لعبة الحبار»؟,نتفليكس,image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,
+series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q4_200,200,ما شكل الدمية العملاقة في اللعبة الأولى؟,فتاة صغيرة,image,,ما تأكدت صورة توضح الإجابة
+series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q5_200,200,ما اسم شخصية البطل الرئيسية «اللاعب 456»؟,سيونغ جي هون,image,,ما تأكدت صورة توضح الإجابة
+series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q9_400,400,ما اسم صديق جي هون منذ الطفولة الذي كان «اللاعب 218»؟,تشو سانغ وو,image,,ما تأكدت صورة توضح الإجابة
+series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q10_400,400,ما اسم الفتاة الكورية الشمالية «اللاعبة 067»؟,كانغ سي بيوك,image,,ما تأكدت صورة توضح الإجابة
+series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q11_400,400,ما اسم اللاعب الباكستاني «199» الذي ساعد سانغ وو؟,علي عبدول,image,,ما تأكدت صورة توضح الإجابة
+series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q14_400,400,في أي عام عُرض الموسم الأول؟,2021م,image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,ما تأكدت صورة توضح الإجابة
+series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q17_600,600,ما اسم الجائزة الكبرى التي حصل عليها لي جونغ جاي عام 2022 كأول آسيوي؟,جائزة إيمي لأفضل ممثل في مسلسل درامي,image,,ما تأكدت صورة توضح الإجابة
+series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q24_600,600,في أي عام صدر الموسم الثاني من «لعبة الحبار»؟,2024م,image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,ما تأكدت صورة توضح الإجابة
