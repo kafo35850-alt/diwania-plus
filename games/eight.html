@@ -6367,6 +6367,14 @@ const withoutArticle = lang === 'ar' && /^ال/.test(answer) ? m8NormalizeLetter
 const target = written && (!first || written === first || written === withoutArticle) ? written : first;
 return target === 'ا' ? 'أ' : target;
 }
+function m8LetterQuestion(q, col) {
+if (!q) return null;
+const written = String(q.q || '').match(M8_LETTER_PREFIX);
+if (!written && !q.letter && !col?.isLetterHoneycomb) return null;
+const lang = col?.letterLang || (/^[A-Za-z]$/.test(written?.[1] || q.letter) ? 'en' : 'ar');
+const letter = m8HoneycombLetter(q, lang);
+return letter ? { lang, letter } : null;
+}
 function m8QuestionPrompt(col, q) {
 if (col.id === 'custom_photo_closeup') {
 if (String(q.uid || '').startsWith('custom_photo_closeup_flag_')) return 'وش علم هالدولة؟';
@@ -6374,9 +6382,8 @@ if (String(q.uid || '').startsWith('custom_photo_closeup_stadium')) return 'وش
 return 'وش اسم هالمعلم؟';
 }
 if ((col.id === 'arab_stadiums_photo' || col.id === 'world_stadiums_photo') && !String(q.uid || '').startsWith('rebus_football_')) return 'وش اسم هالملعب؟';
-if (!col.isLetterHoneycomb || !M8_LETTER_PREFIX.test(q.q)) return q.q;
-const letter = m8HoneycombLetter(q, col.letterLang || 'ar');
-return letter ? q.q.replace(M8_LETTER_PREFIX, 'حرف (' + letter + '): ') : q.q;
+const target = m8LetterQuestion(q, col);
+return target ? q.q.replace(M8_LETTER_PREFIX, 'حرف (' + target.letter + '): ') : q.q;
 }
 function renderHoneycombLetterGridHtml(lang, targetLetter) {
 if (!targetLetter) return '';
@@ -8120,7 +8127,7 @@ const posters = (window.__DW_CONTENT || {}).catPosters || {};
 return url === col.customPosterDataUrl || url === posters[col.id];
 }
 function dwQMedia(q, col) {
-if (!q) return null;
+if (!q || m8LetterQuestion(q, col)) return null;
 if (q.qm && dwOkUrl(q.qm.u) && !(q.qm.t === 'image' && dwQuestionImageIsPoster(q.qm.u, col))) return q.qm;
 if (q.img && dwOkUrl(q.img) && !dwQuestionImageIsPoster(q.img, col)) return { t: 'image', u: q.img };
 if (q.video && dwOkUrl(q.video)) return { t: dwYouTubeId(q.video) ? 'youtube' : (/\.(mp3|m4a|aac|wav|ogg)(\?|#|$)/i.test(q.video) ? 'audio' : 'video'), u: q.video };
@@ -8891,6 +8898,7 @@ cropControls.classList.add('hidden');
 state.modal.photoCropped = false;
 visualArt.style.filter = 'blur(0px)';
 if (!qObj.photo) window.__m8Pix = null;
+const letterQuestion = m8LetterQuestion(qObj, col);
 const questionMedia = dwQMedia(qObj, col);
 if (questionMedia) {
 visualStage.className = 'max-w-xl mx-auto rounded-2xl overflow-hidden border border-amber-300 bg-slate-900 p-1.5 shadow-inner';
@@ -8903,11 +8911,10 @@ m8SetPhotoCrop(true, scale, qObj.photoFocus || {});
 cropControls.classList.remove('hidden');
 m8SetPhotoCrop(false);
 }
-} else if (col.isLetterHoneycomb || qObj.letter) {
+} else if (letterQuestion) {
 visualStage.className = 'max-w-lg mx-auto rounded-2xl overflow-hidden border border-orange-200 bg-white p-2 space-y-1 shadow-inner';
 visualArt.className = 'min-h-[160px] rounded-xl flex items-center justify-center overflow-visible';
-const lang = col.letterLang || 'ar';
-visualArt.innerHTML = renderHoneycombLetterGridHtml(lang, m8HoneycombLetter(qObj, lang));
+visualArt.innerHTML = renderHoneycombLetterGridHtml(letterQuestion.lang, letterQuestion.letter);
 } else if (qObj.fantasy) {
 visualStage.className = 'max-w-md mx-auto rounded-2xl overflow-hidden border border-violet-300 bg-violet-50/40 p-2 shadow-inner';
 visualArt.className = 'rounded-xl flex items-center justify-center overflow-visible';
