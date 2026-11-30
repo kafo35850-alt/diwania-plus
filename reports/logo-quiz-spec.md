@@ -14,7 +14,7 @@
 
 ## بعد ما تخلص
 1. سجّل المصدر لكل شعار أصلي في content/eight_media_sources.json.
-2. حدّث hint لكل سؤال بجملة توضح الفرق (مثال: «الأصلي: القضمة على اليمين»).
+2. حدّث hint لكل سؤال بجملة تشير للتفصيلة بدون كشف شكلها الصحيح (مثال: «ركّز على القضمة والورقة»).
 3. سوّ بوستر لكل فئة: content/media/poster_custom_logo_brands.jpg و poster_custom_logo_clubs.jpg.
 4. شيل "draft": true من الفئتين.
 5. إذا ما قدرت على شعار، سجّله في reports/eight-media-gaps.csv.
