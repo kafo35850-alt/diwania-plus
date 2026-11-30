@@ -143,11 +143,18 @@ def matches(row, name, page):
     return ''
 
 
+def opaque_image(img):
+    from PIL import Image
+    rgba = img.convert('RGBA')
+    background = Image.new('RGBA', rgba.size, 'white')
+    return Image.alpha_composite(background, rgba).convert('RGB')
+
+
 def save_image(url):
     from PIL import Image  # pip install pillow
     raw = subprocess.run(['curl', '-s', '-L', '-A', UA, url], capture_output=True).stdout
     img = Image.open(io.BytesIO(raw))
-    img = img.convert('RGBA' if img.mode in ('RGBA', 'LA', 'P') else 'RGB')
+    img = opaque_image(img)
     img.thumbnail((800, 800))
     buf = io.BytesIO()
     img.save(buf, 'WEBP', quality=80)
