@@ -6371,7 +6371,8 @@ function m8LetterQuestion(q, col) {
 if (!q) return null;
 const written = String(q.q || '').match(M8_LETTER_PREFIX);
 if (!written && !q.letter && !col?.isLetterHoneycomb) return null;
-const lang = col?.letterLang || (/^[A-Za-z]$/.test(written?.[1] || q.letter) ? 'en' : 'ar');
+const cue = written?.[1] || q.letter;
+const lang = cue ? (/^[A-Za-z]$/.test(cue) ? 'en' : 'ar') : col?.letterLang || 'ar';
 const letter = m8HoneycombLetter(q, lang);
 return letter ? { lang, letter } : null;
 }
