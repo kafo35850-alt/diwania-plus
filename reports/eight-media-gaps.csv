@@ -3582,10 +3582,10 @@ movies_marvel,عالم مارفل السينمائي (Avengers),movies_marvel_mo
 movies_marvel,عالم مارفل السينمائي (Avengers),movies_marvel_more_q16_400,400,ما اسم والد ثور في أسغارد؟,أودين,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
 movies_marvel,عالم مارفل السينمائي (Avengers),movies_marvel_more_q19_600,600,ما اسم أخت ثور إلهة الموت في فيلم «راغناروك»؟,هيلا,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
 movies_marvel,عالم مارفل السينمائي (Avengers),movies_marvel_more_q20_600,600,ما اسم صديق كابتن أمريكا الذي تحوّل إلى «جندي الشتاء» بعد غسل دماغه؟,باكي بارنز (جندي الشتاء),image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
-series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q9_400,400,ما اسم القرد الذي اقتناه روس؟,مارسيل,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
-series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q10_400,400,من هي زوجة روس الأولى التي اكتشف أنها تحب النساء؟,كارول,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
-series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q11_400,400,مع من تزوجت فيبي في النهاية؟,مايك هانيغان,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
-series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q13_400,400,ما اسم الشخصية التي تُعرف بضحكتها المزعجة وعبارة «Oh. My. God»؟,جانيس,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q9_400,400,ما اسم القرد الذي اقتناه روس؟,مارسيل,image,,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q10_400,400,من هي زوجة روس الأولى التي اكتشف أنها تحب النساء؟,كارول,image,,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q11_400,400,مع من تزوجت فيبي في النهاية؟,مايك هانيغان,image,,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q13_400,400,ما اسم الشخصية التي تُعرف بضحكتها المزعجة وعبارة «Oh. My. God»؟,جانيس,image,,ما تأكدت صورة توضح الإجابة
 series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q6_200,200,ما اسم شخصية العجوز «اللاعب 001»؟,أو إيل نام,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
 series_squid_game,مسلسل لعبة الحبار (Squid Game),series_squid_game_more_q22_600,600,ما اسم الأخ الشرطي الذي تسلل إلى الجزيرة بحثاً عن أخيه؟,هوانغ جون هو,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
 series_game_of_thrones,مسلسل صراع العروش (Game of Thrones),series_game_of_thrones_more_q2_200,200,ما اسم الجدار الجليدي الضخم في الشمال؟,الجدار,image,ما توفر وسيط سؤال مناسب بدون كشف الإجابة,
@@ -11506,3 +11506,15 @@ series_breaking_bad,مسلسل بريكنق باد,series_breaking_bad_more_q17_
 series_breaking_bad,مسلسل بريكنق باد,series_breaking_bad_more_q18_600,600,ما النبتة السامة التي استخدمها والتر لتسميم الطفل «بروك»؟,زنبق الوادي (Lily of the Valley),image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,ما تأكدت صورة توضح الإجابة
 series_breaking_bad,مسلسل بريكنق باد,series_breaking_bad_more_q20_600,600,ما السم الذي صنعه والتر وحاول استخدامه أكثر من مرة في المسلسل؟,الريسين,image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,
 series_breaking_bad,مسلسل بريكنق باد,series_breaking_bad_more_q24_600,600,ما اسم الشركة الألمانية الأم التي كانت تملك سلسلة مطاعم غوس فرينغ؟,مادريغال إلكتروموتيف (Madrigal Electromotive),image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q1_200,200,كم عدد الأصدقاء الرئيسيين في مسلسل «فريندز»؟,6,image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q2_200,200,ما اسم الشخصية التي تعمل عالم حفريات في «فريندز»؟,روس غيلر,image,,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q3_200,200,ما اسم الشخصية التي تعزف الغيتار وتغني أغاني غريبة في المقهى؟,فيبي بوفيه,image,,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q5_200,200,ما اسم أخت روس غيلر؟,مونيكا غيلر,image,,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q6_200,200,من هو صديق جوي المقرب وشريكه في السكن؟,تشاندلر بينغ,image,,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q8_200,200,ما الجملة الشهيرة التي يقولها روس «كنا ...!» عن انفصاله المؤقت عن رايتشل؟,We were on a break!,image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q12_400,400,ما الحيوانان الأليفان اللذان اقتناهما جوي وتشاندلر؟,ديك (كان كتكوتاً) وبطة,image,,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q14_400,400,ما اسم المسلسل الدرامي النهاري الذي مثّل فيه جوي دور الدكتور دريك رامورِي؟,Days of Our Lives,image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q19_600,600,ما الاسم الأوسط لتشاندلر بينغ؟,موريل,image,,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q20_600,600,كم عدد أطفال فيبي الذين حملتهم عن أخيها فرانك؟,ثلاثة توائم,image,ما تأكدت صورة سؤال مناسبة بدون كشف الجواب,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q21_600,600,ما اسم الكلب الخزفي الأبيض الكبير الذي يملكه جوي؟,بات (Pat the Dog),image,,ما تأكدت صورة توضح الإجابة
+series_friends_photo_trial,مسلسل فريندز (تجربة الصور),series_friends_photo_trial_more_q24_600,600,ما اسم المسلسل المنبثق عن «فريندز» بطولة جوي؟,Joey,image,,ما تأكدت صورة توضح الإجابة
