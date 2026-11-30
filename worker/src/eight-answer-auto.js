@@ -1,5 +1,5 @@
 // Answer pictures picked by scripts/auto_answer_media.py (Arabic Wikipedia, strict checks).
-// Only fills an answer that has no picture yet, and only while the question text is the one that was checked.
+// Fills missing answers and replaces retired automatic images for the same checked question text.
 import AUTO from './eight_answer_auto.json';
 import PICS from './pictures.json';
 
@@ -17,7 +17,8 @@ export function addAutoAnswerMedia(stored, rawQuestions) {
     let changed = false;
     const updated = cards.map((card) => {
       const hit = card && byUid[card.uid];
-      if (!hit || card.am || (PICS[card.uid] || [])[1] || fingerprint(card.q, card.a) !== hit[0]) return card;
+      if (!hit || (PICS[card.uid] || [])[1] || fingerprint(card.q, card.a) !== hit[0]) return card;
+      if (card.am && !(hit[2] && card.am.t === 'image' && card.am.u === hit[2])) return card;
       changed = true;
       return { ...card, am: { t: 'image', u: hit[1] } };
     });
