@@ -6977,7 +6977,7 @@ const unit = (a.replace(/[,٬]/g, '').split(m[0])[1] || '').replace(/تقريب�
 return `🎯 يُحسب صح من ${fmt(Math.max(0, v - tol))} إلى ${fmt(v + tol)}${unit ? ' ' + unit : ''}`;
 }
 function m8SetAnswerText(qObj) {
-m8SetAnswerText(qObj);
+document.getElementById('qModalAnswerText').textContent = qObj.a;
 const tolEl = document.getElementById('qModalAnswerTol');
 if (tolEl) { const t = m8AnswerTolerance(qObj); tolEl.textContent = t; tolEl.classList.toggle('hidden', !t); }
 }
