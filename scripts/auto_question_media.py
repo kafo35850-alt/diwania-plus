@@ -118,7 +118,7 @@ def main():
                 cache[r['uid']] = search(r['q'])
             except SystemExit:
                 break
-            if n % 50 == 0:
+            if n % 10 == 0:
                 json.dump(cache, open(CACHE, 'w'), ensure_ascii=False)
                 print('searched', n, 'of', len(rows), flush=True)
     json.dump(cache, open(CACHE, 'w'), ensure_ascii=False)
