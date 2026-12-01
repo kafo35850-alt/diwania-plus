@@ -18,6 +18,7 @@ import POSTER_OVERRIDES from './poster_overrides.json';
 import CATEGORY_TEXT_OVERRIDES from './category_text_overrides.json';
 import { addShippedQuestionMedia } from './eight-question-media.js';
 import { addAutoAnswerMedia } from './eight-answer-auto.js';
+import { addAutoQuestionMedia } from './eight-question-auto.js';
 import EIGHT_MORE from './eight_more_questions.json';
 import EIGHT_FIXES from './eight_question_fixes.json';
 import { HttpError, nowIso } from './util.js';
@@ -233,6 +234,7 @@ async function getEightQuestions(env) {
   }
   addShippedQuestionMedia(stored, eightRawQuestions);
   addAutoAnswerMedia(stored, eightRawQuestions);
+  addAutoQuestionMedia(stored, eightRawQuestions);
   // Fact-check fixes for existing questions (worker/src/eight_question_fixes.json), by question id; pictures stay.
   for (const [slug, byUid] of Object.entries(EIGHT_FIXES)) {
     const list = Array.isArray(stored[slug]) ? stored[slug] : eightRawQuestions(slug);
