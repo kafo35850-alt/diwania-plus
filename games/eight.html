@@ -7126,7 +7126,21 @@ currentBlurPx: 7
 function getAccountStorageKey(username) {
 return 'diwaniya8_acc_v6_' + (username || 'default').trim().toLowerCase();
 }
+// Owner asked (2 Dec 2026) to make every played question available again: one-time wipe of the "seen" memory on each device.
+const M8_SEEN_RESET = '2026-12-02';
+function m8ApplySeenReset() {
+try {
+if (window.localStorage.getItem('m8_seen_reset') === M8_SEEN_RESET) return;
+for (let i = window.localStorage.length - 1; i >= 0; i--) {
+const k = window.localStorage.key(i);
+if (!k || k.indexOf('diwaniya8_acc_v') !== 0) continue;
+try { const o = JSON.parse(window.localStorage.getItem(k) || '{}'); o.seenQuestions = {}; window.localStorage.setItem(k, JSON.stringify(o)); } catch (e) {}
+}
+window.localStorage.setItem('m8_seen_reset', M8_SEEN_RESET);
+} catch (e) {}
+}
 function loadAccountData(username) {
+m8ApplySeenReset();
 const cleanName = (username || 'حسابي الرئيسي').trim();
 state.account.username = cleanName;
 try {
