@@ -860,6 +860,16 @@ footer a { text-decoration: none; }
 .qcard .qans { margin: 0; color: #5eead4; font-weight: 700; }
 .qcard .qhint { margin: 4px 0 0; color: var(--text-muted); font-size: 13px; }
 .qcard-media { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.qme { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.qme-box { border: 1px solid var(--border-subtle); border-radius: 14px; padding: 8px; background: rgba(255,255,255,.03); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.qme-lbl { font-size: 12.5px; font-weight: 800; color: var(--text-muted); }
+.qme-prev { height: 150px; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; }
+.qme-prev img, .qme-prev video { width: 100%; height: 100%; object-fit: contain; }
+.qme-prev audio { width: 95%; }
+.qme-empty { color: var(--text-muted); font-size: 13px; }
+.qme-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.qme-btns .dw-btn { cursor: pointer; }
+@media (max-width: 520px) { .qme { grid-template-columns: 1fr; } }
 .qmedia-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 12px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,.04); font-size: 13px; font-weight: 600; }
 .qmedia-chip small { color: var(--text-muted); font-weight: 500; }
 .qmedia-chip.inherited { opacity: .75; border-style: dashed; }
@@ -2121,6 +2131,7 @@ html.dw-game-open #dwApp { visibility: hidden; }
           CACHE.payments = d.payments || [];
           CACHE.game_content = d.game_content || [];
           CACHE.catQuestionsOverrides = d.catQuestionsOverrides || {};
+          CACHE.eightPics = d.eightPics || {};
           CACHE.cat_suggestions = d.cat_suggestions || [];
           CACHE.creators = d.creators || { creators: [], payouts: [] };
           CACHE.suggestions = d.suggestions || [];
@@ -2836,14 +2847,51 @@ html.dw-game-open #dwApp { visibility: hidden; }
     });
   }
   // Card used in the admin list and in the suggestion form.
-  function questionCardHtml(it, idx, actions) {
+  // Question and answer pictures side by side, each with change / link / remove, for quick fixes.
+  function qMediaEditHtml(it) {
+    var box = function (slot, label, m, inherited) {
+      var id = esc(it.id);
+      var prev = m ? mediaPreviewHtml(m).replace('<img ', '<img loading="lazy" ') : '<div class="qme-empty">' + (inherited ? 'تطلع نفس صورة السؤال' : 'ما فيه') + '</div>';
+      return '<div class="qme-box"><div class="qme-lbl">' + label + '</div><div class="qme-prev">' + prev + '</div>' +
+        '<div class="qme-btns"><label class="dw-btn dw-btn-sec dw-btn-sm">📷 غيّر<input type="file" accept="image/*,video/*,audio/*" data-qme-file="' + slot + '" data-id="' + id + '" hidden></label>' +
+        '<button class="dw-btn dw-btn-sec dw-btn-sm" data-act="qme-link" data-slot="' + slot + '" data-id="' + id + '">🔗 رابط</button>' +
+        (m ? '<button class="dw-btn dw-btn-sec dw-btn-sm" data-act="qme-del" data-slot="' + slot + '" data-id="' + id + '">✖️ شيل</button>' : '') +
+        '</div></div>';
+    };
+    return '<div class="qme">' + box('qm', '🖼️ صورة السؤال', it.qmShow) + box('am', '✅ صورة الإجابة', it.amShow, !it.amShow && !!it.qmShow) + '</div>';
+  }
+  function qmeSave(id, slot, media) {
+    var p = { gameId: 'game_eight', catSlug: STATE.editorCatSlug, itemId: id, promptText: '', answerText: '' };
+    if (media) p[slot] = media; else p[slot === 'qm' ? 'removeQm' : 'removeAm'] = true;
+    adminCall('edit_content', p, function () { render(); showToast(media ? '✅ تغيّرت' : '✅ انشالت'); });
+  }
+  function qmeUpload(id, slot, file) {
+    if (!file) return;
+    var ftype = file.type || guessMimeFromName(file.name);
+    if (ftype !== file.type) file = new File([file], file.name, { type: ftype });
+    var kind = /^image\//.test(ftype) ? 'image' : /^audio\//.test(ftype) ? 'audio' : /^video\//.test(ftype) ? 'video' : '';
+    if (!kind) { showToast('نوع الملف غير مدعوم.'); return; }
+    var lim = DiwaniyaServerKernel.loadDB().media || { imageMb: 8, audioMb: 8, videoMb: 15 };
+    var maxMb = kind === 'audio' ? lim.audioMb : kind === 'video' ? lim.videoMb : Math.max(lim.imageMb, 20);
+    if (file.size > maxMb * 1024 * 1024) { showToast('الملف كبير. الحد ' + arNum(maxMb) + ' ميقابايت' + (kind === 'video' ? '. للمقاطع الأطول حط رابط يوتيوب.' : '.')); return; }
+    showToast('⏳ جاري الرفع...');
+    var ready = kind === 'image' && file.type !== 'image/gif'
+      ? compressImageFile(file).catch(function () { return file; })
+      : Promise.resolve(file);
+    ready.then(function (blob) { return DiwaniyaServerKernel.uploadMedia(blob); }).then(function (d) {
+      if (!d || !d.ok || !d.url) { showToast((d && d.error) || 'تعذر رفع الملف.'); return; }
+      qmeSave(id, slot, { t: d.kind || kind, u: d.url });
+    }).catch(function (err) { showToast(err.message || 'تعذر رفع الملف.'); });
+  }
+  function questionCardHtml(it, idx, mediaEdit, actions) {
+    if (actions === undefined) { actions = mediaEdit; mediaEdit = ''; }
     var lvl = it.points >= 600 ? ['صعب', 'hard'] : it.points >= 400 ? ['متوسط', 'mid'] : ['سهل', 'easy'];
     var qm = mediaOf(it.qm), am = mediaOf(it.am);
     return '<article class="qcard">' +
       '<div class="qcard-top"><span class="qnum">' + arNum(idx + 1) + '</span><span class="qlv ' + lvl[1] + '">' + lvl[0] + '</span><span style="flex:1"></span>' + actions + '</div>' +
       '<h5>' + esc(it.q) + '</h5><p class="qans">' + esc(it.a) + '</p>' +
       (it.hint ? '<p class="qhint">💡 ' + esc(it.hint) + '</p>' : '') +
-      ((qm || am || it.builtin) ? '<div class="qcard-media">' +
+      (mediaEdit ? mediaEdit : (qm || am || it.builtin) ? '<div class="qcard-media">' +
         mediaChip('وسائط السؤال', qm) + (am ? mediaChip('وسائط الإجابة', am) : (qm ? mediaChip('وسائط الإجابة', qm, true) : '')) +
         (!qm && it.builtin ? '<span class="qmedia-chip"><span class="mt"><span class="mt-ic">🖼️</span></span>صورة أصلية من اللعبة</span>' : '') +
       '</div>' : '') +
@@ -3364,6 +3412,7 @@ html.dw-game-open #dwApp { visibility: hidden; }
             extra_info: q.hint || q.info || '',
             qm: mediaOf(q.qm) || legacyMediaOf(q.img, q.video),
             am: mediaOf(q.am),
+            noQm: !!q.noQm, noAm: !!q.noAm,
             has_builtin_media: !!(q.photo || q.rebus || q.scenePhoto || q.fantasy)
           };
         });
@@ -3693,9 +3742,14 @@ html.dw-game-open #dwApp { visibility: hidden; }
 
     if (st === 'editor') {
       var isEight = STATE.editorGameId === 'game_eight';
+      var ePics = DiwaniyaServerKernel.loadDB().eightPics || {};
       var allEditorItems = getEditorQuestionsForCurrentSelection().map(function (it) {
+        // What the game really shows: the question's own media, else the game's built-in picture for it.
+        var pic = isEight ? (ePics[it.id] || []) : [];
+        var seed = function (k) { return k ? { t: 'image', u: '/media/med_seed_' + k } : null; };
         return { id: it.id, points: Number(it.difficulty_points || 200), q: it.prompt_text || '', a: it.answer_text || '', hint: it.extra_info || '',
-          qm: it.qm, am: it.am, builtin: !!it.has_builtin_media };
+          qm: it.qm, am: it.am, builtin: !!it.has_builtin_media,
+          qmShow: mediaOf(it.qm) || (it.noQm ? null : seed(pic[0])), amShow: mediaOf(it.am) || (it.noAm ? null : seed(pic[1])) };
       });
       // Easy first, then medium, then hard (stable within a level).
       allEditorItems = allEditorItems.map(function (it, i) { it._i = i; return it; }).sort(function (x, y) {
@@ -3737,7 +3791,7 @@ html.dw-game-open #dwApp { visibility: hidden; }
             '<input id="edSearchInp" class="dw-input" style="max-width:280px" placeholder="ابحث في الأسئلة أو الإجابات..." value="' + esc(STATE.editorSearch) + '">' +
           '</div>' +
           '<div class="qlist">' + (items.length ? items.slice(0, 150).map(function (it, idx) {
-            return questionCardHtml(it, idx,
+            return questionCardHtml(it, idx, isEight ? qMediaEditHtml(it) : '',
               '<button class="dw-btn dw-btn-sec dw-btn-sm" data-act="qe-open-edit" data-id="' + esc(it.id) + '">✏️ تعديل</button> ' +
               '<button class="dw-btn dw-btn-sec dw-btn-sm" data-act="adm-del-content" data-id="' + esc(it.id) + '" aria-label="حذف">🗑️</button>');
           }).join('') : '<p style="color:var(--text-muted);text-align:center">ما فيه أسئلة. اضغط «+ سؤال جديد».</p>') + '</div>' +
@@ -5183,6 +5237,16 @@ html.dw-game-open #dwApp { visibility: hidden; }
       render();
     } else if (act === 'qe-open-new') {
       openQEditor({ mode: 'admin', withMedia: STATE.editorGameId === 'game_eight', allowVideo: true, points: 200 });
+    } else if (act === 'qme-link' || act === 'qme-del') {
+      var qmeId = actBtn.getAttribute('data-id'), qmeSlot = actBtn.getAttribute('data-slot');
+      if (act === 'qme-del') {
+        if (confirm(qmeSlot === 'qm' ? 'أشيل صورة السؤال؟' : 'أشيل صورة الإجابة؟')) qmeSave(qmeId, qmeSlot, null);
+      } else {
+        var qmeUrl = (prompt('الصق الرابط (يوتيوب أو رابط صورة يبدأ بـ https://)') || '').trim();
+        if (!qmeUrl) return;
+        if (!/^https:\/\//.test(qmeUrl)) { showToast('الرابط لازم يبدأ بـ https://'); return; }
+        qmeSave(qmeId, qmeSlot, { t: kindOfUrl(qmeUrl), u: qmeUrl });
+      }
     } else if (act === 'qe-open-edit') {
       var eid = actBtn.getAttribute('data-id');
       var eit = getEditorQuestionsForCurrentSelection().find(function (x) { return x.id === eid; });
@@ -5471,6 +5535,7 @@ html.dw-game-open #dwApp { visibility: hidden; }
       }
       t.value = ''; return;
     }
+    if (t.hasAttribute && t.hasAttribute('data-qme-file')) { qmeUpload(t.getAttribute('data-id'), t.getAttribute('data-qme-file'), t.files && t.files[0]); t.value = ''; return; }
     if (t.hasAttribute && t.hasAttribute('data-qe-file')) { qeUpload(t.getAttribute('data-qe-file'), t.files && t.files[0]); t.value = ''; return; }
     if (t.id === 'edGameSelect') {
       STATE.editorGameId = t.value;

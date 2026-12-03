@@ -35,8 +35,8 @@ export function addShippedQuestionMedia(stored, rawQuestions) {
       // Only replace a saved URL if it is the exact one retired by this correction.
       const replaceQuestion = review.previousMedia?.qm && card.qm?.u === review.previousMedia.qm;
       const replaceAnswer = review.previousMedia?.am && card.am?.u === review.previousMedia.am;
-      const qm = (!card.qm || replaceQuestion) && !card.img && !card.video && !seeded[0] && media[review.question];
-      const am = (!card.am || replaceAnswer) && !seeded[1] && media[review.answer];
+      const qm = !card.noQm && (!card.qm || replaceQuestion) && !card.img && !card.video && !seeded[0] && media[review.question];
+      const am = !card.noAm && (!card.am || replaceAnswer) && !seeded[1] && media[review.answer];
       if (!qm && !am && !replaceQuestion && !replaceAnswer && !review.fixedText) return card;
 
       changed = true;

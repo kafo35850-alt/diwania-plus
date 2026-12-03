@@ -17,7 +17,7 @@ export function addAutoQuestionMedia(stored, rawQuestions) {
     let changed = false;
     const updated = cards.map((card) => {
       const hit = card && byUid[card.uid];
-      if (!hit || card.qm || card.img || card.video || card.photo || (PICS[card.uid] || [])[0]) return card;
+      if (!hit || card.noQm || card.qm || card.img || card.video || card.photo || (PICS[card.uid] || [])[0]) return card;
       if (fingerprint(card.q, card.a) !== hit[0]) return card;
       changed = true;
       return { ...card, qm: { t: 'image', u: hit[1] } };

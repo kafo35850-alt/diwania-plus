@@ -7905,8 +7905,8 @@ const pic = ((window.__DW_CONTENT || {}).pics || {})[q.uid];
 if (!pic) return q;
 const m = (k) => (k ? { t: 'image', u: '/media/med_seed_' + k } : null);
 const out = { ...q };
-if (!out.qm && pic[0]) out.qm = m(pic[0]);
-if (!out.am && pic[1]) out.am = m(pic[1]);
+if (!out.qm && !out.noQm && pic[0]) out.qm = m(pic[0]);
+if (!out.am && !out.noAm && pic[1]) out.am = m(pic[1]);
 return out;
 } catch (e) { return q; }
 }

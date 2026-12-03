@@ -9,6 +9,7 @@ import { promoConfig, APP_CODE } from './promo.js';
 import { voiceAdminData, saveVoicePiece } from './voice.js';
 import { getSettings } from './settings.js';
 import { creatorAdminData, markPayout, creatorRate } from './creator.js';
+import PICS from './pictures.json'; // built-in questions' own pictures, shown in the editor as the game shows them
 
 const SLUG_RE = /^[a-z0-9_]{2,40}$/;
 export const NOT_CLONABLE = ['eight', 'dakhil', 'mafia', 'qaftah', 'chancellor', 'harf', 'qaddirha', 'fooq_rasak'];
@@ -49,7 +50,8 @@ export async function adminData(env) {
     admin_logs: logs.results || [],
     payments: payments.results || [],
     game_content: gameContent,
-    catQuestionsOverrides: overrides
+    catQuestionsOverrides: overrides,
+    eightPics: PICS
   };
 }
 
@@ -480,8 +482,11 @@ async function contentAction(env, admin, action, payload) {
       q.a = cleanText(payload.answerText || q.a, 500);
       q.hint = cleanText(payload.extraInfo != null ? payload.extraInfo : q.hint, 1000);
       if (payload.points) q.points = toInt(payload.points, q.points);
-      if (payload.qm !== undefined) { q.qm = cleanMedia(payload.qm); delete q.img; delete q.video; }
-      if (payload.am !== undefined) q.am = cleanMedia(payload.am);
+      if (payload.qm !== undefined) { q.qm = cleanMedia(payload.qm); delete q.img; delete q.video; if (q.qm) delete q.noQm; }
+      if (payload.am !== undefined) { q.am = cleanMedia(payload.am); if (q.am) delete q.noAm; }
+      // Removed on purpose: no picture from the game's own or the automatic picture lists comes back.
+      if (payload.removeQm) { q.qm = null; delete q.img; delete q.video; q.noQm = true; }
+      if (payload.removeAm) { q.am = null; q.noAm = true; }
     } else if (action === 'del_content') {
       if (!list.some((q) => q.uid === payload.itemId)) throw new HttpError(404, 'السؤال غير موجود. حدّث قائمة الأسئلة وحاول مرة ثانية.');
       list = list.filter((q) => q.uid !== payload.itemId);
