@@ -406,5 +406,53 @@
   ],
   "دب أبيض وأسود ياكل الخيزران",
   "a giant panda sitting, side view"
+ ],
+ [
+  "200",
+  "cat",
+  "قطوة",
+  [
+   "أرنب",
+   "كلب",
+   "ثعلب"
+  ],
+  "حيوان أليف يموء",
+  "a cat sitting, side view, tail curled"
+ ],
+ [
+  "200",
+  "helicopter",
+  "هليكوبتر",
+  [
+   "طيارة",
+   "صاروخ",
+   "طائرة ورقية"
+  ],
+  "طيارة بمروحة فوقها",
+  "a helicopter, side view"
+ ],
+ [
+  "600",
+  "octopus",
+  "أخطبوط",
+  [
+   "حبار",
+   "قنديل البحر",
+   "نجم البحر"
+  ],
+  "عنده ثماني أذرع",
+  "an octopus with its eight arms spread out"
+ ],
+ [
+  "600",
+  "hourglass",
+  "ساعة رملية",
+  [
+   "كأس",
+   "مزهرية",
+   "شمعدان"
+  ],
+  "تحسب الوقت بالرمل",
+  "an old wooden hourglass with sand, standing upright"
  ]
 ]
