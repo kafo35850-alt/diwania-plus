@@ -1,20 +1,410 @@
 [
-["200","camel","جمل",["حصان","زرافة","لاما"],"حيوان الصحراء","a camel standing, side view"],
-["200","elephant","فيل",["وحيد القرن","فرس النهر","ماموث"],"أكبر حيوان بري","an elephant standing, side view"],
-["200","giraffe","زرافة",["جمل","غزال","نعامة"],"أطول حيوان","a giraffe standing, side view"],
-["200","dallah","دلة قهوة",["إبريق شاي","مبخرة","ترمس"],"نصب منها القهوة العربية","an Arabic coffee pot (dallah), side view"],
-["200","scissors","مقص",["كماشة","مفتاح","ملقط"],"تقص فيه الورق","an open pair of scissors"],
-["200","airplane","طيارة",["صاروخ","طائر","هليكوبتر"],"تسافر فيها","an airliner seen from above"],
-["400","palm","نخلة",["شجرة جوز الهند","موزة","صبار"],"شجرة التمر","a date palm tree"],
-["400","horse","حصان",["حمار","جمل","غزال"],"تركب عليه في السباق","a horse galloping, side view"],
-["400","key","مفتاح",["مفك","مسمار","ملعقة"],"تفتح فيه الباب","an old-style key"],
-["400","falcon","صقر",["حمامة","نسر","بومة"],"طير الصيد عند العرب","a falcon perched on a stand, side view"],
-["400","turtle","سلحفاة",["قنفذ","حلزون","سرطان"],"تمشي ببطء وبيتها على ظهرها","a turtle walking, side view"],
-["400","bicycle","دراجة هوائية",["دراجة نارية","عربة","سكوتر"],"تمشي بالدواسات","a bicycle, side view"],
-["600","hedgehog","قنفذ",["سلحفاة","فأر","نيص"],"حيوان صغير جسمه شوك","a hedgehog walking, side view"],
-["600","kangaroo","كنغر",["أرنب","ديناصور","قرد"],"يقفز وعنده جيب","a kangaroo standing upright, side view"],
-["600","iron","مكواة",["إبريق","سشوار","دباسة"],"تكوي فيها الثياب","a clothes iron, side view"],
-["600","seahorse","فرس البحر",["ثعبان البحر","حصان","سمكة"],"سمكة شكلها مثل الحصان","a seahorse, side view"],
-["600","oud","عود",["كمان","جيتار","طبلة"],"آلة طرب عربية","an Arabic oud musical instrument, side view"],
-["600","scale","ميزان بكفتين",["ثريا","مرساة","مصباح"],"رمز العدل","a balance scale with two pans"]
+ [
+  "200",
+  "camel",
+  "جمل",
+  [
+   "حصان",
+   "زرافة",
+   "لاما"
+  ],
+  "حيوان الصحراء",
+  "a camel standing, side view"
+ ],
+ [
+  "200",
+  "elephant",
+  "فيل",
+  [
+   "وحيد القرن",
+   "فرس النهر",
+   "ماموث"
+  ],
+  "أكبر حيوان بري",
+  "an elephant standing, side view"
+ ],
+ [
+  "200",
+  "giraffe",
+  "زرافة",
+  [
+   "جمل",
+   "غزال",
+   "نعامة"
+  ],
+  "أطول حيوان",
+  "a giraffe standing, side view"
+ ],
+ [
+  "200",
+  "dallah",
+  "دلة قهوة",
+  [
+   "إبريق شاي",
+   "مبخرة",
+   "ترمس"
+  ],
+  "نصب منها القهوة العربية",
+  "an Arabic coffee pot (dallah), side view"
+ ],
+ [
+  "200",
+  "scissors",
+  "مقص",
+  [
+   "كماشة",
+   "مفتاح",
+   "ملقط"
+  ],
+  "تقص فيه الورق",
+  "an open pair of scissors"
+ ],
+ [
+  "200",
+  "airplane",
+  "طيارة",
+  [
+   "صاروخ",
+   "طائر",
+   "هليكوبتر"
+  ],
+  "تسافر فيها",
+  "an airliner seen from above"
+ ],
+ [
+  "200",
+  "rabbit",
+  "أرنب",
+  [
+   "كنغر",
+   "قطوة",
+   "سنجاب"
+  ],
+  "آذانه طويلة ويحب الجزر",
+  "a rabbit sitting, side view, long ears up"
+ ],
+ [
+  "200",
+  "duck",
+  "بطة",
+  [
+   "دجاجة",
+   "إوزة",
+   "حمامة"
+  ],
+  "طير يسبح في البحيرة",
+  "a duck standing, side view"
+ ],
+ [
+  "200",
+  "umbrella",
+  "شمسية",
+  [
+   "مظلة شاطئ",
+   "عكاز",
+   "فطر"
+  ],
+  "تفتحها لما تمطر",
+  "an open umbrella with a curved handle, side view"
+ ],
+ [
+  "200",
+  "glasses",
+  "نظارة",
+  [
+   "منظار",
+   "قناع",
+   "دراجة"
+  ],
+  "تلبسها عشان تشوف زين",
+  "a pair of eyeglasses seen from the front"
+ ],
+ [
+  "200",
+  "dinosaur",
+  "ديناصور",
+  [
+   "تمساح",
+   "كنغر",
+   "سحلية"
+  ],
+  "حيوان انقرض من زمان",
+  "a T-rex dinosaur standing, side view"
+ ],
+ [
+  "400",
+  "palm",
+  "نخلة",
+  [
+   "شجرة جوز الهند",
+   "موزة",
+   "صبار"
+  ],
+  "شجرة التمر",
+  "a date palm tree"
+ ],
+ [
+  "400",
+  "horse",
+  "حصان",
+  [
+   "حمار",
+   "جمل",
+   "غزال"
+  ],
+  "تركب عليه في السباق",
+  "a horse galloping, side view"
+ ],
+ [
+  "400",
+  "key",
+  "مفتاح",
+  [
+   "مفك",
+   "مسمار",
+   "ملعقة"
+  ],
+  "تفتح فيه الباب",
+  "an old-style key"
+ ],
+ [
+  "400",
+  "falcon",
+  "صقر",
+  [
+   "حمامة",
+   "نسر",
+   "بومة"
+  ],
+  "طير الصيد عند العرب",
+  "a falcon perched on a stand, side view"
+ ],
+ [
+  "400",
+  "turtle",
+  "سلحفاة",
+  [
+   "قنفذ",
+   "حلزون",
+   "سرطان"
+  ],
+  "تمشي ببطء وبيتها على ظهرها",
+  "a turtle walking, side view"
+ ],
+ [
+  "400",
+  "bicycle",
+  "دراجة هوائية",
+  [
+   "دراجة نارية",
+   "عربة",
+   "سكوتر"
+  ],
+  "تمشي بالدواسات",
+  "a bicycle, side view"
+ ],
+ [
+  "400",
+  "lamp",
+  "مصباح علاء الدين",
+  [
+   "إبريق",
+   "دلة",
+   "مبخرة"
+  ],
+  "تفركه ويطلع لك جني",
+  "a golden magic oil lamp (Aladdin lamp), side view"
+ ],
+ [
+  "400",
+  "mabkhara",
+  "مبخرة",
+  [
+   "فنجان",
+   "كأس",
+   "دلة"
+  ],
+  "نحط فيها العود والبخور",
+  "a traditional Arabic incense burner (mabkhara), front view"
+ ],
+ [
+  "400",
+  "ostrich",
+  "نعامة",
+  [
+   "زرافة",
+   "بطة",
+   "طاووس"
+  ],
+  "أكبر طير وما يطير",
+  "an ostrich standing, side view"
+ ],
+ [
+  "400",
+  "dhow",
+  "سفينة شراعية (بوم)",
+  [
+   "قارب صيد",
+   "غواصة",
+   "يخت"
+  ],
+  "سفينة الغوص والتجارة في الخليج قديماً",
+  "a traditional wooden Gulf dhow sailing boat with one big triangular sail, side view"
+ ],
+ [
+  "400",
+  "fan",
+  "مروحة",
+  [
+   "مكيف",
+   "دراجة",
+   "ساعة"
+  ],
+  "تشغلها يوم الحر",
+  "an electric desk fan with a round cage and a stand, front view"
+ ],
+ [
+  "400",
+  "owl",
+  "بومة",
+  [
+   "صقر",
+   "قطوة",
+   "بطريق"
+  ],
+  "طير يسهر في الليل",
+  "an owl perched on a branch, front view"
+ ],
+ [
+  "600",
+  "hedgehog",
+  "قنفذ",
+  [
+   "سلحفاة",
+   "فأر",
+   "نيص"
+  ],
+  "حيوان صغير جسمه شوك",
+  "a hedgehog walking, side view"
+ ],
+ [
+  "600",
+  "kangaroo",
+  "كنغر",
+  [
+   "أرنب",
+   "ديناصور",
+   "قرد"
+  ],
+  "يقفز وعنده جيب",
+  "a kangaroo standing upright, side view"
+ ],
+ [
+  "600",
+  "iron",
+  "مكواة",
+  [
+   "إبريق",
+   "سشوار",
+   "دباسة"
+  ],
+  "تكوي فيها الثياب",
+  "a clothes iron, side view"
+ ],
+ [
+  "600",
+  "seahorse",
+  "فرس البحر",
+  [
+   "ثعبان البحر",
+   "حصان",
+   "سمكة"
+  ],
+  "سمكة شكلها مثل الحصان",
+  "a seahorse, side view"
+ ],
+ [
+  "600",
+  "oud",
+  "عود",
+  [
+   "كمان",
+   "جيتار",
+   "طبلة"
+  ],
+  "آلة طرب عربية",
+  "an Arabic oud musical instrument, side view"
+ ],
+ [
+  "600",
+  "scale",
+  "ميزان بكفتين",
+  [
+   "ثريا",
+   "مرساة",
+   "مصباح"
+  ],
+  "رمز العدل",
+  "a balance scale with two pans"
+ ],
+ [
+  "600",
+  "chameleon",
+  "حرباء",
+  [
+   "سحلية",
+   "ضب",
+   "تمساح"
+  ],
+  "تغيّر لونها",
+  "a chameleon on a branch with a curled tail, side view"
+ ],
+ [
+  "600",
+  "oryx",
+  "المها العربي",
+  [
+   "غزال",
+   "وعل",
+   "حصان"
+  ],
+  "غزال أبيض قرونه طويلة ومستقيمة",
+  "an Arabian oryx standing, side view, with long straight horns"
+ ],
+ [
+  "600",
+  "microscope",
+  "مجهر",
+  [
+   "تلسكوب",
+   "كاميرا",
+   "مسدس"
+  ],
+  "يكبّر الأشياء الصغيرة جداً",
+  "a laboratory microscope, side view"
+ ],
+ [
+  "600",
+  "lantern",
+  "فانوس رمضان",
+  [
+   "مبخرة",
+   "قنديل",
+   "ساعة"
+  ],
+  "زينة شهر رمضان",
+  "a traditional Ramadan lantern (fanoos) with a hanging ring, front view"
+ ],
+ [
+  "600",
+  "panda",
+  "باندا",
+  [
+   "دب",
+   "قرد",
+   "كوالا"
+  ],
+  "دب أبيض وأسود ياكل الخيزران",
+  "a giant panda sitting, side view"
+ ]
 ]

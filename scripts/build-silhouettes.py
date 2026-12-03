@@ -4,7 +4,7 @@
 Each Gemini drawing (content/silhouettes_media.json → assets/eight-media) is a coloured object on white.
 The question picture is its black shadow (content/media/sil_<key>_q.jpg); the answer is the coloured drawing
 (sil_<key>_a.jpg). The category is written into content/eight_categories.json; it stays a draft until every
-object has its drawing.   python3 scripts/build-silhouettes.py
+level has 6 drawings.   python3 scripts/build-silhouettes.py
 """
 import io, json, os
 import numpy as np
@@ -71,7 +71,9 @@ for pts, key, ans, wrong, hint, _p in items:
 cats_path = os.path.join(ROOT, 'content', 'eight_categories.json')
 cats = [c for c in json.load(open(cats_path)) if c['slug'] != 'custom_silhouettes']
 cats.append({'slug': 'custom_silhouettes', 'name': 'ظل مين؟', 'icon': '👤', 'group': 'صور وتخمين', 'poster': 'cars',
-             'posterMedia': 'poster_custom_silhouettes', 'draft': bool(missing),
+             'posterMedia': 'poster_custom_silhouettes',
+             # Hidden only while a level has fewer than 6 drawings; objects still waiting for theirs are simply left out.
+             'draft': any(sum(q['points'] == p for q in qs) < 6 for p in (200, 400, 600)),
              'description': 'يطلع لك ظل أسود لحيوان أو شيء معروف… تعرفه من شكله بس؟',
              'questions': sorted(qs, key=lambda q: q['points'])})
 json.dump(cats, open(cats_path, 'w'), ensure_ascii=False, indent=1)
