@@ -868,5 +868,53 @@
   "author": "",
   "license": "Wikipedia (شعار/صورة غير حرة لأغراض تعريفية)",
   "page": "https://en.wikipedia.org/wiki/File:Premier_League_Logo.svg"
+ },
+ "dot_batch_geography_maps": {
+  "title": "خرائط المضائق والقنوات البحرية",
+  "author": "Natural Earth / ديوانية بلس",
+  "license": "Public-domain source data",
+  "page": "https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/"
+ },
+ "dot_batch_world_straits_more_q14_400": {
+  "title": "Opening of the Panama Canal: SS Ancon on Gatun Lake, 15 August 1914",
+  "author": "Panama Railroad Company / U.S. National Archives",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:SS_Ancon_(1902_ship)_NARA_185-G-0883.jpg"
+ },
+ "dot_batch_world_dishes_q17_600": {
+  "title": "Portrait of Margherita of Savoy",
+  "author": "Francesco Di Bartolo",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Francesco_Di_Bartolo,_ritratto_ufficiale_delle_regina_Margherita_di_Savoia,_Calendario_del_regno_d%27Italia.jpg"
+ },
+ "dot_batch_world_dishes_drive_q21_400": {
+  "title": "Napa cabbage",
+  "author": "Sous Chef",
+  "license": "CC BY 2.0 (resized and converted to WebP)",
+  "page": "https://commons.wikimedia.org/wiki/File:Napa_cabbage.jpg"
+ },
+ "dot_batch_world_dishes_drive_q23_600": {
+  "title": "Berbere spice",
+  "author": "Badagnani",
+  "license": "CC BY 3.0 (resized and converted to WebP)",
+  "page": "https://commons.wikimedia.org/wiki/File:Berberespice.jpg"
+ },
+ "dot_batch_world_dishes_more_q5_200": {
+  "title": "Mansaf",
+  "author": "Jktab",
+  "license": "CC BY-SA 4.0 (resized and converted to WebP)",
+  "page": "https://commons.wikimedia.org/wiki/File:Mansaf,_the_traditional_dish_of_Jordan.jpg"
+ },
+ "dot_batch_world_dishes_more_q17_600": {
+  "title": "Moussaka",
+  "author": "Cifo Buscemi",
+  "license": "CC BY 3.0 (resized and converted to WebP)",
+  "page": "https://commons.wikimedia.org/wiki/File:Moussaka.jpg"
+ },
+ "dot_batch_world_dishes_q16_600": {
+  "title": "Thin-sliced fugu sashimi (finished dish)",
+  "author": "Maria-Yamaguchi",
+  "license": "CC BY-SA 4.0 (resized and converted to WebP)",
+  "page": "https://commons.wikimedia.org/wiki/File:Thin_sliced_fugu_sashimi_plate.jpg"
  }
 }
