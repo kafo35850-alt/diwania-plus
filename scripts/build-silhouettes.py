@@ -21,7 +21,7 @@ def save(im, name):
         if b.tell() < 46000: break
     open(os.path.join(OUT, name + '.jpg'), 'wb').write(b.getvalue())
 
-FILL_ALL = {'iron', 'airplane'}  # white parts of the body itself, not holes
+FILL_ALL = {'iron', 'airplane', 'oryx', 'panda', 'dhow'}  # white parts of the body itself, not holes
 
 def object_mask(im, key):
     a = np.asarray(im.convert('RGB')).astype(int)
