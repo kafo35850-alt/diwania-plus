@@ -3258,5 +3258,49 @@
     "am": "clublogo_ettifaq_a"
    }
   ]
+ },
+ {
+  "slug": "custom_silhouettes",
+  "name": "ظل مين؟",
+  "icon": "👤",
+  "group": "صور وتخمين",
+  "poster": "cars",
+  "posterMedia": "poster_custom_silhouettes",
+  "draft": true,
+  "description": "يطلع لك ظل أسود لحيوان أو شيء معروف… تعرفه من شكله بس؟",
+  "questions": [
+   {
+    "points": 600,
+    "q": "ظل مين؟ 👀 وش الشيء اللي هذا ظله؟",
+    "a": "قنفذ",
+    "hint": "حيوان صغير جسمه شوك",
+    "qm": "sil_hedgehog_q",
+    "am": "sil_hedgehog_a"
+   },
+   {
+    "points": 600,
+    "q": "ظل مين؟ 👀 وش الشيء اللي هذا ظله؟",
+    "a": "كنغر",
+    "hint": "يقفز وعنده جيب",
+    "qm": "sil_kangaroo_q",
+    "am": "sil_kangaroo_a"
+   },
+   {
+    "points": 600,
+    "q": "ظل مين؟ 👀 وش الشيء اللي هذا ظله؟",
+    "a": "مكواة",
+    "hint": "تكوي فيها الثياب",
+    "qm": "sil_iron_q",
+    "am": "sil_iron_a"
+   },
+   {
+    "points": 600,
+    "q": "ظل مين؟ 👀 وش الشيء اللي هذا ظله؟",
+    "a": "فرس البحر",
+    "hint": "سمكة شكلها مثل الحصان",
+    "qm": "sil_seahorse_q",
+    "am": "sil_seahorse_a"
+   }
+  ]
  }
 ]
