@@ -17,7 +17,9 @@ export function addAutoQuestionMedia(stored, rawQuestions) {
     let changed = false;
     const updated = cards.map((card) => {
       const hit = card && byUid[card.uid];
-      if (!hit || card.noQm || card.qm || card.img || card.video || card.photo || (PICS[card.uid] || [])[0]) return card;
+      if (!hit || card.noQm || card.img || card.video || card.photo || (PICS[card.uid] || [])[0]) return card;
+      // Replace only the exact retired placeholder; preserve other editor-selected images.
+      if (card.qm && !(hit[2] && card.qm.t === 'image' && card.qm.u === hit[2])) return card;
       if (fingerprint(card.q, card.a) !== hit[0]) return card;
       changed = true;
       return { ...card, qm: { t: 'image', u: hit[1] } };
