@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ديوانية بلس — دخيل الديوانية</title>
+<title>ديوانية بلس — برا السالفة</title>
 </head>
 <body>
 <script>window.DIWANIYA_DEMO=true;</script>
@@ -921,7 +921,7 @@
     return ok();
   }
   function callVote(g, id, now) {
-    if (g.phase !== 'talk') return fail('bad_phase'); if (g.called[id]) return fail('already_called');
+    if (g.phase !== 'talk') return fail('bad_phase'); if (g.hostId !== id) return fail('not_host');
     g.called[id] = true; openVote(g, id, now); return ok();
   }
   function openVote(g, by, now) {
@@ -939,29 +939,27 @@
     let best = 0, who = [], total = 0; Object.keys(cnt).forEach((t) => { total += cnt[t]; if (cnt[t] > best) { best = cnt[t]; who = [t]; } else if (cnt[t] === best) who.push(t); });
     const suspect = who.length === 1 ? who[0] : null;
     g.lastVote = { votes: Object.assign({}, g.votes), counts: cnt, suspect, tie: !suspect };
-    if (suspect && suspect === g.spyId) { g.guessBy = g.spyId; L.setPhase(g, 'guess', now, untimed(g) ? 0 : GUESS_MS); L.ev(g, { k: 'caught', suspect }); return; }
-    if (suspect) { finish(g, 'wrong', now, { suspect }); return; }              // اتهموا بريء
-    g.failedVotes++;
-    if (!untimed(g) && g.talkLeft <= 0) { finish(g, 'timeout', now, {}); return; }
-    if (g.failedVotes >= 3) { finish(g, 'timeout', now, {}); return; }
-    L.ev(g, { k: 'tie' }); startTalk(g, now);
+    // بعد التصويت ينكشف اللي برا السالفة دايماً، وهنا بس (أول مرة) تطلع له خيارات الكلمة يخمّن منها
+    g.guessBy = g.spyId; L.setPhase(g, 'guess', now, untimed(g) ? 0 : GUESS_MS); L.ev(g, { k: 'caught', suspect });
   }
   function spyGuess(g, id, word, now, rng) {
     if (id !== g.spyId) return fail('not_spy');
-    if (g.phase !== 'talk' && g.phase !== 'guess') return fail('bad_phase');
+    if (g.phase !== 'guess') return fail('bad_phase');
     if (g.options.indexOf(word) < 0) return fail('bad_target');
-    const early = g.phase === 'talk', right = word === g.word;
-    finish(g, right ? (early ? 'guessEarly' : 'guessLate') : (early ? 'badEarly' : 'badLate'), now, { guess: word });
+    finish(g, null, now, { guess: word });
     return ok();
   }
   // النتيجة + النقاط
   function finish(g, how, now, extra) {
     const spy = g.spyId, citizens = g.players.filter((p) => p.id !== spy), delta = {}; g.players.forEach((p) => { delta[p.id] = 0; });
-    let spyWins;
-    if (how === 'wrong' || how === 'timeout') { spyWins = true; delta[spy] += PTS.escape; }
-    else if (how === 'guessEarly') { spyWins = true; delta[spy] += PTS.guessEarly; }
-    else if (how === 'guessLate') { spyWins = true; delta[spy] += PTS.guessLate; }
-    else { spyWins = false; citizens.forEach((p) => { delta[p.id] += PTS.citizens; }); if (how === 'badLate' && g.lastVote) citizens.forEach((p) => { if (g.lastVote.votes[p.id] === spy) delta[p.id] += PTS.spotter; }); }
+    // النقاط: كل واحد صوّت صح على اللي برا السالفة ياخذ ٢. اللي برا السالفة: ٣ لو ما انكشف، و٢ لو خمّن الكلمة صح.
+    const lv = g.lastVote || { votes: {} }, caught = lv.suspect === spy, right = !!(extra && extra.guess && extra.guess === g.word);
+    citizens.forEach((p) => { if (lv.votes[p.id] === spy) delta[p.id] += PTS.citizens; });
+    if (!caught) delta[spy] += PTS.escape;
+    if (right) delta[spy] += PTS.guessLate;
+    how = (caught ? 'caught' : 'escaped') + (right ? 'Right' : 'Wrong');
+    const spyWins = !caught || right;
+    extra = Object.assign({ suspect: lv.suspect || null, tie: !!lv.tie }, extra || {});
     g.players.forEach((p) => { p.score += delta[p.id] || 0; });
     g.result = Object.assign({ how, spyWins, spy, word: g.word, delta }, extra || {});
     L.setPhase(g, 'result', now, 0); L.ev(g, { k: 'result', how });
@@ -976,7 +974,7 @@
     if (g.phase === 'reveal') { startTalk(g, now); return ok(); }
     if (g.phase === 'talk') { const o = live(g).filter((p) => p.id !== g.asker && p.id !== g.askedBy); const t = o.length ? o[rand(rng, o.length)] : null; if (t) { g.askedBy = g.asker; g.asker = t.id; g.target = pickTarget(g, rng); } return ok(); }
     if (g.phase === 'vote') { resolveVote(g, now, rng); return ok(); }
-    if (g.phase === 'guess') { finish(g, 'badLate', now, {}); return ok(); }
+    if (g.phase === 'guess') { finish(g, null, now, {}); return ok(); }
     if (g.phase === 'result') return next(g, id, now, rng);
     return fail('bad_phase');
   }
@@ -986,14 +984,13 @@
     if (!g.deadline || now < g.deadline) return false;
     if (g.phase === 'talk') { openVote(g, null, now); g.talkLeft = 0; return true; }
     if (g.phase === 'vote') { resolveVote(g, now, rng); return true; }
-    if (g.phase === 'guess') { finish(g, 'badLate', now, {}); return true; }
+    if (g.phase === 'guess') { finish(g, null, now, {}); return true; }
     return false;
   }
   function act(g, id, m, now, rng) {
     switch (m.a) {
       case 'ready': return ready(g, id, now);
       case 'ask': return ask(g, id, m.target, now, rng);
-      case 'reroll': { if (g.phase !== 'talk' || g.asker !== id) return fail('not_your_turn'); g.target = pickTarget(g, rng, g.target); return ok(); }
       case 'callVote': return callVote(g, id, now);
       case 'vote': return vote(g, id, m.target, now, rng);
       case 'guess': return spyGuess(g, id, m.word, now, rng);
@@ -1011,7 +1008,7 @@
     v.rounds = g.settings.rounds; v.untimed = untimed(g); v.packNames = W.NAMES; v.packOrder = W.ORDER;
     v.players.forEach((p) => { p.ready = !!g.ready[p.id]; p.voted = !!g.votes[p.id]; });
     if (inGame) {
-      v.options = g.options; v.asker = g.asker; v.target = g.target || null; v.askedBy = g.askedBy; v.askLog = g.askLog.slice(-8); v.packName = W.NAMES[g.settings.pack];
+      v.options = (g.phase === 'guess' || g.phase === 'result') ? g.options : []; v.asker = g.asker; v.target = g.target || null; v.askedBy = g.askedBy; v.askLog = g.askLog.slice(-8); v.packName = W.NAMES[g.settings.pack];
       v.votedCount = Object.keys(g.votes).length; v.liveCount = live(g).length; v.voteBy = g.voteBy || null; v.failedVotes = g.failedVotes;
       v.readyCount = live(g).filter((p) => g.ready[p.id]).length;
       if (g.phase === 'guess') v.guessBy = g.guessBy;
@@ -1033,15 +1030,14 @@
 (function (root) {
   'use strict'; root.MG = root.MG || {};
   root.MG.dakhilHelp = { SECTIONS: [
-    { id: 'idea', short: 'الفكرة', title: 'ايش الدخيل؟', lead: 'كلكم تعرفون الكلمة السرية (مكان أو أكلة أو مهنة…) إلا واحد منكم: الدخيل. هو ما يعرف الكلمة، ويحاول يتظاهر إنه يعرفها. وأنتم تحاولون تكشفونه بدون ما تفضحون الكلمة له.', kind: 'list', points: ['اللعبة من ٣ إلى ٦٠ لاعباً، وكل واحد بجواله.', 'التلفزيون يعرض الأدوار والمؤقت والراوي.', 'كل جولة كلمة جديدة ودخيل جديد.'], note: 'ما تحتاجون ورق ولا قلم. الجوال بيقول لكل واحد دوره بسرية.' },
+    { id: 'idea', short: 'الفكرة', title: 'وش برا السالفة؟', lead: 'كلكم تعرفون الكلمة السرية إلا واحد منكم: هو «برا السالفة». ما يعرف إلا وش نوعها (مكان، أكلة، مهنة…)، ويحاول يتظاهر إنه فاهم.', kind: 'list', points: ['من ٣ إلى ٦٠ لاعب، وكل واحد بجواله.', 'شاشة التلفزيون تعرض مين يسأل مين، وعن وش السالفة.', 'تقدر تخلي جهاز «شاشة بس» ما يلعب.'] },
     { id: 'play', short: 'كيف تلعب', title: 'سير الجولة', kind: 'steps', steps: [
-      { h: 'اكشف دورك', t: 'اضغط مطولاً على البطاقة تشوف الكلمة. لو أنت الدخيل بتشوف كلمة «الدخيل» بس. لا أحد يشوف جوالك.' },
-      { h: 'الأسئلة', t: 'اللي عليه الدور يختار لاعب ويسأله سؤال شفهي عن الكلمة (مثلاً: «تروح له لحاله؟»). المسؤول يجاوب، وبعدها الدور عليه يسأل غيره. ممنوع ترجع تسأل نفس الشخص اللي سألك مباشرة.' },
-      { h: 'لا تكون واضح', t: 'السؤال والجواب لازم يكونون مفهومين للي يعرف الكلمة، بس مو واضحين للدخيل. وإذا الجواب غريب… يمكن هذا الدخيل!' },
-      { h: 'طلب تصويت', t: 'أي لاعب يقدر يطلب تصويت (مرة وحدة بالجولة). الكل يصوّت على اللي يشك فيه. وإذا خلص الوقت يبدأ تصويت تلقائي.' }
+      { h: 'اكشف دورك', t: 'اضغط مطولاً على البطاقة تشوف الكلمة. اللي برا السالفة يشوف «أنت برا السالفة» ونوع السالفة بس.' },
+      { h: 'الأسئلة', t: 'الشاشة تقول «فلان يسأل فلان». يسأله سؤال شفهي عن الكلمة، ولما يجاوب يضغط «سألته ✓» وينتقل الدور.' },
+      { h: 'التصويت', t: 'لما يخلص الوقت أو يوقف المضيف الأسئلة، كل واحد يصوّت على اللي يشك إنه برا السالفة.' },
+      { h: 'الكشف والتخمين', t: 'بعد التصويت ينكشف مين اللي برا السالفة فعلاً، وتطلع له خيارات لأول مرة يخمّن منها الكلمة.' }
     ] },
-    { id: 'win', short: 'الفوز والنقاط', title: 'مين يفوز؟', kind: 'list', points: ['إذا كشفتوا الدخيل بالتصويت: يقدر يخمّن الكلمة من القائمة. لو خمّن صح يفوز (٢ نقطة)، ولو غلط تفوزون كلكم (٢ نقطة لكل واحد، ونقطة زيادة لمن صوّت عليه).', 'إذا صوتتوا على بريء، أو ما اتفقتوا، أو خلص الوقت: ينجو الدخيل ويحصل ٣ نقاط.', 'الدخيل يقدر يخمّن الكلمة بأي وقت بدون ما ينكشف: لو صح ٤ نقاط، ولو غلط تفوزون.', 'بعد كل الجولات، الأعلى نقاطاً هو الفايز.'], note: 'التعادل في التصويت يرجّعكم للحديث، وبعد ٣ تصويتات فاشلة ينجو الدخيل.' },
-    { id: 'tips', short: 'نصائح', title: 'كيف تتفوق', kind: 'list', points: ['كدخيل: استمع لإجابات الباقين وتجنب التفاصيل. جاوب بإجابات عامة تصلح لأكثر من كلمة.', 'كمواطن: اسأل أسئلة تقدر تعرف منها إذا اللاعب يعرف الكلمة فعلاً، بس لا تعطي الدخيل فرصة يخمّن.', 'راقب اللي يتأخر بالجواب أو اللي يجاوب بغموض.', 'القائمة اللي تحت الشاشة تساعدك تعرف شنو الاحتمالات.'] }
+    { id: 'win', short: 'النقاط', title: 'النقاط', kind: 'list', points: ['كل واحد صوّت صح: نقطتين.', 'اللي برا السالفة: ٣ نقاط لو ما انكشف، ونقطتين زيادة لو خمّن الكلمة صح.'] }
   ] };
 })(typeof self !== 'undefined' ? self : this);
 
@@ -1054,18 +1050,18 @@
   const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
   const ICON = '<img src="/media/med_seed_game_dakhil?v=3" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:22px;display:block">';
   const WHY = {
-    wrong: 'صوّتوا على بريء… ونجا الدخيل!', timeout: 'ما اتفقتوا على الدخيل، ونجا!', guessEarly: 'الدخيل خمّن الكلمة قبل لا ينكشف!', guessLate: 'انكشف، لكن خمّن الكلمة صح!', badEarly: 'الدخيل خمّن غلط… خسر!', badLate: 'انكشف وخمّن غلط… فزتوا!'
+    caughtWrong: 'كشفتوه، وما عرف السالفة. فزتوا!', caughtRight: 'كشفتوه… بس عرف السالفة!', escapedRight: 'ما كشفتوه، وعرف السالفة بعد!', escapedWrong: 'ما كشفتوه… بس ما عرف السالفة.'
   };
-  const HOW_WINNER = (r) => (r.spyWins ? 'فاز الدخيل' : 'فاز المواطنون');
+  const HOW_WINNER = (r) => (r.spyWins ? 'فاز اللي برا السالفة' : 'فزتوا عليه');
   const nm = (v, id) => { const p = v.players.find((x) => x.id === id); return p ? esc(p.name) : '؟'; };
 
   const cfg = {
-    id: 'dakhil', name: 'دخيل الديوانية', nameHtml: '<b>دخيل</b> الديوانية', tagline: 'كلكم تعرفون الكلمة… إلا واحد', icon: ICON, wsPath: '/dakhil/ws', min: 3, max: 60,
+    id: 'dakhil', name: 'برا السالفة', nameHtml: '<b>برا</b> السالفة', tagline: 'كلكم تعرفون الكلمة… إلا واحد', icon: ICON, wsPath: '/dakhil/ws', min: 3, max: 60,
     engine: MG.dakhil, help: MG.dakhilHelp,
-    err: { not_your_turn: 'مو دورك', no_back: 'ما تقدر تسأل نفس اللي سألك', already_called: 'طلبت تصويت قبل', not_spy: 'هذا للدخيل بس' },
-    phaseName: { reveal: 'اكشف دورك', talk: 'الأسئلة', vote: 'التصويت', guess: 'تخمين الدخيل', result: 'النتيجة', ended: 'النهاية' },
+    err: { not_your_turn: 'مو دورك', no_back: 'ما تقدر تسأل نفس اللي سألك', already_called: 'طلبت تصويت قبل', not_spy: 'هذا للي برا السالفة بس', not_host: 'هذا للمضيف بس' },
+    phaseName: { reveal: 'اكشف دورك', talk: 'الأسئلة', vote: 'التصويت', guess: 'الكشف والتخمين', result: 'النتيجة', ended: 'النهاية' },
     stepKey: (v) => v.asker + ':' + v.target + ':' + (v.askLog ? v.askLog.length : 0) + ':' + v.failedVotes,
-    lobbyInfo: (v) => '<div class="card hint">كل جولة كلمة سرية واحدة. الكل يعرفها إلا واحد (الدخيل). اسألوا بعض وكشفوه!</div>',
+    lobbyInfo: (v) => '<div class="card hint">كل جولة كلمة سرية واحدة. الكل يعرفها إلا واحد: «برا السالفة». اسألوا بعض وكشفوه!</div>',
     lobbyHost: (v, K) => '<div class="card col"><div class="big">إعدادات اللعبة</div>' +
       K.settingChips(v, 'rounds', [[3, '٣ جولات'], [5, '٥ جولات'], [8, '٨ جولات']], 'عدد الجولات') +
       K.settingChips(v, 'talkSec', [[180, '٣ دقايق'], [300, '٥ دقايق'], [480, '٨ دقايق'], [0, 'بدون وقت']], 'وقت الأسئلة في الجولة') +
@@ -1086,8 +1082,8 @@
     },
     peek(v, K) {
       const me = v.me;
-      if (me.spy) return '<div class="secret r"><div class="mut">دورك</div><div class="w" style="color:#ff8a8e">أنت الدخيل!</div><div class="hint" style="margin-top:12px">ما تعرف الكلمة. استمع للأجوبة وتظاهر إنك تعرفها، وحاول تخمّنها.</div></div>';
-      return '<div class="secret"><div class="mut">الكلمة السرية — ' + esc(v.packName) + '</div><div class="w gold">' + esc(me.word) + '</div><div class="hint" style="margin-top:12px">أنت مو الدخيل. لا تفضح الكلمة للدخيل!</div></div>';
+      if (me.spy) return '<div class="secret r"><div class="mut">دورك</div><div class="w" style="color:#ff8a8e">أنت برا السالفة!</div><div class="mut" style="margin-top:10px">السالفة عن: <b class="gold">' + esc(v.packName) + '</b></div><div class="hint" style="margin-top:12px">ما تعرف الكلمة. اسمع أجوبتهم وتظاهر إنك فاهم.</div></div>';
+      return '<div class="secret"><div class="mut">الكلمة السرية — ' + esc(v.packName) + '</div><div class="w gold">' + esc(me.word) + '</div><div class="hint" style="margin-top:12px">أنت مو برا السالفة. لا تفضح الكلمة للدخيل!</div></div>';
     },
     screen(v, K) {
       const me = v.me, ph = v.phase; let out = '';
@@ -1097,40 +1093,41 @@
         out += K.topbar(v);
         out += peekCard();
         out += me.ready ? '<div class="card ctr">جاهز ✓ — ننتظر الباقين (' + AR(v.readyCount) + ' من ' + AR(v.liveCount) + ')</div><div class="card hint">اضغط البطاقة وقت ما تبي تتذكر.</div>' : '<button class="btn gold" data-a="ready">شفت دوري، جاهز</button>';
-        out += wordsList() + (me.host ? K.hostSkip(v, 'ابدؤوا الأسئلة (المضيف)') : '');
+        out += '<div class="card ctr">السالفة عن: <b class="gold">' + esc(v.packName) + '</b></div>' + (me.host ? K.hostSkip(v, 'ابدؤوا الأسئلة (المضيف)') : '');
       } else if (ph === 'talk') {
         const mine = v.asker === me.id;
         out += K.topbar(v, v.deadline || v.untimed ? '' : '');
-        out += K.timerHtml(v, 'بدون وقت — اللي يبي يوقف الجولة يطلب تصويت');
+        out += K.timerHtml(v, 'بدون وقت — المضيف يوقف الأسئلة لما تخلصون');
+        out += '<div class="card ctr">السالفة عن: <b class="gold">' + esc(v.packName) + '</b></div>';
         if (mine) {
           out += '<div class="ann g">' + (v.askedBy ? '<div class="mut">جاوب ' + nm(v, v.askedBy) + ' أول… بعدها</div>' : '') + '<div class="big">أنت تسأل</div><div class="huge" style="margin-top:6px">' + nm(v, v.target) + '</div><div class="mut" style="margin-top:6px">اسأله سؤال شفهي عن الكلمة، ولما يجاوب اضغط الزر</div></div>';
-          out += '<button class="btn gold" data-a="ask" data-id="' + esc(v.target || '') + '">سألته ✓</button><button class="btn sec sm" data-a="reroll">🔄 غيّر الشخص</button>';
+          out += '<button class="btn gold" data-a="ask" data-id="' + esc(v.target || '') + '">سألته ✓</button>';
         } else {
           out += '<div class="ann' + (v.target === me.id ? ' g' : '') + '"><div class="huge">' + nm(v, v.asker) + '</div><div class="big" style="margin:4px 0">يسأل</div><div class="huge">' + (v.target === me.id ? 'أنت!' : nm(v, v.target)) + '</div></div>';
         }
         out += '<div class="grid">' + peekCard2() + '</div>';
-        out += '<div class="col">' + (me.called ? '' : '<button class="btn red" data-a="callvote">اطلب تصويت</button>') + (me.spy ? '<button class="btn blue" data-a="guessopen">' + (K.ST.local.guessing ? 'إلغاء التخمين' : 'خمّن الكلمة (وتفوز لو صح)') + '</button>' : '') + '</div>';
-        if (me.spy && K.ST.local.guessing) out += guessPicker(v, K, 'تخمين مبكر بدون ما تنكشف: صح = ٤ نقاط، غلط = تخسر الجولة');
-        out += wordsList() + (me.host ? K.hostSkip(v, 'تخطّي الدور (المضيف)') : '');
+        if (me.host) out += '<button class="btn red" data-a="callvote">خلصنا الأسئلة — صوّتوا</button>' + K.hostSkip(v, 'تخطّي الدور (المضيف)');
         function peekCard2() { return '<div class="facedown noselect" data-peek="1" style="padding:18px 10px;grid-column:1/-1"><div class="big" style="font-size:18px">اضغط مطولاً: ' + (me.spy ? 'دورك' : 'الكلمة') + '</div></div>'; }
       } else if (ph === 'vote') {
         out += K.topbar(v); out += K.timerHtml(v, 'بدون وقت');
-        const by = v.voteBy ? nm(v, v.voteBy) + ' طلب التصويت' : 'انتهى الوقت';
-        out += '<div class="ann r"><div class="mut">' + by + '</div><div class="big">منو الدخيل؟</div></div>';
+        const by = v.voteBy ? 'خلصت الأسئلة' : 'انتهى الوقت';
+        out += '<div class="ann r"><div class="mut">' + by + '</div><div class="big">منو اللي برا السالفة؟</div></div>';
         if (me.myVote) out += '<div class="card ctr">صوّتّ على <b>' + nm(v, me.myVote) + '</b> ✓<div class="mut small" style="margin-top:6px">صوّت ' + AR(v.votedCount) + ' من ' + AR(v.liveCount) + '</div></div>';
         else out += K.playerPicks(v, v.players.filter((p) => p.id !== me.id)) + '<div class="stick"><button class="btn red" data-a="castvote" ' + (K.ST.ui.sel ? '' : 'disabled') + '>' + (K.ST.ui.sel ? 'صوّت على ' + nm(v, K.ST.ui.sel) : 'اختر لاعب') + '</button></div>';
         out += me.host ? K.hostSkip(v, 'إنهاء التصويت الآن (المضيف)') : '';
       } else if (ph === 'guess') {
         out += K.topbar(v); out += K.timerHtml(v, 'بدون وقت');
-        if (me.spy) out += '<div class="ann r"><div class="big">انكشفت!</div><div class="mut" style="margin-top:6px">عندك فرصة أخيرة: خمّن الكلمة من القائمة.</div></div>' + guessPicker(v, K, '');
-        else out += '<div class="ann r"><div class="big">انكشف الدخيل!</div><div class="mut" style="margin-top:6px">الحين يحاول يخمّن الكلمة. لو خمّن صح يفوز!</div></div>' + wordsList();
+        const lv = v.lastVote || {}, caught = lv.suspect === v.guessBy;
+        const sus = lv.suspect ? 'أغلبكم صوّت على ' + nm(v, lv.suspect) : 'تعادلت الأصوات';
+        if (me.spy) out += '<div class="ann r"><div class="mut">' + sus + '</div><div class="big" style="margin-top:6px">' + (caught ? 'كشفوك!' : 'ما كشفوك 😎') + '</div><div class="mut" style="margin-top:6px">الحين خمّن وش السالفة: لو خمّنت صح تاخذ نقطتين زيادة.</div></div>' + guessPicker(v, K, '');
+        else out += '<div class="ann r"><div class="mut">' + sus + '</div><div class="big" style="margin-top:6px">اللي برا السالفة: ' + nm(v, v.guessBy) + '</div><div class="mut" style="margin-top:6px">الحين يحاول يخمّن الكلمة…</div></div>';
         out += me.host ? K.hostSkip(v, 'تخطّي (المضيف)') : '';
       } else if (ph === 'result') {
         const r = v.result, d = r.delta;
         out += K.topbar(v);
         out += '<div class="ann ' + (r.spyWins ? 'r' : 'b') + '"><div class="mut">' + HOW_WINNER(r) + '</div><div class="big" style="margin-top:6px">' + WHY[r.how] + '</div></div>';
-        out += '<div class="card col"><div class="row"><span class="mut">الدخيل</span><span class="sp"></span><b>' + nm(v, r.spy) + '</b></div><div class="row"><span class="mut">الكلمة</span><span class="sp"></span><b class="gold">' + esc(r.word) + '</b></div>' + (r.guess ? '<div class="row"><span class="mut">تخمينه</span><span class="sp"></span><b>' + esc(r.guess) + '</b></div>' : '') + (r.suspect && r.suspect !== r.spy ? '<div class="row"><span class="mut">اتهمتوا</span><span class="sp"></span><b>' + nm(v, r.suspect) + '</b></div>' : '') + '</div>';
-        out += '<div class="card col"><div class="big">نقاط الجولة</div>' + v.players.map((p) => '<div class="pl ' + (p.id === me.id ? 'me' : '') + '">' + K.av(p, 30) + '<b>' + esc(p.name) + '</b>' + (p.id === r.spy ? '<span class="tag r">الدخيل</span>' : '') + '<span class="sp"></span><span class="tag ' + (d[p.id] ? 'g' : '') + '">+' + AR(d[p.id] || 0) + '</span></div>').join('') + '</div>';
+        out += '<div class="card col"><div class="row"><span class="mut">برا السالفة</span><span class="sp"></span><b>' + nm(v, r.spy) + '</b></div><div class="row"><span class="mut">الكلمة</span><span class="sp"></span><b class="gold">' + esc(r.word) + '</b></div>' + (r.guess ? '<div class="row"><span class="mut">تخمينه</span><span class="sp"></span><b>' + esc(r.guess) + '</b></div>' : '') + ('<div class="row"><span class="mut">صوّتوا على</span><span class="sp"></span><b>' + (r.suspect ? nm(v, r.suspect) : 'تعادل') + '</b></div>') + '</div>';
+        out += '<div class="card col"><div class="big">نقاط الجولة</div>' + v.players.map((p) => '<div class="pl ' + (p.id === me.id ? 'me' : '') + '">' + K.av(p, 30) + '<b>' + esc(p.name) + '</b>' + (p.id === r.spy ? '<span class="tag r">برا السالفة</span>' : '') + '<span class="sp"></span><span class="tag ' + (d[p.id] ? 'g' : '') + '">+' + AR(d[p.id] || 0) + '</span></div>').join('') + '</div>';
         out += me.host ? '<div class="stick"><button class="btn gold" data-a="next">' + (v.round >= v.rounds ? 'النتيجة النهائية' : 'الجولة الجاية') + '</button></div>' : '<div class="card ctr mut">ننتظر المضيف…</div>';
       } else if (ph === 'ended') out += K.endScreen(v);
       return out;
@@ -1143,7 +1140,7 @@
 
   // ---------------------------------------------------------------- التلفزيون
   cfg.board = {
-    title: '<b>دخيل</b> الديوانية', timedPhases: ['talk', 'vote', 'guess'], untimedPhases: ['talk'], stepKey: (v) => v.asker + ':' + v.target + ':' + (v.askLog ? v.askLog.length : 0) + ':' + v.failedVotes,
+    title: '<b>برا</b> السالفة', timedPhases: ['talk', 'vote', 'guess'], untimedPhases: ['talk'], stepKey: (v) => v.asker + ':' + v.target + ':' + (v.askLog ? v.askLog.length : 0) + ':' + v.failedVotes,
     css: '.mdb .wl{display:flex;flex-wrap:wrap;gap:.7em;justify-content:center;max-width:122em}.mdb .wl span{font-size:2.1em;font-weight:800;padding:.2em .8em;border-radius:99em;background:rgba(255,255,255,.1)}.mdb .wl span.hit{background:#f2c14e;color:#2b1c00}.mdb .pair{display:flex;align-items:center;gap:1.4em;font-size:3.2em;font-weight:900}.mdb .pair i{font-style:normal;color:#ffd978;font-size:.8em}.mdb .hist{display:flex;gap:1em;flex-wrap:wrap;justify-content:center;font-size:1.9em;color:#cfd6ff;font-weight:700}.mdb .hist span{background:rgba(255,255,255,.07);padding:.2em .8em;border-radius:99em}.mdb .stamp{font-size:2.2em;padding:.2em .9em;border-radius:99em;background:#c0262e;font-weight:900}',
     tone: (v) => (v.phase === 'vote' || v.phase === 'guess' ? 'red' : v.phase === 'result' ? (v.result && v.result.spyWins ? 'red' : 'blue') : v.phase === 'ended' ? 'gold' : ''),
     render(v, B) {
@@ -1152,13 +1149,13 @@
       if (ph === 'reveal') { core = '<div class="big">وزّعنا الأدوار!</div><div class="sub">كل واحد يشوف دوره بجواله بسرية — المجموعة: <b class="gold">' + esc(v.packName) + '</b></div><div class="sub">جاهزين: ' + AR(v.readyCount) + ' من ' + AR(v.liveCount) + '</div>'; opt = { tag: (p) => (p.ready ? '<span class="tg ok">جاهز</span>' : '') }; }
       else if (ph === 'talk') {
         core = '<div class="big gold" style="font-size:7em;line-height:1.15">' + N(v.asker) + '</div><div class="sub" style="font-size:3em;margin:.1em 0">يسأل ⬇</div><div class="big" style="font-size:7em;line-height:1.15;color:#7dd3fc">' + N(v.target) + '</div>' +
-          '<div class="hist">' + v.askLog.slice(-4).map((a) => '<span>' + N(a.from) + ' ← ' + N(a.to) + '</span>').join('') + '</div><div class="sub" style="font-size:2em">المجموعة: ' + esc(v.packName) + '</div>' + wl();
+          '<div class="sub" style="font-size:2.4em;margin-top:.4em">السالفة عن: <b class="gold">' + esc(v.packName) + '</b></div>';
         opt = { hl: (p) => p.id === v.asker || p.id === v.target };
-      } else if (ph === 'vote') { core = '<div class="stamp">' + (v.voteBy ? N(v.voteBy) + ' طلب التصويت' : 'انتهى الوقت') + '</div><div class="big">منو الدخيل؟</div><div class="sub">صوّتوا بجوالاتكم — ' + AR(v.votedCount) + ' من ' + AR(v.liveCount) + '</div>'; opt = { tag: (p) => (p.voted ? '<span class="tg v">صوّت</span>' : '') }; }
-      else if (ph === 'guess') { const lv = v.lastVote; core = '<div class="big red">انكشف الدخيل: ' + N(v.guessBy) + '!</div><div class="sub">الحين يحاول يخمّن الكلمة<span class="dots3"><i></i><i></i><i></i></span></div>' + wl(); opt = { hl: (p) => p.id === v.guessBy, tag: (p) => (lv && lv.counts[p.id] ? '<span class="tg r">' + AR(lv.counts[p.id]) + ' أصوات</span>' : '') }; }
+      } else if (ph === 'vote') { core = '<div class="stamp">' + (v.voteBy ? 'خلصت الأسئلة' : 'انتهى الوقت') + '</div><div class="big">منو اللي برا السالفة؟</div><div class="sub">صوّتوا بجوالاتكم — ' + AR(v.votedCount) + ' من ' + AR(v.liveCount) + '</div>'; opt = { tag: (p) => (p.voted ? '<span class="tg v">صوّت</span>' : '') }; }
+      else if (ph === 'guess') { const lv = v.lastVote; core = '<div class="sub" style="font-size:2.2em">' + (lv && lv.suspect ? 'أغلبكم صوّت على ' + N(lv.suspect) : 'تعادلت الأصوات') + '</div><div class="big red">اللي برا السالفة: ' + N(v.guessBy) + '!</div><div class="sub">الحين يخمّن وش السالفة<span class="dots3"><i></i><i></i><i></i></span></div>' + wl(); opt = { hl: (p) => p.id === v.guessBy, tag: (p) => (lv && lv.counts[p.id] ? '<span class="tg r">' + AR(lv.counts[p.id]) + ' أصوات</span>' : '') }; }
       else if (ph === 'result') {
-        const r = v.result; core = '<div class="big ' + (r.spyWins ? 'red' : 'blue') + '">' + HOW_WINNER(r) + '!</div><div class="mid">الدخيل: <span class="gold">' + N(r.spy) + '</span> · الكلمة: <span class="gold">' + esc(r.word) + '</span></div><div class="sub">' + WHY[r.how] + (r.guess ? ' (خمّن: ' + esc(r.guess) + ')' : '') + '</div>';
-        opt = { hl: (p) => p.id === r.spy, tag: (p) => '<span class="tg pts">+' + AR(r.delta[p.id] || 0) + '</span>' + (p.id === r.spy ? '<span class="tg r">الدخيل</span>' : '') };
+        const r = v.result; core = '<div class="big ' + (r.spyWins ? 'red' : 'blue') + '">' + HOW_WINNER(r) + '!</div><div class="mid">برا السالفة: <span class="gold">' + N(r.spy) + '</span> · الكلمة: <span class="gold">' + esc(r.word) + '</span></div><div class="sub">' + WHY[r.how] + (r.guess ? ' (خمّن: ' + esc(r.guess) + ')' : '') + '</div>';
+        opt = { hl: (p) => p.id === r.spy, tag: (p) => '<span class="tg pts">+' + AR(r.delta[p.id] || 0) + '</span>' + (p.id === r.spy ? '<span class="tg r">برا السالفة</span>' : '') };
       } else if (ph === 'ended') {
         const top = v.players.slice().sort((a, b) => b.score - a.score)[0]; return '<div class="core full"><div class="sub">الفايز</div><div class="big gold">' + esc(top.name) + '</div>' + B.ranking(v) + '</div>';
       }
@@ -1167,16 +1164,16 @@
     cues(prev, v, B, fresh) {
       const ph = v.phase, N = (id) => B.N(v, id);
       if (!fresh) { if (ph === 'vote' && prev && v.votedCount > prev.votedCount) B.sfx('blip'); return; }
-      if (ph === 'reveal') { B.sfx('gong'); B.later(600, () => B.say('الجولة ' + B.AR(v.round) + '. المجموعة: ' + v.packName + '. كل واحد يشوف دوره بسرية… وواحد منكم الدخيل.')); }
+      if (ph === 'reveal') { B.sfx('gong'); B.later(600, () => B.say('الجولة ' + B.AR(v.round) + '. المجموعة: ' + v.packName + '. كل واحد يشوف دوره بسرية… وواحد منكم برا السالفة.')); }
       else if (ph === 'talk') {
         const first = !prev || prev.phase !== 'talk' || v.askLog.length === 0;
-        if (!prev || prev.phase === 'reveal') { B.sfx('bell'); B.later(500, () => B.say('بدأت الأسئلة. ' + N(v.asker) + ' يسأل ' + N(v.target) + '.')); }
+        if (!prev || prev.phase === 'reveal') { B.sfx('bell'); B.later(500, () => B.say('بدأت الأسئلة. السالفة عن ' + v.packName + '. ' + N(v.asker) + ' يسأل ' + N(v.target) + '.')); }
         else if (prev.phase === 'vote') { B.sfx('jester'); B.later(500, () => B.say('ما اتفقتوا على أحد. كملوا الأسئلة.')); }
         else if (v.askedBy) { B.sfx('pop'); B.later(300, () => B.say(N(v.asker) + ' يسأل ' + N(v.target) + '.')); }
       }
-      else if (ph === 'vote') { B.sfx('gavel'); B.later(500, () => B.say((v.voteBy ? N(v.voteBy) + ' طلب التصويت. ' : 'انتهى الوقت. ') + 'منو الدخيل؟ صوّتوا الحين.')); }
-      else if (ph === 'guess') { B.sfx('evil'); B.later(500, () => B.say('انكشف الدخيل… ' + N(v.guessBy) + '! عنده فرصة أخيرة يخمّن الكلمة.')); }
-      else if (ph === 'result') { const r = v.result; B.sfx(r.spyWins ? 'evil' : 'fanfare'); B.later(900, () => B.say((r.spyWins ? 'فاز الدخيل ' : 'فاز المواطنون. الدخيل كان ') + N(r.spy) + '. والكلمة: ' + r.word + '.')); }
+      else if (ph === 'vote') { B.sfx('gavel'); B.later(500, () => B.say((v.voteBy ? 'خلصت الأسئلة. ' : 'انتهى الوقت. ') + 'منو اللي برا السالفة؟ صوّتوا الحين.')); }
+      else if (ph === 'guess') { B.sfx('evil'); B.later(500, () => B.say('اللي برا السالفة هو… ' + N(v.guessBy) + '! الحين يخمّن وش السالفة.')); }
+      else if (ph === 'result') { const r = v.result; B.sfx(r.spyWins ? 'evil' : 'fanfare'); B.later(900, () => B.say('الكلمة كانت: ' + r.word + '. ' + WHY[r.how])); }
       else if (ph === 'ended') { B.sfx('fanfare'); const top = v.players.slice().sort((a, b) => b.score - a.score)[0]; B.later(800, () => B.say('انتهت اللعبة. الفايز: ' + top.name + '.')); }
     }
   };
@@ -1765,7 +1762,6 @@ body.show-board .tabs{left:14px;transform:none;bottom:34px}
     if (ph === 'reveal' && !me.ready) b.once('r' + v.round, 1500, 5000, function () { this.act({ a: 'ready' }); });
     else if (ph === 'talk') {
       if (v.asker === me.id) b.once('a' + v.round + ':' + v.askLog.length, 3000, 7000, function () { var o = others.filter(function (p) { return p.id !== v.askedBy; }); if (!o.length) o = others; this.act({ a: 'ask', target: v.target || H.pick(o).id }); });
-      else if (spy && H.rnd() < 0.002 && v.askLog.length > 4) b.once('g' + v.round, 2000, 6000, function () { this.act({ a: 'guess', word: H.pick(v.options) }); });
       else if (!me.called && v.askLog.length >= 6 + Math.floor(H.rnd() * 6)) b.once('c' + v.round + ':' + v.askLog.length, 2000, 8000, function () { if (!me.called) this.act({ a: 'callVote' }); });
     } else if (ph === 'vote' && !me.myVote) b.once('v' + v.round + ':' + v.failedVotes, 2500, 12000, function () {
       var t = H.pick(others); if (!spy && H.rnd() < 0.45) t = v.players.find(function (p) { return p.id === v.__spy; }) || t; this.act({ a: 'vote', target: t.id });

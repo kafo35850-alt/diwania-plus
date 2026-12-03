@@ -72,5 +72,5 @@ export async function replayEightBoard(env, request) {
       .bind(await sha256Hex(token), session.user.id, 'eight', nowMs() + TOKEN_TTL_MS, 'replay:' + id, id),
     env.DB.prepare('UPDATE eight_boards SET replays = replays + 1 WHERE id = ?').bind(id)
   ]);
-  return json({ ok: true, playUrl: '/play/eight?t=' + encodeURIComponent(token), gameSlug: 'eight', gameTitle: 'ديوانية الثمانية', isReplay: true });
+  return json({ ok: true, playUrl: '/play/eight?t=' + encodeURIComponent(token), gameSlug: 'eight', gameTitle: 'تحدي الثمانية', isReplay: true });
 }

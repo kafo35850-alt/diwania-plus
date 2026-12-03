@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a2e">
-<title>ديوانية بلس — مافيا الديوانية</title>
+<title>ديوانية بلس — مافيا</title>
 <style>
 :root{--bg1:#111936;--bg2:#0A0F24;--ink:#fff;--mut:#aab0d8;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--org:#f26538;--gold:#F5B942;--red:#e5484d;--blue:#38bdf8;--green:#34d399;--vio:#a78bfa;--stk:62px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -191,7 +191,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
 <button class="hfab" data-a="help" aria-label="شرح اللعبة">؟</button>
 <script>window.MAFIA_DEMO=true;</script>
 <script>/* engine.js */
-/* مافيا الديوانية — محرك اللعبة (نقي: بدون شبكة ولا DOM). يشتغل في Node وفي المتصفح وفي Cloudflare Workers.
+/* مافيا — محرك اللعبة (نقي: بدون شبكة ولا DOM). يشتغل في Node وفي المتصفح وفي Cloudflare Workers.
  *  - الحالة كلها JSON عادي (تنحفظ كما هي في Durable Object).
  *  - العشوائية تُمرَّر من برّا (rng) عشان الاختبار يكون ثابت.
  *  - viewFor(): يرجّع لكل لاعب ما يحق له يشوفه فقط (ما يتسرّب دور أي أحد).
@@ -1048,7 +1048,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
 
 </script>
 <script>/* icons.js */
-/* مافيا الديوانية — أيقونات الأدوار (شخصيات بدون ملامح) كـSVG. تُستخدم في الجوال وشاشة الطاولة. */
+/* مافيا — أيقونات الأدوار (شخصيات بدون ملامح) كـSVG. تُستخدم في الجوال وشاشة الطاولة. */
 (function (root) {
   'use strict';
   var HEAD = '<circle cx="48" cy="38" r="14" fill="#cfd8ee"/>';
@@ -1075,7 +1075,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
 
 </script>
 <script>/* help.js */
-/* مافيا الديوانية — نص شرح اللعبة (مصدر واحد للجوال وللطاولة/التلفزيون).
+/* مافيا — نص شرح اللعبة (مصدر واحد للجوال وللطاولة/التلفزيون).
  * بيانات فقط، والعرض كل واجهة تسويه بنفسها:  MafiaHelp.SECTIONS / TASKS / ROLE_SHORT / ROLE_ORDER
  */
 (function (root, factory) {
@@ -1176,7 +1176,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
 
 </script>
 <script>/* audio.js */
-/* مافيا الديوانية — الصوت: مؤثرات مولّدة بـWebAudio (بدون أي ملف) + راوي بالعربي (speechSynthesis).
+/* مافيا — الصوت: مؤثرات مولّدة بـWebAudio (بدون أي ملف) + راوي بالعربي (speechSynthesis).
  * ما يحتاج إنترنت. تقدر تبدّل أي مؤثر أو سطر راوي بتسجيل حقيقي لاحقاً: MafiaAudio.useFiles({ wolf: 'wolf.mp3', n_night: 'night.mp3' }).
  *
  * الاستخدام:
@@ -1524,7 +1524,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
 
 </script>
 <script>/* board.js */
-/* مافيا الديوانية — شاشة الطاولة (للتلفزيون): أسماء اللاعبين حول طاولة، التايمر، أرقام الأصوات، ومين انقتل (بدون كشف الأدوار).
+/* مافيا — شاشة الطاولة (للتلفزيون): أسماء اللاعبين حول طاولة، التايمر، أرقام الأصوات، ومين انقتل (بدون كشف الأدوار).
  * تتصل كمراقب (t:'board') وما تشوف أي دور خاص. الصوت والراوي من audio.js.
  *   MafiaBoard.mount(element, { code?, WS? })  -> { state, destroy() }
  */
@@ -1551,7 +1551,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
     mafia: 'انتهت اللعبة. فازت المافيا… سيطرت على القرية.',
     jester: 'انتهت اللعبة. فاز المهرّج! خدعكم كلكم.'
   };
-  const TITLE = { lobby: 'مافيا الديوانية', reveal: 'وزّعنا الأدوار', night: 'الليل', dawn: 'الفجر', day: 'وقت النقاش', vote: 'التصويت', voteResult: 'نتيجة التصويت', ended: 'انتهت اللعبة' };
+  const TITLE = { lobby: 'مافيا', reveal: 'وزّعنا الأدوار', night: 'الليل', dawn: 'الفجر', day: 'وقت النقاش', vote: 'التصويت', voteResult: 'نتيجة التصويت', ended: 'انتهت اللعبة' };
 
   const CSS = `
 .bd{position:fixed;inset:0;overflow:hidden;color:#fff;font-family:-apple-system,"SF Arabic","Segoe UI",Tajawal,Cairo,system-ui,sans-serif;direction:rtl;background:#0b0a2e;transition:background .8s;-webkit-user-select:none;user-select:none}
@@ -1891,7 +1891,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
       return '<div class="hv" data-help="' + S.id + '"><div class="hbox"><div class="htt">' + esc(S.title) + '</div><div class="hct" style="font-size:' + fs + 'em">' + lead + body + note + '</div></div><div class="hnav"><button data-act="hprev">▶ السابق</button><div class="hdots">' + dots + '</div><button data-act="hnext">التالي ◀</button></div><button class="hx" data-act="hclose" title="إغلاق">✕</button></div>';
     }
     function entry() {
-      return '<div class="entry"><div><div class="ttl" style="font-size:9em">مافيا الديوانية</div><div class="sub">شاشة الطاولة — اكتب رمز الغرفة</div><div style="margin-top:2.4em"><input id="bdCode" inputmode="numeric" maxlength="4" placeholder="••••" value="' + esc(ST.code) + '" autocomplete="off"></div><div class="err">' + esc(ST.err) + '</div><span class="bbtn" data-act="go">اتصل</span></div></div>';
+      return '<div class="entry"><div><div class="ttl" style="font-size:9em">مافيا</div><div class="sub">شاشة الطاولة — اكتب رمز الغرفة</div><div style="margin-top:2.4em"><input id="bdCode" inputmode="numeric" maxlength="4" placeholder="••••" value="' + esc(ST.code) + '" autocomplete="off"></div><div class="err">' + esc(ST.err) + '</div><span class="bbtn" data-act="go">اتصل</span></div></div>';
     }
 
     function scene(v) {
@@ -2021,7 +2021,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
 
 </script>
 <script>/* hub.js */
-/* مافيا الديوانية — مركز الغرف (hub): بروتوكول الرسائل + الغرف + المؤقتات، بدون أي شبكة.
+/* مافيا — مركز الغرف (hub): بروتوكول الرسائل + الغرف + المؤقتات، بدون أي شبكة.
  * يشتغل في Node (server.js) وفي المتصفح (النسخة التجريبية) وفي Cloudflare Durable Object لاحقاً.
  * الناقل (WebSocket أو غيره) يعطي كل اتصال كائن conn فيه: send(obj) و close(code).
  *
@@ -2159,7 +2159,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
 
 </script>
 <script>/* loopback.js */
-/* مافيا الديوانية — النسخة التجريبية بدون إنترنت: "خادم" داخل الصفحة نفسها + لاعبين بوتات.
+/* مافيا — النسخة التجريبية بدون إنترنت: "خادم" داخل الصفحة نفسها + لاعبين بوتات.
  * يحاكي WebSocket بنفس البروتوكول بالضبط (hub.js)، فالواجهة ما تدري إنها مو على خادم حقيقي.
  * المضيف (أنت) تنشئ الغرفة، والبوتات تدخل لوحدها وتلعب (تفتح بطاقتها، تختار بالليل، تصوّت...).
  */
@@ -2362,7 +2362,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
   function home() {
     var pre = params.get('room') || '';
     var hasSaved = ST.me && !ST.view;
-    return '<div class="logo"><div class="t"><b>مافيا</b> الديوانية</div><div class="s">لعبة الخداع والذكاء — كل واحد بجواله</div></div>' +
+    return '<div class="logo"><div class="t"><b>مافيا</b></div><div class="s">لعبة الخداع والذكاء — كل واحد بجواله</div></div>' +
       (hasSaved ? '<div class="card ctr mut">نرجّعك لغرفتك…</div>' : '') +
       '<div class="card col"><div class="big">ادخل غرفة</div><input id="inCode" class="inp code" inputmode="numeric" maxlength="4" placeholder="••••" value="' + esc(pre) + '" autocomplete="off"><input id="inName" class="inp" maxlength="14" placeholder="اسمك" autocomplete="off"><button class="btn" data-a="join">ادخل</button></div>' +
       '<div class="card col"><div class="big">أنشئ غرفة جديدة</div><div class="mut small">تصير أنت المضيف. اللاعبين يدخلون بمسح الـQR بدون تسجيل.</div><input id="inName2" class="inp" maxlength="14" placeholder="اسمك" value="" autocomplete="off"><button class="btn gold" data-a="create">أنشئ الغرفة</button><button class="btn sec" data-a="createScreen">📺 هذا الجهاز شاشة بس (ما يلعب)</button><div class="mut small">للتلفزيون أو الآيباد: يعرض الغرفة والـQR للكل، وأول واحد يدخل من جواله يصير المضيف.</div></div>' +
@@ -2846,7 +2846,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
       case 'create': { try { if (window.MAFIA_DEMO && window.MafiaAudio) window.MafiaAudio.unlock(); } catch(e){} var n = val('inName2') || val('inName') || 'المضيف'; send({ t: 'create', name: n, dev: params.get('dev') === '1' }) || toast('الاتصال مقطوع'); break; }
       case 'join': { var c = val('inCode'), n2 = val('inName'); if (!/^\d{4}$/.test(c)) return toast('اكتب رمز الغرفة (٤ أرقام)'); if (!n2) return toast(ERR.name_required); send({ t: 'join', code: c, name: n2 }) || toast('الاتصال مقطوع'); break; }
       case 'leave': act('leave'); break;
-      case 'share': { var u = qrFor(v.code).link; if (navigator.share) navigator.share({ title: 'مافيا الديوانية', text: 'ادخل غرفة مافيا: ' + v.code, url: u }).catch(function () { }); else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { toast('انسخ الرابط ✓'); }, function () { toast(u); }); else toast(u); break; }
+      case 'share': { var u = qrFor(v.code).link; if (navigator.share) navigator.share({ title: 'مافيا', text: 'ادخل غرفة مافيا: ' + v.code, url: u }).catch(function () { }); else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { toast('انسخ الرابط ✓'); }, function () { toast(u); }); else toast(u); break; }
       case 'board': ST.ui.board = !ST.ui.board; render(); break;
       case 'showboard': setTab('board'); break;
       case 'kick': if (ST.ui.kick === id) { ST.ui.kick = null; act('kick', { target: id }); } else { ST.ui.kick = id; render(); setTimeout(function () { if (ST.ui.kick === id) { ST.ui.kick = null; render(); } }, 3000); } break;

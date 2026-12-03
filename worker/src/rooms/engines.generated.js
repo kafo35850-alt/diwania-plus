@@ -319,7 +319,7 @@ function load_dakhil() {
     return ok();
   }
   function callVote(g, id, now) {
-    if (g.phase !== 'talk') return fail('bad_phase'); if (g.called[id]) return fail('already_called');
+    if (g.phase !== 'talk') return fail('bad_phase'); if (g.hostId !== id) return fail('not_host');
     g.called[id] = true; openVote(g, id, now); return ok();
   }
   function openVote(g, by, now) {
@@ -337,29 +337,27 @@ function load_dakhil() {
     let best = 0, who = [], total = 0; Object.keys(cnt).forEach((t) => { total += cnt[t]; if (cnt[t] > best) { best = cnt[t]; who = [t]; } else if (cnt[t] === best) who.push(t); });
     const suspect = who.length === 1 ? who[0] : null;
     g.lastVote = { votes: Object.assign({}, g.votes), counts: cnt, suspect, tie: !suspect };
-    if (suspect && suspect === g.spyId) { g.guessBy = g.spyId; L.setPhase(g, 'guess', now, untimed(g) ? 0 : GUESS_MS); L.ev(g, { k: 'caught', suspect }); return; }
-    if (suspect) { finish(g, 'wrong', now, { suspect }); return; }              // اتهموا بريء
-    g.failedVotes++;
-    if (!untimed(g) && g.talkLeft <= 0) { finish(g, 'timeout', now, {}); return; }
-    if (g.failedVotes >= 3) { finish(g, 'timeout', now, {}); return; }
-    L.ev(g, { k: 'tie' }); startTalk(g, now);
+    // بعد التصويت ينكشف اللي برا السالفة دايماً، وهنا بس (أول مرة) تطلع له خيارات الكلمة يخمّن منها
+    g.guessBy = g.spyId; L.setPhase(g, 'guess', now, untimed(g) ? 0 : GUESS_MS); L.ev(g, { k: 'caught', suspect });
   }
   function spyGuess(g, id, word, now, rng) {
     if (id !== g.spyId) return fail('not_spy');
-    if (g.phase !== 'talk' && g.phase !== 'guess') return fail('bad_phase');
+    if (g.phase !== 'guess') return fail('bad_phase');
     if (g.options.indexOf(word) < 0) return fail('bad_target');
-    const early = g.phase === 'talk', right = word === g.word;
-    finish(g, right ? (early ? 'guessEarly' : 'guessLate') : (early ? 'badEarly' : 'badLate'), now, { guess: word });
+    finish(g, null, now, { guess: word });
     return ok();
   }
   // النتيجة + النقاط
   function finish(g, how, now, extra) {
     const spy = g.spyId, citizens = g.players.filter((p) => p.id !== spy), delta = {}; g.players.forEach((p) => { delta[p.id] = 0; });
-    let spyWins;
-    if (how === 'wrong' || how === 'timeout') { spyWins = true; delta[spy] += PTS.escape; }
-    else if (how === 'guessEarly') { spyWins = true; delta[spy] += PTS.guessEarly; }
-    else if (how === 'guessLate') { spyWins = true; delta[spy] += PTS.guessLate; }
-    else { spyWins = false; citizens.forEach((p) => { delta[p.id] += PTS.citizens; }); if (how === 'badLate' && g.lastVote) citizens.forEach((p) => { if (g.lastVote.votes[p.id] === spy) delta[p.id] += PTS.spotter; }); }
+    // النقاط: كل واحد صوّت صح على اللي برا السالفة ياخذ ٢. اللي برا السالفة: ٣ لو ما انكشف، و٢ لو خمّن الكلمة صح.
+    const lv = g.lastVote || { votes: {} }, caught = lv.suspect === spy, right = !!(extra && extra.guess && extra.guess === g.word);
+    citizens.forEach((p) => { if (lv.votes[p.id] === spy) delta[p.id] += PTS.citizens; });
+    if (!caught) delta[spy] += PTS.escape;
+    if (right) delta[spy] += PTS.guessLate;
+    how = (caught ? 'caught' : 'escaped') + (right ? 'Right' : 'Wrong');
+    const spyWins = !caught || right;
+    extra = Object.assign({ suspect: lv.suspect || null, tie: !!lv.tie }, extra || {});
     g.players.forEach((p) => { p.score += delta[p.id] || 0; });
     g.result = Object.assign({ how, spyWins, spy, word: g.word, delta }, extra || {});
     L.setPhase(g, 'result', now, 0); L.ev(g, { k: 'result', how });
@@ -374,7 +372,7 @@ function load_dakhil() {
     if (g.phase === 'reveal') { startTalk(g, now); return ok(); }
     if (g.phase === 'talk') { const o = live(g).filter((p) => p.id !== g.asker && p.id !== g.askedBy); const t = o.length ? o[rand(rng, o.length)] : null; if (t) { g.askedBy = g.asker; g.asker = t.id; g.target = pickTarget(g, rng); } return ok(); }
     if (g.phase === 'vote') { resolveVote(g, now, rng); return ok(); }
-    if (g.phase === 'guess') { finish(g, 'badLate', now, {}); return ok(); }
+    if (g.phase === 'guess') { finish(g, null, now, {}); return ok(); }
     if (g.phase === 'result') return next(g, id, now, rng);
     return fail('bad_phase');
   }
@@ -384,14 +382,13 @@ function load_dakhil() {
     if (!g.deadline || now < g.deadline) return false;
     if (g.phase === 'talk') { openVote(g, null, now); g.talkLeft = 0; return true; }
     if (g.phase === 'vote') { resolveVote(g, now, rng); return true; }
-    if (g.phase === 'guess') { finish(g, 'badLate', now, {}); return true; }
+    if (g.phase === 'guess') { finish(g, null, now, {}); return true; }
     return false;
   }
   function act(g, id, m, now, rng) {
     switch (m.a) {
       case 'ready': return ready(g, id, now);
       case 'ask': return ask(g, id, m.target, now, rng);
-      case 'reroll': { if (g.phase !== 'talk' || g.asker !== id) return fail('not_your_turn'); g.target = pickTarget(g, rng, g.target); return ok(); }
       case 'callVote': return callVote(g, id, now);
       case 'vote': return vote(g, id, m.target, now, rng);
       case 'guess': return spyGuess(g, id, m.word, now, rng);
@@ -409,7 +406,7 @@ function load_dakhil() {
     v.rounds = g.settings.rounds; v.untimed = untimed(g); v.packNames = W.NAMES; v.packOrder = W.ORDER;
     v.players.forEach((p) => { p.ready = !!g.ready[p.id]; p.voted = !!g.votes[p.id]; });
     if (inGame) {
-      v.options = g.options; v.asker = g.asker; v.target = g.target || null; v.askedBy = g.askedBy; v.askLog = g.askLog.slice(-8); v.packName = W.NAMES[g.settings.pack];
+      v.options = (g.phase === 'guess' || g.phase === 'result') ? g.options : []; v.asker = g.asker; v.target = g.target || null; v.askedBy = g.askedBy; v.askLog = g.askLog.slice(-8); v.packName = W.NAMES[g.settings.pack];
       v.votedCount = Object.keys(g.votes).length; v.liveCount = live(g).length; v.voteBy = g.voteBy || null; v.failedVotes = g.failedVotes;
       v.readyCount = live(g).filter((p) => g.ready[p.id]).length;
       if (g.phase === 'guess') v.guessBy = g.guessBy;
@@ -433,7 +430,7 @@ function load_dakhil() {
 function load_mafia() {
   const self = {};
 /* hub.js */
-/* مافيا الديوانية — مركز الغرف (hub): بروتوكول الرسائل + الغرف + المؤقتات، بدون أي شبكة.
+/* مافيا — مركز الغرف (hub): بروتوكول الرسائل + الغرف + المؤقتات، بدون أي شبكة.
  * يشتغل في Node (server.js) وفي المتصفح (النسخة التجريبية) وفي Cloudflare Durable Object لاحقاً.
  * الناقل (WebSocket أو غيره) يعطي كل اتصال كائن conn فيه: send(obj) و close(code).
  *
@@ -571,7 +568,7 @@ function load_mafia() {
 
 
 /* engine.js */
-/* مافيا الديوانية — محرك اللعبة (نقي: بدون شبكة ولا DOM). يشتغل في Node وفي المتصفح وفي Cloudflare Workers.
+/* مافيا — محرك اللعبة (نقي: بدون شبكة ولا DOM). يشتغل في Node وفي المتصفح وفي Cloudflare Workers.
  *  - الحالة كلها JSON عادي (تنحفظ كما هي في Durable Object).
  *  - العشوائية تُمرَّر من برّا (rng) عشان الاختبار يكون ثابت.
  *  - viewFor(): يرجّع لكل لاعب ما يحق له يشوفه فقط (ما يتسرّب دور أي أحد).
@@ -1804,7 +1801,7 @@ function load_chancellor() {
         case 'act': {
           const room = conn.code && rooms.get(conn.code); if (!room || !conn.pid) return err('not_joined');
           const g = room.g, id = conn.pid; let r = { ok: true }; room.last = t0;
-          // محرك عام (مثل مستشار الديوانية): كل أفعال اللعب تروح لـ E.act، ما عدا الطرد والبدء والخروج (لها شغل اتصالات هنا)
+          // محرك عام (مثل المستشار): كل أفعال اللعب تروح لـ E.act، ما عدا الطرد والبدء والخروج (لها شغل اتصالات هنا)
           if (E.act && m.a !== 'kick' && m.a !== 'start' && m.a !== 'leave') { const r0 = E.act(g, id, m, t0, rng); if (!r0.ok) err(r0.err); return sendViews(room); }
           switch (m.a) {
             case 'ready': r = E.ready(g, id, t0); break;
@@ -1861,7 +1858,7 @@ function load_chancellor() {
 
 
 /* sh/engine.js */
-/* ديوانية بلس — مستشار الديوانية: محرك اللعبة (بدون شبكة ولا واجهة). يشتغل في Node والمتصفح وCloudflare.
+/* ديوانية بلس — المستشار: محرك اللعبة (بدون شبكة ولا واجهة). يشتغل في Node والمتصفح وCloudflare.
  * نفس واجهة محرك مافيا عشان يركب على نفس الخادم (hub.js): createGame, join, leave, kick, setConnected,
  * setSettings, start, need, tick, viewFor, reset, byId + act(g, id, msg, now, rng) لكل أفعال اللعب.
  *
@@ -3318,7 +3315,7 @@ function load_draw_guess() {
 
 
 /* games/draw_guess/data.js */
-/* رسّام الديوانية — بنك كلمات وضع «برا السالفة»: كل فئة كلمات سهلة الرسم.
+/* ارسم وخمّن — بنك كلمات وضع «برا السالفة»: كل فئة كلمات سهلة الرسم.
  * الكل يعرف الفئة، والكل يعرف الكلمة إلا اللي برا السالفة. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -3340,7 +3337,7 @@ function load_draw_guess() {
 });
 
 /* games/draw_guess/engine.js */
-/* ديوانية بلس — رسّام الديوانية (وضع برا السالفة): محرك اللعبة (منطق صرف، يشتغل في Node والمتصفح وCloudflare).
+/* ديوانية بلس — ارسم وخمّن (وضع برا السالفة): محرك اللعبة (منطق صرف، يشتغل في Node والمتصفح وCloudflare).
  * الكل يعرف الكلمة إلا واحد «برا السالفة». كل لاعب بدوره يرسم خط واحد بس بجواله، ويكمّل على رسمة اللي قبله.
  * بعد اللفّات يصوّت الكل على اللي برا السالفة. إذا انكشف، يحاول يخمّن الكلمة.
  * النقاط: برا السالفة ما انكشف = ٣ له. انكشف وخمّن الكلمة صح = ٣ له. انكشف وخمّن غلط = ٢ لكل واحد ثاني.

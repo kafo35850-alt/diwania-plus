@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>ديوانية بلس — حامي بارد الديوانية</title>
+<title>ديوانية بلس — حامي بارد</title>
 <style>
 :root{--bg:#070B1A;--panel:#101733;--card:rgba(22,32,68,.86);--gold:#F5B942;--text:#F8FAFC;--muted:#94A3B8;--hot:#10B981;--warm:#F59E0B;--cold:#F43F5E;--line:rgba(255,255,255,.1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -170,7 +170,7 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
   function setMsg(t) { msg = t; }
   function render() {
     const app = $('app'); const guesses = S.guesses.filter((g) => !g.h).length;
-    let out = '<div class="top"><a href="/" aria-label="رجوع">‹</a><div class="title"><b>حامي بارد</b> الديوانية</div><button class="menu-btn" data-a="menu">☰</button></div>';
+    let out = '<div class="top"><a href="/" aria-label="رجوع">‹</a><div class="title"><b>حامي</b> بارد</div><button class="menu-btn" data-a="menu">☰</button></div>';
     out += '<div class="meta"><span>الكلمة رقم ' + AR(S.id + 1) + (S.id === dailyId() ? ' · كلمة اليوم 📅' : '') + '</span><span>⏱️ <b id="tmr" dir="ltr">' + clock(elapsed()) + '</b> · المحاولات: ' + AR(guesses) + (S.hints ? ' · تلميحات: ' + AR(S.hints) : '') + '</span></div>';
     if (S.done) {
       const sec = WORDS[S.order[0]];
@@ -197,7 +197,7 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
       '<button class="btn" data-a="close">إغلاق</button>');
   }
   function help() {
-    sheet('<h3>كيف تلعب حامي بارد الديوانية؟</h3><p>فيه <b>كلمة سرية</b> واحنا نخمنها. اكتب أي كلمة، واللعبة تقول لك ترتيبها: كل ما كان الرقم أصغر كانت كلمتك أقرب للسرية <b>بالمعنى والسياق</b> (مو بالحروف).</p>' +
+    sheet('<h3>كيف تلعب حامي بارد؟</h3><p>فيه <b>كلمة سرية</b> واحنا نخمنها. اكتب أي كلمة، واللعبة تقول لك ترتيبها: كل ما كان الرقم أصغر كانت كلمتك أقرب للسرية <b>بالمعنى والسياق</b> (مو بالحروف).</p>' +
       '<div class="legend"><span style="background:var(--hot);color:#052e1c">١ — ٣٠٠ حامي</span><span style="background:var(--warm);color:#3b2300">٣٠١ — ١٥٠٠ دافي</span><span style="background:var(--cold)">بعدها بارد</span></div>' +
       '<p>مثال: لو الكلمة «بحر»، فكلمة «سمك» أو «موج» بتجيك حامية، و«قلم» بتجيك باردة.</p><p>💡 التلميح يعطيك كلمة أقرب من أفضل كلمة عندك. و🔗 «تحدّى ربعك» يرسل لهم نفس الكلمة وتشوفون مين يعرفها بمحاولات أقل.</p><p>القاموس فيه أكثر من ٣٠ ألف كلمة بالفصحى والخليجي، وأي كلمة ما يعرفها يفهمها بالذكاء الاصطناعي. والمؤقت يبدأ من أول كلمة تكتبها ⏱️</p><button class="btn gold" data-a="close">يلا نلعب</button>');
   }
@@ -208,9 +208,9 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
   async function share() {
     const url = location.origin + '/';
     const g = S.guesses.filter((x) => !x.h).length;
-    const text = S.done && !S.gaveUp ? 'عرفت كلمة «حامي بارد الديوانية» رقم ' + AR(S.id + 1) + ' في ' + AR(g) + ' محاولة و⏱️ ' + clock(elapsed()) + ' 🔥 تقدر تغلبني؟' : 'تحدّاك بكلمة «حامي بارد الديوانية» رقم ' + AR(S.id + 1) + ' 🔥';
-    try { if (navigator.share) { await navigator.share({ text: text + '\n' + 'افتح لعبة حامي بارد الديوانية في ديوانية بلس واختار الكلمة رقم ' + AR(S.id + 1), url }); return; } } catch (e) { return; }
-    try { await navigator.clipboard.writeText(text + '\nالكلمة رقم ' + (S.id + 1) + ' في لعبة حامي بارد الديوانية — ديوانية بلس'); toast('انسخ النص! أرسله لربعك'); } catch (e) { toast('رقم الكلمة: ' + AR(S.id + 1)); }
+    const text = S.done && !S.gaveUp ? 'عرفت كلمة «حامي بارد» رقم ' + AR(S.id + 1) + ' في ' + AR(g) + ' محاولة و⏱️ ' + clock(elapsed()) + ' 🔥 تقدر تغلبني؟' : 'تحدّاك بكلمة «حامي بارد» رقم ' + AR(S.id + 1) + ' 🔥';
+    try { if (navigator.share) { await navigator.share({ text: text + '\n' + 'افتح لعبة حامي بارد في ديوانية بلس واختار الكلمة رقم ' + AR(S.id + 1), url }); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(text + '\nالكلمة رقم ' + (S.id + 1) + ' في لعبة حامي بارد — ديوانية بلس'); toast('انسخ النص! أرسله لربعك'); } catch (e) { toast('رقم الكلمة: ' + AR(S.id + 1)); }
   }
   function pick() {
     sheet('<h3>اختار رقم كلمة</h3><p>اكتب رقم الكلمة اللي أرسلها لك خويك (من ١ إلى ' + AR(NS) + ').</p><input id="pk" class="inp" inputmode="numeric" placeholder="مثال: ١٢"><button class="btn gold" data-a="pickgo">افتح الكلمة</button><button class="btn" data-a="close">إغلاق</button>');

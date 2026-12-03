@@ -1,4 +1,4 @@
-// Data for «حامي بارد الديوانية» (word-distance game): word list, compressed word meanings and the closest words of each hidden word.
+// Data for «حامي بارد» (word-distance game): word list, compressed word meanings and the closest words of each hidden word.
 // Built offline by scripts/ctx/build2.py; served with a long cache since the files only change with a release.
 // POST /ctx/guess ranks a word that is not in the word list, using the same three Workers AI models the list was built with.
 import vocab from './ctx/vocab.txt';

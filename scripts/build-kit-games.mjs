@@ -7,10 +7,10 @@ import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const KIT_GAMES = {
-  harf: { title: 'حروف الديوانية' },
-  qaddirha: { title: 'تقدير الديوانية' },
-  draw_guess: { title: 'رسّام الديوانية' },
-  fooq_rasak: { title: 'ديوانية خمّن الشخصية' }
+  harf: { title: 'إنسان حيوان جماد' },
+  qaddirha: { title: 'قدّرها' },
+  draw_guess: { title: 'ارسم وخمّن' },
+  fooq_rasak: { title: 'خمّن الشخصية' }
 };
 const SLOTS = [
   ['games/dakhil/words.js', 'data.js'],

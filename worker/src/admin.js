@@ -329,7 +329,7 @@ export async function adminAction(env, session, action, payload) {
         await putDoc(env, 'cat_suggestions', list);
       }
       await log(env, admin, action, 'cat_suggestion', sug.id, sug.name);
-      return { ok: true, message: sug.status === 'approved' ? 'تم اعتماد فئة «' + sug.name + '» وصارت في ديوانية الثمانية.' : 'تم رفض الاقتراح.' };
+      return { ok: true, message: sug.status === 'approved' ? 'تم اعتماد فئة «' + sug.name + '» وصارت في تحدي الثمانية.' : 'تم رفض الاقتراح.' };
     }
 
     case 'save_settings': {
@@ -575,5 +575,5 @@ export async function submitCategorySuggestion(env, session, body) {
   const pending = list.filter((x) => x.status === 'pending');
   const reviewed = list.filter((x) => x.status !== 'pending').slice(0, Math.max(0, 150 - pending.length));
   await putDoc(env, 'cat_suggestions', [...pending, ...reviewed]);
-  return { ok: true, message: 'وصل اقتراحك 🎉 بنراجعه، ولو انعتمد بتلقاه في ديوانية الثمانية.' };
+  return { ok: true, message: 'وصل اقتراحك 🎉 بنراجعه، ولو انعتمد بتلقاه في تحدي الثمانية.' };
 }

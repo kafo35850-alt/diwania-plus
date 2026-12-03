@@ -1,4 +1,4 @@
-/* رسّام الديوانية (برا السالفة) — شاشات الجوال + شاشة التلفزيون */
+/* ارسم وخمّن (برا السالفة) — شاشات الجوال + شاشة التلفزيون */
 (function (root) {
   'use strict';
   const MG = root.MG, esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,7 +33,7 @@
   }
 
   const cfg = {
-    id: 'draw_guess', name: 'رسّام الديوانية', nameHtml: '<b>رسّام</b> الديوانية', tagline: 'كلكم ترسمون نفس الكلمة… إلا واحد برا السالفة!', icon: ICON, wsPath: '/draw_guess/ws', min: 3, max: 12,
+    id: 'draw_guess', name: 'ارسم وخمّن', nameHtml: '<b>ارسم</b> وخمّن', tagline: 'كلكم ترسمون نفس الكلمة… إلا واحد برا السالفة!', icon: ICON, wsPath: '/draw_guess/ws', min: 3, max: 12,
     engine: MG.draw_guess, help: MG.draw_guessHelp,
     err: { not_your_turn: 'مو دورك الحين', empty_stroke: 'ارسم خط أول', not_outsider: 'هذا الخيار لبرا السالفة بس' },
     phaseName: { word: 'الكلمة', draw: 'الرسم', vote: 'التصويت', guess: 'الفرصة الأخيرة', result: 'النتيجة', ended: 'النهاية' },
@@ -113,7 +113,7 @@
 
   // ---------------------------------------------------------------- التلفزيون
   cfg.board = {
-    title: '<b>رسّام</b> الديوانية', timedPhases: ['word', 'draw', 'vote', 'guess'], stepKey: (v) => v.phase + ':' + v.round + ':' + (v.turnIdx || 0),
+    title: '<b>ارسم</b> وخمّن', timedPhases: ['word', 'draw', 'vote', 'guess'], stepKey: (v) => v.phase + ':' + v.round + ':' + (v.turnIdx || 0),
     css: '.mdb .dgb{display:flex;gap:3em;align-items:center;justify-content:center}.mdb .dgb canvas{width:58em;height:58em;border-radius:1.4em;border:.35em solid #f5b942;background:#fbf7ee;box-shadow:0 1em 3em rgba(0,0,0,.45)}.mdb .dgs{display:flex;flex-direction:column;gap:1em;font-size:2.4em;max-width:16em}.mdb .dgs .now{font-size:1.5em;font-weight:900}.mdb .dgs i{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-inline-end:.35em;vertical-align:middle}.mdb .dgs .cat{color:#ffd978;font-weight:800}',
     tone: (v) => (v.phase === 'vote' ? 'vote' : v.phase === 'result' && v.result && v.result.how !== 'caught' ? 'red' : v.phase === 'ended' ? 'gold' : ''),
     render(v, B) {

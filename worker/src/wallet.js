@@ -203,7 +203,7 @@ export async function servePlay(env, request, session, slug) {
   const resolved = game && resolveGameHtml(game);
   if (!resolved) return htmlPage(404, 'اللعبة غير متاحة حالياً.');
 
-  // «رسّام الديوانية»: the room mode is the main one; ?mode=classic opens the old one-screen mode (players who paid only).
+  // «ارسم وخمّن»: the room mode is the main one; ?mode=classic opens the old one-screen mode (players who paid only).
   const classic = slug === 'draw_guess' && !guest && url.searchParams.get('mode') === 'classic' && !!GAMES.draw_classic;
   let html = classic ? GAMES.draw_classic : resolved.html;
   if (resolved.retitle) html = html.replace(/ديوانية بلس — [^<]+/g, 'ديوانية بلس — ' + game.title.replace(/[<>&]/g, ''));

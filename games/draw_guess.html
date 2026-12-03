@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ديوانية بلس — دخيل الديوانية</title>
+<title>ديوانية بلس — برا السالفة</title>
 </head>
 <body>
 <script>window.DIWANIYA_DEMO=true;</script>
@@ -818,7 +818,7 @@
 
 </script>
 <script>/* games/draw_guess/data.js */
-/* رسّام الديوانية — بنك كلمات وضع «برا السالفة»: كل فئة كلمات سهلة الرسم.
+/* ارسم وخمّن — بنك كلمات وضع «برا السالفة»: كل فئة كلمات سهلة الرسم.
  * الكل يعرف الفئة، والكل يعرف الكلمة إلا اللي برا السالفة. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -840,7 +840,7 @@
 });
 </script>
 <script>/* games/draw_guess/engine.js */
-/* ديوانية بلس — رسّام الديوانية (وضع برا السالفة): محرك اللعبة (منطق صرف، يشتغل في Node والمتصفح وCloudflare).
+/* ديوانية بلس — ارسم وخمّن (وضع برا السالفة): محرك اللعبة (منطق صرف، يشتغل في Node والمتصفح وCloudflare).
  * الكل يعرف الكلمة إلا واحد «برا السالفة». كل لاعب بدوره يرسم خط واحد بس بجواله، ويكمّل على رسمة اللي قبله.
  * بعد اللفّات يصوّت الكل على اللي برا السالفة. إذا انكشف، يحاول يخمّن الكلمة.
  * النقاط: برا السالفة ما انكشف = ٣ له. انكشف وخمّن الكلمة صح = ٣ له. انكشف وخمّن غلط = ٢ لكل واحد ثاني.
@@ -1029,7 +1029,7 @@
 })(typeof self !== 'undefined' ? self : this);
 </script>
 <script>/* games/draw_guess/ui.js */
-/* رسّام الديوانية (برا السالفة) — شاشات الجوال + شاشة التلفزيون */
+/* ارسم وخمّن (برا السالفة) — شاشات الجوال + شاشة التلفزيون */
 (function (root) {
   'use strict';
   const MG = root.MG, esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1064,7 +1064,7 @@
   }
 
   const cfg = {
-    id: 'draw_guess', name: 'رسّام الديوانية', nameHtml: '<b>رسّام</b> الديوانية', tagline: 'كلكم ترسمون نفس الكلمة… إلا واحد برا السالفة!', icon: ICON, wsPath: '/draw_guess/ws', min: 3, max: 12,
+    id: 'draw_guess', name: 'ارسم وخمّن', nameHtml: '<b>ارسم</b> وخمّن', tagline: 'كلكم ترسمون نفس الكلمة… إلا واحد برا السالفة!', icon: ICON, wsPath: '/draw_guess/ws', min: 3, max: 12,
     engine: MG.draw_guess, help: MG.draw_guessHelp,
     err: { not_your_turn: 'مو دورك الحين', empty_stroke: 'ارسم خط أول', not_outsider: 'هذا الخيار لبرا السالفة بس' },
     phaseName: { word: 'الكلمة', draw: 'الرسم', vote: 'التصويت', guess: 'الفرصة الأخيرة', result: 'النتيجة', ended: 'النهاية' },
@@ -1144,7 +1144,7 @@
 
   // ---------------------------------------------------------------- التلفزيون
   cfg.board = {
-    title: '<b>رسّام</b> الديوانية', timedPhases: ['word', 'draw', 'vote', 'guess'], stepKey: (v) => v.phase + ':' + v.round + ':' + (v.turnIdx || 0),
+    title: '<b>ارسم</b> وخمّن', timedPhases: ['word', 'draw', 'vote', 'guess'], stepKey: (v) => v.phase + ':' + v.round + ':' + (v.turnIdx || 0),
     css: '.mdb .dgb{display:flex;gap:3em;align-items:center;justify-content:center}.mdb .dgb canvas{width:58em;height:58em;border-radius:1.4em;border:.35em solid #f5b942;background:#fbf7ee;box-shadow:0 1em 3em rgba(0,0,0,.45)}.mdb .dgs{display:flex;flex-direction:column;gap:1em;font-size:2.4em;max-width:16em}.mdb .dgs .now{font-size:1.5em;font-weight:900}.mdb .dgs i{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-inline-end:.35em;vertical-align:middle}.mdb .dgs .cat{color:#ffd978;font-weight:800}',
     tone: (v) => (v.phase === 'vote' ? 'vote' : v.phase === 'result' && v.result && v.result.how !== 'caught' ? 'red' : v.phase === 'ended' ? 'gold' : ''),
     render(v, B) {
@@ -1743,7 +1743,7 @@ body.show-board .tabs{left:14px;transform:none;bottom:34px}
 
 </script>
 <script>/* games/draw_guess/bots.js */
-/* رسّام الديوانية — بوتات النسخة التجريبية */
+/* ارسم وخمّن — بوتات النسخة التجريبية */
 (function (g) {
   'use strict';
   var E = g.MG.draw_guess;
