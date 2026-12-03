@@ -29,7 +29,8 @@ for pts, ans, keys, labels, hint, wrong in words:
     n[pts] = n.get(pts, 0) + 1
     uid = 'rebus_general_v2_%s_%d' % (pts, n[pts])
     qs.append({'uid': uid, 'points': int(pts),
-               'q': 'وش الكلمة اللي تطلع لك إذا جمعت اسم الصورة الأولى مع الثانية؟ (من اليمين لليسار)',
+               'q': ('وش الكلمة؟ كل صورة تعطيك اسمها أو جزء منه بس… اجمعهم (من اليمين لليسار) 🤔' if pts == '600'
+                     else 'وش الكلمة اللي تطلع لك إذا جمعت اسم الصورة الأولى مع الثانية؟ (من اليمين لليسار)'),
                'a': ans, 'info': ' + '.join(labels) + ' = ' + ans + ' — ' + hint + '.', 'hint': hint,
                'options': [ans] + wrong,
                'rebus': {'pics': [{'id': uid + '_p%d' % (i + 1), 'label': l, 'src': '/eight-media/' + media[k]}
