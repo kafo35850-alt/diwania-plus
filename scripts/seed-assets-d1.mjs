@@ -27,6 +27,8 @@ try {
   for (const r of JSON.parse(out.slice(out.indexOf('[')))[0].results) inDb.add(r.id.slice('med_em_'.length));
 } catch (e) { console.log('could not list stored files, checking all:', e.message.slice(0, 120)); }
 console.log('already stored', inDb.size);
+// Files stored by an earlier run that stopped before writing the ignore list.
+for (const f of files) if (inDb.has(f.slice(0, 20))) ignored.add('eight-media/' + f);
 const missing = [];
 for (let i = 0; i < files.length; i += 24) {
   const batch = files.slice(i, i + 24);
@@ -54,7 +56,7 @@ for (const f of missing) {
     catch (e) { if (k >= 5) throw e; execFileSync('sleep', [String(20 * (k + 1))]); }
   }
   ignored.add('eight-media/' + f);
-  if (++n % 20 === 0) console.log('loaded', n, 'of', missing.length);
+  if (++n % 20 === 0) { console.log('loaded', n, 'of', missing.length); writeFileSync(ignorePath, [...ignored].sort().join('\n') + '\n'); }
 }
 writeFileSync(ignorePath, [...ignored].sort().join('\n') + '\n');
 console.log('loaded', n, '— listed in assets/.assetsignore');
