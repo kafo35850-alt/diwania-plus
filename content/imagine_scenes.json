@@ -2,6 +2,7 @@
 ["200", "fil_plane", "فيل يركب فوق طائرة", "a big grey elephant sitting happily on top of a flying airplane in the sky", "حيوان ضخم في مكان غريب عليه", ["جمل يقود قطار", "أسد يركب دراجة", "زرافة داخل سيارة"]],
 ["200", "fish_sky", "سمكة تطير في السماء", "an orange fish flying among white clouds in a blue sky, flapping its fins like wings", "شي من البحر طلع فوق", ["طير يسبح في البحر", "سمكة في حوض", "قطوة تصيد سمكة"]],
 ["200", "ship_desert", "سفينة في وسط الصحراء", "a big sailing ship stuck in the middle of sand dunes in a hot desert with a camel next to it", "شي مكانه الماي وهو في الرمل", ["قارب في نهر", "جمل في البحر", "خيمة على الشاطئ"]],
+["200", "square_wheels", "سيارة بعجلات مربعة", "a small red car with square wheels bumping along a road", "شي بيمشي بس مو صح", ["سيارة بدون أبواب", "دراجة بعجلة وحدة", "سيارة مقلوبة"]],
 ["200", "snowman_beach", "رجل ثلج على الشاطئ", "a snowman with sunglasses standing on a hot sunny beach next to an umbrella, melting a little", "شي بارد في مكان حار", ["رجل يسبح في الثلج", "قلعة رمل", "بطريق في البحر"]],
 ["200", "house_balloons", "بيت يطير بالبالونات", "a small house lifted into the sky by hundreds of colorful balloons", "مكان تسكن فيه صار يطير", ["منطاد فوق البحر", "بالونات في عيد ميلاد", "طيارة فوق بيت"]],
 ["200", "camel_ski", "جمل يتزلج على الثلج", "a camel wearing a scarf skiing down a snowy mountain", "حيوان الصحراء في البرد", ["بطريق في الصحراء", "دب يتزلج", "جمل يسبح"]],
