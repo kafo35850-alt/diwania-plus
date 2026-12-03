@@ -916,5 +916,53 @@
   "author": "Maria-Yamaguchi",
   "license": "CC BY-SA 4.0 (resized and converted to WebP)",
   "page": "https://commons.wikimedia.org/wiki/File:Thin_sliced_fugu_sashimi_plate.jpg"
+ },
+ "dot_geo_02_maps": {
+  "title": "خرائط الجزر والممرات المائية",
+  "author": "Natural Earth / ديوانية بلس",
+  "license": "بيانات في الملكية العامة",
+  "page": "https://www.naturalearthdata.com/downloads/10m-physical-vectors/"
+ },
+ "dot_geo_02_world_straits_q11_400": {
+  "title": "النفط العابر لمضيق هرمز",
+  "author": "U.S. Energy Information Administration",
+  "license": "رسم أصلي مبني على بيانات المصدر",
+  "page": "https://www.eia.gov/todayinenergy/detail.php?id=65504"
+ },
+ "dot_geo_02_rivers_seas_q18_600": {
+  "title": "المياه المالحة على الأرض",
+  "author": "U.S. Geological Survey",
+  "license": "رسم أصلي مبني على بيانات المصدر",
+  "page": "https://www.usgs.gov/faqs/why-ocean-salty"
+ },
+ "dot_geo_02_mountains_deserts_q7_400": {
+  "title": "Sand dunes in the Thar Desert",
+  "author": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0 (resized; WebP)",
+  "page": "https://commons.wikimedia.org/wiki/File:Thar_Desert,_India,_Sand_dunes.jpg"
+ },
+ "dot_geo_02_mountains_deserts_q16_600": {
+  "title": "Aerial view of the Maunakea summit",
+  "author": "International Gemini Observatory / NSF NOIRLab / AURA / J. Pollard",
+  "license": "CC BY 4.0 (resized; WebP)",
+  "page": "https://commons.wikimedia.org/wiki/File:Maunakea_summit_(noirlab-20150328-tbad-overflight1-565).jpg"
+ },
+ "dot_geo_02_mountains_deserts_q10_400": {
+  "title": "Namib Desert dune sea at Conception Bay",
+  "author": "NASA-JSC (ISS Crew Earth Observations)",
+  "license": "Public domain",
+  "page": "https://science.nasa.gov/earth/earth-observatory/dune-patterns-namib-desert-namibia-5895/"
+ },
+ "dot_geo_02_world_islands_more_q4_200": {
+  "title": "2010 volcanic eruption between Icelandic ice fields",
+  "author": "NASA Earth Observatory",
+  "license": "Public domain",
+  "page": "https://science.nasa.gov/earth/earth-observatory/eruption-of-eyjafjallajokull-volcano-iceland-43286/"
+ },
+ "dot_geo_02_mountains_deserts_q9_400": {
+  "title": "Kalahari dune near Kalkrand, Namibia",
+  "author": "Jo Bogaerts",
+  "license": "CC BY 4.0 (resized; WebP)",
+  "page": "https://commons.wikimedia.org/wiki/File:Kalahari_dune_nearKalkrand_Namibia_(1).jpg"
  }
 }
