@@ -18,7 +18,10 @@ export function addAutoAnswerMedia(stored, rawQuestions) {
     const updated = cards.map((card) => {
       const hit = card && byUid[card.uid];
       if (!hit || card.noAm || (PICS[card.uid] || [])[1] || fingerprint(card.q, card.a) !== hit[0]) return card;
-      if (card.am && !(hit[2] && card.am.t === 'image' && card.am.u === hit[2])) return card;
+      if (card.am) {
+        const retired = Array.isArray(hit[2]) ? hit[2] : (hit[2] ? [hit[2]] : []);
+        if (card.am.t !== 'image' || !retired.includes(card.am.u)) return card;
+      }
       changed = true;
       return { ...card, am: { t: 'image', u: hit[1] } };
     });
