@@ -483,6 +483,7 @@ async function contentAction(env, admin, action, payload) {
       if (payload.qm !== undefined) { q.qm = cleanMedia(payload.qm); delete q.img; delete q.video; }
       if (payload.am !== undefined) q.am = cleanMedia(payload.am);
     } else if (action === 'del_content') {
+      if (!list.some((q) => q.uid === payload.itemId)) throw new HttpError(404, 'السؤال غير موجود. حدّث قائمة الأسئلة وحاول مرة ثانية.');
       list = list.filter((q) => q.uid !== payload.itemId);
     } else if (action === 'import_content' && Array.isArray(payload.items)) {
       list = payload.items.slice(0, MAX_ITEMS).map((it, i) => eightItem(it, i, catSlug));
@@ -496,7 +497,7 @@ async function contentAction(env, admin, action, payload) {
       cat.item_count = questions.length;
       catalogChanges.categories = categories;
     }
-    await saveEightQuestions(env, catSlug, questions, catalogChanges);
+    await saveEightQuestions(env, catSlug, questions, catalogChanges, action === 'del_content' ? [String(payload.itemId)] : []);
     await log(env, admin, action, 'eight_category', catSlug, questions.length + ' سؤال');
     return { ok: true, message: 'تم حفظ أسئلة الفئة (' + questions.length + ' سؤالاً) وستظهر في تحدي الثمانية لكل اللاعبين.' };
   }

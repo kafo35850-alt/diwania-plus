@@ -125,6 +125,8 @@ async function getEightQuestions(env) {
   const savedAfterExpansion = new Set();
   const savedAfterMerge = new Set();
   const savedAfterMediaRefresh = new Set();
+  // Question ids the owner deleted, so later question batches do not bring them back.
+  const deletedBySlug = new Map();
   for (const row of saved.results) {
     const slug = row.key.slice(EIGHT_QUESTIONS_PREFIX.length);
     const value = JSON.parse(row.json);
@@ -133,6 +135,7 @@ async function getEightQuestions(env) {
       if (value.includesDriveExpansion === true) savedAfterExpansion.add(slug);
       if (value.includesCategoryMerge === true) savedAfterMerge.add(slug);
       if (value.mediaRefreshVersion === MEDIA_REFRESH_VERSION) savedAfterMediaRefresh.add(slug);
+      if (Array.isArray(value.deleted) && value.deleted.length) deletedBySlug.set(slug, new Set(value.deleted));
     } else {
       stored[slug] = value;
     }
@@ -227,7 +230,7 @@ async function getEightQuestions(env) {
   // after the owner's own list, so they reach saved categories too and are never added twice.
   for (const [slug, extra] of Object.entries(EIGHT_MORE)) {
     const list = Array.isArray(stored[slug]) ? stored[slug] : eightRawQuestions(slug);
-    const have = new Set(list.map((q) => q && q.uid));
+    const have = new Set([...list.map((q) => q && q.uid), ...(deletedBySlug.get(slug) || [])]);
     const texts = new Set(list.map((q) => q && questionWords(q.q)));
     const add = extra.filter((q) => !have.has(q.uid) && !texts.has(questionWords(q.q)));
     if (add.length) stored[slug] = [...list, ...add];
@@ -371,12 +374,18 @@ export async function putDoc(env, key, value) {
   await prepareDocWrite(env, key, JSON.stringify(value)).run();
 }
 
-export async function saveEightQuestions(env, slug, questions, catalogChanges = {}) {
+export async function saveEightQuestions(env, slug, questions, catalogChanges = {}, deletedUids = []) {
   const includesDriveExpansion = Boolean(EIGHT_EXPANSION[slug]);
   const includesCategoryMerge = mergedTargets.has(slug);
   const mediaRefreshVersion = EIGHT_MEDIA_REFRESH[slug]?.questions ? MEDIA_REFRESH_VERSION : undefined;
-  const value = includesDriveExpansion || includesCategoryMerge || mediaRefreshVersion
-    ? { questions, includesDriveExpansion, includesCategoryMerge, mediaRefreshVersion }
+  // Keep the ids deleted earlier and add the new ones; a question that is back in the list is no longer deleted.
+  const prev = await env.DB.prepare('SELECT json FROM docs WHERE key = ?').bind(EIGHT_QUESTIONS_PREFIX + slug).first();
+  let deleted = [];
+  try { deleted = (JSON.parse(prev?.json || 'null') || {}).deleted || []; } catch (e) { deleted = []; }
+  const present = new Set(questions.map((q) => q && q.uid));
+  deleted = [...new Set([...deleted, ...deletedUids])].filter((uid) => uid && !present.has(uid)).slice(-2000);
+  const value = includesDriveExpansion || includesCategoryMerge || mediaRefreshVersion || deleted.length
+    ? { questions, includesDriveExpansion, includesCategoryMerge, mediaRefreshVersion, ...(deleted.length ? { deleted } : {}) }
     : questions;
   const json = JSON.stringify(value);
   // Leave room for the row key and timestamp within D1's 2 MB record limit.
