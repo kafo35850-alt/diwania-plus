@@ -63,6 +63,8 @@ function load_dakhil() {
           const code = newCode(); if (!code) return err('server_busy');
           const g = E.createGame(code, { minPlayers: m.dev && opts.allowDev ? 3 : 5 });
           const room = { g, conns: new Set(), tokens: {}, discAt: {}, created: t0, last: t0 };
+          // جهاز شاشة بس: ينشئ الغرفة بدون ما يدخل كلاعب — أول جوال يدخل يصير المضيف
+          if (m.screen) { rooms.set(code, room); return conn.send({ t: 'screen', code }); }
           const r = E.join(g, m.name, t0); if (!r.ok) return err(r.err);
           rooms.set(code, room); const tk = opts.token(); room.tokens[tk] = r.id;
           bind(room, conn, r.id); conn.send({ t: 'joined', code, id: r.id, token: tk }); return sendViews(room);
@@ -283,10 +285,22 @@ function load_dakhil() {
     const fresh = g.options.filter((w) => g.used.indexOf(w) < 0); const from = fresh.length ? fresh : g.options;
     g.word = from[rand(rng, from.length)]; g.used.push(g.word);
     g.askLog = []; g.ready = {}; g.votes = {}; g.called = {}; g.failedVotes = 0; g.lastVote = null; g.result = null; g.guessBy = null; g.askedBy = null;
-    g.asker = pool[rand(rng, pool.length)].id;
+    g.asker = pool[rand(rng, pool.length)].id; g.target = pickTarget(g, rng);
     g.talkLeft = (g.settings.talkSec || 0) * 1000;
     L.setPhase(g, 'reveal', now, 0);
     L.ev(g, { k: 'round' });
+  }
+  // اللي عليه الدور يسأل شخص محدد تختاره اللعبة (يتوزّع على الكل)، عشان الشاشة تقول بوضوح «فلان يسأل فلان»
+  function pickTarget(g, rng, avoid) {
+    const L2 = live(g).filter((p) => p.id !== g.asker);
+    let o = L2.filter((p) => p.id !== g.askedBy && p.id !== avoid);
+    if (!o.length) o = L2.filter((p) => p.id !== avoid);
+    if (!o.length) o = L2;
+    if (!o.length) return null;
+    const asked = {}; (g.askLog || []).forEach((x) => { asked[x.to] = (asked[x.to] || 0) + 1; });
+    const min = Math.min.apply(null, o.map((p) => asked[p.id] || 0));
+    const best = o.filter((p) => (asked[p.id] || 0) === min);
+    return best[rand(rng, best.length)].id;
   }
   function startTalk(g, now) { L.setPhase(g, 'talk', now, g.talkLeft); L.ev(g, { k: 'talk' }); }
 
@@ -297,10 +311,11 @@ function load_dakhil() {
   }
   function ask(g, id, target, now, rng) {
     if (g.phase !== 'talk') return fail('bad_phase'); if (g.asker !== id) return fail('not_your_turn');
+    if (!target) target = g.target;
     const t = byId(g, target); if (!t || target === id) return fail('bad_target');
-    if (target === g.askedBy && live(g).length > 2) return fail('no_back');
+    if (target === g.askedBy && live(g).length > 2 && target !== g.target) return fail('no_back');
     g.askLog.push({ from: id, to: target }); if (g.askLog.length > 30) g.askLog.shift();
-    g.askedBy = id; g.asker = target; L.ev(g, { k: 'ask', from: id, to: target });
+    g.askedBy = id; g.asker = target; g.target = pickTarget(g, rng); L.ev(g, { k: 'ask', from: id, to: target });
     return ok();
   }
   function callVote(g, id, now) {
@@ -357,14 +372,15 @@ function load_dakhil() {
   function skip(g, id, now, rng) {
     if (g.hostId !== id) return fail('not_host');
     if (g.phase === 'reveal') { startTalk(g, now); return ok(); }
-    if (g.phase === 'talk') { const o = live(g).filter((p) => p.id !== g.asker && p.id !== g.askedBy); const t = o.length ? o[rand(rng, o.length)] : null; if (t) { g.askedBy = g.asker; g.asker = t.id; } return ok(); }
+    if (g.phase === 'talk') { const o = live(g).filter((p) => p.id !== g.asker && p.id !== g.askedBy); const t = o.length ? o[rand(rng, o.length)] : null; if (t) { g.askedBy = g.asker; g.asker = t.id; g.target = pickTarget(g, rng); } return ok(); }
     if (g.phase === 'vote') { resolveVote(g, now, rng); return ok(); }
     if (g.phase === 'guess') { finish(g, 'badLate', now, {}); return ok(); }
     if (g.phase === 'result') return next(g, id, now, rng);
     return fail('bad_phase');
   }
   function tick(g, now, rng) {
-    if (g.phase === 'talk') { const a = byId(g, g.asker); if (a && !a.connected) { const o = live(g).filter((p) => p.id !== g.asker); if (o.length) { g.askedBy = null; g.asker = o[rand(rng, o.length)].id; return true; } } }
+    if (g.phase === 'talk') { const a = byId(g, g.asker); if (a && !a.connected) { const o = live(g).filter((p) => p.id !== g.asker); if (o.length) { g.askedBy = null; g.asker = o[rand(rng, o.length)].id; g.target = pickTarget(g, rng); return true; } }
+      const tg = byId(g, g.target); if (g.target && (!tg || !tg.connected)) { g.target = pickTarget(g, rng, g.target); return true; } }
     if (!g.deadline || now < g.deadline) return false;
     if (g.phase === 'talk') { openVote(g, null, now); g.talkLeft = 0; return true; }
     if (g.phase === 'vote') { resolveVote(g, now, rng); return true; }
@@ -375,6 +391,7 @@ function load_dakhil() {
     switch (m.a) {
       case 'ready': return ready(g, id, now);
       case 'ask': return ask(g, id, m.target, now, rng);
+      case 'reroll': { if (g.phase !== 'talk' || g.asker !== id) return fail('not_your_turn'); g.target = pickTarget(g, rng, g.target); return ok(); }
       case 'callVote': return callVote(g, id, now);
       case 'vote': return vote(g, id, m.target, now, rng);
       case 'guess': return spyGuess(g, id, m.word, now, rng);
@@ -392,7 +409,7 @@ function load_dakhil() {
     v.rounds = g.settings.rounds; v.untimed = untimed(g); v.packNames = W.NAMES; v.packOrder = W.ORDER;
     v.players.forEach((p) => { p.ready = !!g.ready[p.id]; p.voted = !!g.votes[p.id]; });
     if (inGame) {
-      v.options = g.options; v.asker = g.asker; v.askedBy = g.askedBy; v.askLog = g.askLog.slice(-8); v.packName = W.NAMES[g.settings.pack];
+      v.options = g.options; v.asker = g.asker; v.target = g.target || null; v.askedBy = g.askedBy; v.askLog = g.askLog.slice(-8); v.packName = W.NAMES[g.settings.pack];
       v.votedCount = Object.keys(g.votes).length; v.liveCount = live(g).length; v.voteBy = g.voteBy || null; v.failedVotes = g.failedVotes;
       v.readyCount = live(g).filter((p) => g.ready[p.id]).length;
       if (g.phase === 'guess') v.guessBy = g.guessBy;
@@ -475,6 +492,8 @@ function load_mafia() {
           const code = newCode(); if (!code) return err('server_busy');
           const g = E.createGame(code, { minPlayers: m.dev && opts.allowDev ? 3 : 5 });
           const room = { g, conns: new Set(), tokens: {}, discAt: {}, created: t0, last: t0 };
+          // جهاز شاشة بس: ينشئ الغرفة بدون ما يدخل كلاعب — أول جوال يدخل يصير المضيف
+          if (m.screen) { rooms.set(code, room); return conn.send({ t: 'screen', code }); }
           const r = E.join(g, m.name, t0); if (!r.ok) return err(r.err);
           rooms.set(code, room); const tk = opts.token(); room.tokens[tk] = r.id;
           bind(room, conn, r.id); conn.send({ t: 'joined', code, id: r.id, token: tk }); return sendViews(room);
@@ -1225,6 +1244,8 @@ function load_qaftah() {
           const code = newCode(); if (!code) return err('server_busy');
           const g = E.createGame(code, { minPlayers: m.dev && opts.allowDev ? 3 : 5 });
           const room = { g, conns: new Set(), tokens: {}, discAt: {}, created: t0, last: t0 };
+          // جهاز شاشة بس: ينشئ الغرفة بدون ما يدخل كلاعب — أول جوال يدخل يصير المضيف
+          if (m.screen) { rooms.set(code, room); return conn.send({ t: 'screen', code }); }
           const r = E.join(g, m.name, t0); if (!r.ok) return err(r.err);
           rooms.set(code, room); const tk = opts.token(); room.tokens[tk] = r.id;
           bind(room, conn, r.id); conn.send({ t: 'joined', code, id: r.id, token: tk }); return sendViews(room);
@@ -1759,6 +1780,8 @@ function load_chancellor() {
           const code = newCode(); if (!code) return err('server_busy');
           const g = E.createGame(code, { minPlayers: m.dev && opts.allowDev ? 3 : 5 });
           const room = { g, conns: new Set(), tokens: {}, discAt: {}, created: t0, last: t0 };
+          // جهاز شاشة بس: ينشئ الغرفة بدون ما يدخل كلاعب — أول جوال يدخل يصير المضيف
+          if (m.screen) { rooms.set(code, room); return conn.send({ t: 'screen', code }); }
           const r = E.join(g, m.name, t0); if (!r.ok) return err(r.err);
           rooms.set(code, room); const tk = opts.token(); room.tokens[tk] = r.id;
           bind(room, conn, r.id); conn.send({ t: 'joined', code, id: r.id, token: tk }); return sendViews(room);
@@ -2331,6 +2354,8 @@ function load_harf() {
           const code = newCode(); if (!code) return err('server_busy');
           const g = E.createGame(code, { minPlayers: m.dev && opts.allowDev ? 3 : 5 });
           const room = { g, conns: new Set(), tokens: {}, discAt: {}, created: t0, last: t0 };
+          // جهاز شاشة بس: ينشئ الغرفة بدون ما يدخل كلاعب — أول جوال يدخل يصير المضيف
+          if (m.screen) { rooms.set(code, room); return conn.send({ t: 'screen', code }); }
           const r = E.join(g, m.name, t0); if (!r.ok) return err(r.err);
           rooms.set(code, room); const tk = opts.token(); room.tokens[tk] = r.id;
           bind(room, conn, r.id); conn.send({ t: 'joined', code, id: r.id, token: tk }); return sendViews(room);
@@ -2757,6 +2782,8 @@ function load_qaddirha() {
           const code = newCode(); if (!code) return err('server_busy');
           const g = E.createGame(code, { minPlayers: m.dev && opts.allowDev ? 3 : 5 });
           const room = { g, conns: new Set(), tokens: {}, discAt: {}, created: t0, last: t0 };
+          // جهاز شاشة بس: ينشئ الغرفة بدون ما يدخل كلاعب — أول جوال يدخل يصير المضيف
+          if (m.screen) { rooms.set(code, room); return conn.send({ t: 'screen', code }); }
           const r = E.join(g, m.name, t0); if (!r.ok) return err(r.err);
           rooms.set(code, room); const tk = opts.token(); room.tokens[tk] = r.id;
           bind(room, conn, r.id); conn.send({ t: 'joined', code, id: r.id, token: tk }); return sendViews(room);
@@ -3138,6 +3165,8 @@ function load_draw_guess() {
           const code = newCode(); if (!code) return err('server_busy');
           const g = E.createGame(code, { minPlayers: m.dev && opts.allowDev ? 3 : 5 });
           const room = { g, conns: new Set(), tokens: {}, discAt: {}, created: t0, last: t0 };
+          // جهاز شاشة بس: ينشئ الغرفة بدون ما يدخل كلاعب — أول جوال يدخل يصير المضيف
+          if (m.screen) { rooms.set(code, room); return conn.send({ t: 'screen', code }); }
           const r = E.join(g, m.name, t0); if (!r.ok) return err(r.err);
           rooms.set(code, room); const tk = opts.token(); room.tokens[tk] = r.id;
           bind(room, conn, r.id); conn.send({ t: 'joined', code, id: r.id, token: tk }); return sendViews(room);
@@ -3549,6 +3578,8 @@ function load_fooq_rasak() {
           const code = newCode(); if (!code) return err('server_busy');
           const g = E.createGame(code, { minPlayers: m.dev && opts.allowDev ? 3 : 5 });
           const room = { g, conns: new Set(), tokens: {}, discAt: {}, created: t0, last: t0 };
+          // جهاز شاشة بس: ينشئ الغرفة بدون ما يدخل كلاعب — أول جوال يدخل يصير المضيف
+          if (m.screen) { rooms.set(code, room); return conn.send({ t: 'screen', code }); }
           const r = E.join(g, m.name, t0); if (!r.ok) return err(r.err);
           rooms.set(code, room); const tk = opts.token(); room.tokens[tk] = r.id;
           bind(room, conn, r.id); conn.send({ t: 'joined', code, id: r.id, token: tk }); return sendViews(room);

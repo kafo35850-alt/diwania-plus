@@ -754,6 +754,8 @@ body.show-both .tabs{left:calc(50% - 215px)}
           const code = newCode(); if (!code) return err('server_busy');
           const g = E.createGame(code, { minPlayers: m.dev && opts.allowDev ? 3 : 5 });
           const room = { g, conns: new Set(), tokens: {}, discAt: {}, created: t0, last: t0 };
+          // جهاز شاشة بس: ينشئ الغرفة بدون ما يدخل كلاعب — أول جوال يدخل يصير المضيف
+          if (m.screen) { rooms.set(code, room); return conn.send({ t: 'screen', code }); }
           const r = E.join(g, m.name, t0); if (!r.ok) return err(r.err);
           rooms.set(code, room); const tk = opts.token(); room.tokens[tk] = r.id;
           bind(room, conn, r.id); conn.send({ t: 'joined', code, id: r.id, token: tk }); return sendViews(room);
@@ -1769,6 +1771,7 @@ body.show-both .tabs{left:calc(50% - 215px)}
   function toast(t) { ST.toast = t; renderOverlay(); clearTimeout(toastT); toastT = setTimeout(function () { ST.toast = ''; renderOverlay(); }, 3400); }
 
   function onMsg(m) {
+    if (m.t === 'screen') { location.replace(location.pathname + '?board=' + encodeURIComponent(m.code)); return; }
     if (m.t === 'joined') {
       ST.me = { code: m.code, id: m.id, token: m.token };
       store.set('qf_session', JSON.stringify(ST.me));
@@ -1813,7 +1816,7 @@ body.show-both .tabs{left:calc(50% - 215px)}
     var savedName = store.get('qf_name') || '';
     return '<div class="topbar"><span class="sp"></span>' + muteBtnHtml() + '</div>' +
       '<div class="logo"><div class="ic">' + I.svg('fox') + '</div><div class="t"><b>قفطة</b> الديوانية</div><div class="s">ألّف كذبتك من راسك — وطيّحهم في الفخ! (حتى ٥٠+ لاعب)</div></div>' +
-      '<div class="card col"><div class="big">أنشئ غرفة جديدة</div><div class="mut small">تصير أنت المضيف وتستوعب الغرفة حتى ٦٠ لاعباً بالراحة (ومعك بوتات جاهزة للتجربة فوراً).</div><input id="inName2" class="inp" maxlength="16" placeholder="اسمك (مثال: كريم)" autocomplete="off" value="' + esc(savedName) + '"><button class="btn gold" data-a="create">إنشاء الغرفة الآن</button></div>' +
+      '<div class="card col"><div class="big">أنشئ غرفة جديدة</div><div class="mut small">تصير أنت المضيف وتستوعب الغرفة حتى ٦٠ لاعباً بالراحة (ومعك بوتات جاهزة للتجربة فوراً).</div><input id="inName2" class="inp" maxlength="16" placeholder="اسمك (مثال: كريم)" autocomplete="off" value="' + esc(savedName) + '"><button class="btn gold" data-a="create">إنشاء الغرفة الآن</button><button class="btn sec" data-a="createScreen">📺 هذا الجهاز شاشة بس (ما يلعب)</button><div class="mut small">للتلفزيون أو الآيباد: يعرض الغرفة والـQR للكل، وأول واحد يدخل من جواله يصير المضيف.</div></div>' +
       '<div class="card col"><div class="big">أو ادخل غرفة برمز</div><input id="inCode" class="inp code" inputmode="numeric" maxlength="4" placeholder="••••" value="' + esc(pre) + '" autocomplete="off"><input id="inName" class="inp" maxlength="16" placeholder="اسمك" autocomplete="off" value="' + esc(savedName) + '"><button class="btn" data-a="join">دخول الغرفة</button></div>' +
       '<button class="btn sec" data-a="help">؟ كيف تلعب؟</button>';
   }
@@ -2000,6 +2003,7 @@ body.show-both .tabs{left:calc(50% - 215px)}
     var val = function (i) { var x = document.getElementById(i); return x ? x.value.trim() : ''; };
     switch (a) {
       case 'mute': toggleMute(); break;
+      case 'createScreen': { try { if (window.MafiaAudio) window.MafiaAudio.unlock(); } catch(e){} send({ t: 'create', name: 'شاشة', screen: true }); break; }
       case 'create': {
         if (!ST.muted) { try { if (window.MafiaAudio) window.MafiaAudio.unlock(); } catch (err) {} }
         var n = val('inName2') || val('inName') || store.get('qf_name') || '';

@@ -2080,6 +2080,8 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
           const code = newCode(); if (!code) return err('server_busy');
           const g = E.createGame(code, { minPlayers: m.dev && opts.allowDev ? 3 : 5 });
           const room = { g, conns: new Set(), tokens: {}, discAt: {}, created: t0, last: t0 };
+          // جهاز شاشة بس: ينشئ الغرفة بدون ما يدخل كلاعب — أول جوال يدخل يصير المضيف
+          if (m.screen) { rooms.set(code, room); return conn.send({ t: 'screen', code }); }
           const r = E.join(g, m.name, t0); if (!r.ok) return err(r.err);
           rooms.set(code, room); const tk = opts.token(); room.tokens[tk] = r.id;
           bind(room, conn, r.id); conn.send({ t: 'joined', code, id: r.id, token: tk }); return sendViews(room);
@@ -2325,7 +2327,8 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
   var toastT = 0;
   function toast(t) { ST.toast = t; renderOverlay(); clearTimeout(toastT); toastT = setTimeout(function () { ST.toast = ''; renderOverlay(); }, 3200); }
   function onMsg(m) {
-    if (m.t === 'joined') { ST.me = { code: m.code, id: m.id, token: m.token }; store.set('mafia_session', JSON.stringify(ST.me)); if (window.MAFIA_DEMO && !m.resumed) demoBoard(m.code); }
+    if (m.t === 'screen') { root.location.replace(root.location.pathname + '?board=' + encodeURIComponent(m.code)); }
+      else if (m.t === 'joined') { ST.me = { code: m.code, id: m.id, token: m.token }; store.set('mafia_session', JSON.stringify(ST.me)); if (window.MAFIA_DEMO && !m.resumed) demoBoard(m.code); }
     else if (m.t === 'view') { ST.view = m.view; ST.offset = m.view.now - Date.now(); render(); }
     else if (m.t === 'err') {
       if ((m.err === 'bad_token' || m.err === 'no_room') && ST.me && !ST.view) { store.del('mafia_session'); ST.me = null; }
@@ -2362,7 +2365,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
     return '<div class="logo"><div class="t"><b>مافيا</b> الديوانية</div><div class="s">لعبة الخداع والذكاء — كل واحد بجواله</div></div>' +
       (hasSaved ? '<div class="card ctr mut">نرجّعك لغرفتك…</div>' : '') +
       '<div class="card col"><div class="big">ادخل غرفة</div><input id="inCode" class="inp code" inputmode="numeric" maxlength="4" placeholder="••••" value="' + esc(pre) + '" autocomplete="off"><input id="inName" class="inp" maxlength="14" placeholder="اسمك" autocomplete="off"><button class="btn" data-a="join">ادخل</button></div>' +
-      '<div class="card col"><div class="big">أنشئ غرفة جديدة</div><div class="mut small">تصير أنت المضيف. اللاعبين يدخلون بمسح الـQR بدون تسجيل.</div><input id="inName2" class="inp" maxlength="14" placeholder="اسمك" value="" autocomplete="off"><button class="btn gold" data-a="create">أنشئ الغرفة</button></div>' +
+      '<div class="card col"><div class="big">أنشئ غرفة جديدة</div><div class="mut small">تصير أنت المضيف. اللاعبين يدخلون بمسح الـQR بدون تسجيل.</div><input id="inName2" class="inp" maxlength="14" placeholder="اسمك" value="" autocomplete="off"><button class="btn gold" data-a="create">أنشئ الغرفة</button><button class="btn sec" data-a="createScreen">📺 هذا الجهاز شاشة بس (ما يلعب)</button><div class="mut small">للتلفزيون أو الآيباد: يعرض الغرفة والـQR للكل، وأول واحد يدخل من جواله يصير المضيف.</div></div>' +
       '<button class="btn sec" data-a="help">؟ كيف تلعب؟ (شرح اللعبة ومهام الليل)</button>' +
       '<div class="hint">عندك شاشة كبيرة؟ بعد ما تنشئ الغرفة تقدر تعرض اللعب على <b>التلفزيون</b> للجميع.</div>';
   }
@@ -2839,6 +2842,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
     var a = el.getAttribute('data-a'), v = ST.view, id = el.getAttribute('data-id');
     var val = function (i) { var x = document.getElementById(i); return x ? x.value.trim() : ''; };
     switch (a) {
+      case 'createScreen': { try { if (window.MafiaAudio) window.MafiaAudio.unlock(); } catch(e){} send({ t: 'create', name: 'شاشة', screen: true }) || toast('الاتصال مقطوع'); break; }
       case 'create': { try { if (window.MAFIA_DEMO && window.MafiaAudio) window.MafiaAudio.unlock(); } catch(e){} var n = val('inName2') || val('inName') || 'المضيف'; send({ t: 'create', name: n, dev: params.get('dev') === '1' }) || toast('الاتصال مقطوع'); break; }
       case 'join': { var c = val('inCode'), n2 = val('inName'); if (!/^\d{4}$/.test(c)) return toast('اكتب رمز الغرفة (٤ أرقام)'); if (!n2) return toast(ERR.name_required); send({ t: 'join', code: c, name: n2 }) || toast('الاتصال مقطوع'); break; }
       case 'leave': act('leave'); break;

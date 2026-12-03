@@ -665,6 +665,8 @@
           const code = newCode(); if (!code) return err('server_busy');
           const g = E.createGame(code, { minPlayers: m.dev && opts.allowDev ? 3 : 5 });
           const room = { g, conns: new Set(), tokens: {}, discAt: {}, created: t0, last: t0 };
+          // جهاز شاشة بس: ينشئ الغرفة بدون ما يدخل كلاعب — أول جوال يدخل يصير المضيف
+          if (m.screen) { rooms.set(code, room); return conn.send({ t: 'screen', code }); }
           const r = E.join(g, m.name, t0); if (!r.ok) return err(r.err);
           rooms.set(code, room); const tk = opts.token(); room.tokens[tk] = r.id;
           bind(room, conn, r.id); conn.send({ t: 'joined', code, id: r.id, token: tk }); return sendViews(room);
@@ -885,10 +887,22 @@
     const fresh = g.options.filter((w) => g.used.indexOf(w) < 0); const from = fresh.length ? fresh : g.options;
     g.word = from[rand(rng, from.length)]; g.used.push(g.word);
     g.askLog = []; g.ready = {}; g.votes = {}; g.called = {}; g.failedVotes = 0; g.lastVote = null; g.result = null; g.guessBy = null; g.askedBy = null;
-    g.asker = pool[rand(rng, pool.length)].id;
+    g.asker = pool[rand(rng, pool.length)].id; g.target = pickTarget(g, rng);
     g.talkLeft = (g.settings.talkSec || 0) * 1000;
     L.setPhase(g, 'reveal', now, 0);
     L.ev(g, { k: 'round' });
+  }
+  // اللي عليه الدور يسأل شخص محدد تختاره اللعبة (يتوزّع على الكل)، عشان الشاشة تقول بوضوح «فلان يسأل فلان»
+  function pickTarget(g, rng, avoid) {
+    const L2 = live(g).filter((p) => p.id !== g.asker);
+    let o = L2.filter((p) => p.id !== g.askedBy && p.id !== avoid);
+    if (!o.length) o = L2.filter((p) => p.id !== avoid);
+    if (!o.length) o = L2;
+    if (!o.length) return null;
+    const asked = {}; (g.askLog || []).forEach((x) => { asked[x.to] = (asked[x.to] || 0) + 1; });
+    const min = Math.min.apply(null, o.map((p) => asked[p.id] || 0));
+    const best = o.filter((p) => (asked[p.id] || 0) === min);
+    return best[rand(rng, best.length)].id;
   }
   function startTalk(g, now) { L.setPhase(g, 'talk', now, g.talkLeft); L.ev(g, { k: 'talk' }); }
 
@@ -899,10 +913,11 @@
   }
   function ask(g, id, target, now, rng) {
     if (g.phase !== 'talk') return fail('bad_phase'); if (g.asker !== id) return fail('not_your_turn');
+    if (!target) target = g.target;
     const t = byId(g, target); if (!t || target === id) return fail('bad_target');
-    if (target === g.askedBy && live(g).length > 2) return fail('no_back');
+    if (target === g.askedBy && live(g).length > 2 && target !== g.target) return fail('no_back');
     g.askLog.push({ from: id, to: target }); if (g.askLog.length > 30) g.askLog.shift();
-    g.askedBy = id; g.asker = target; L.ev(g, { k: 'ask', from: id, to: target });
+    g.askedBy = id; g.asker = target; g.target = pickTarget(g, rng); L.ev(g, { k: 'ask', from: id, to: target });
     return ok();
   }
   function callVote(g, id, now) {
@@ -959,14 +974,15 @@
   function skip(g, id, now, rng) {
     if (g.hostId !== id) return fail('not_host');
     if (g.phase === 'reveal') { startTalk(g, now); return ok(); }
-    if (g.phase === 'talk') { const o = live(g).filter((p) => p.id !== g.asker && p.id !== g.askedBy); const t = o.length ? o[rand(rng, o.length)] : null; if (t) { g.askedBy = g.asker; g.asker = t.id; } return ok(); }
+    if (g.phase === 'talk') { const o = live(g).filter((p) => p.id !== g.asker && p.id !== g.askedBy); const t = o.length ? o[rand(rng, o.length)] : null; if (t) { g.askedBy = g.asker; g.asker = t.id; g.target = pickTarget(g, rng); } return ok(); }
     if (g.phase === 'vote') { resolveVote(g, now, rng); return ok(); }
     if (g.phase === 'guess') { finish(g, 'badLate', now, {}); return ok(); }
     if (g.phase === 'result') return next(g, id, now, rng);
     return fail('bad_phase');
   }
   function tick(g, now, rng) {
-    if (g.phase === 'talk') { const a = byId(g, g.asker); if (a && !a.connected) { const o = live(g).filter((p) => p.id !== g.asker); if (o.length) { g.askedBy = null; g.asker = o[rand(rng, o.length)].id; return true; } } }
+    if (g.phase === 'talk') { const a = byId(g, g.asker); if (a && !a.connected) { const o = live(g).filter((p) => p.id !== g.asker); if (o.length) { g.askedBy = null; g.asker = o[rand(rng, o.length)].id; g.target = pickTarget(g, rng); return true; } }
+      const tg = byId(g, g.target); if (g.target && (!tg || !tg.connected)) { g.target = pickTarget(g, rng, g.target); return true; } }
     if (!g.deadline || now < g.deadline) return false;
     if (g.phase === 'talk') { openVote(g, null, now); g.talkLeft = 0; return true; }
     if (g.phase === 'vote') { resolveVote(g, now, rng); return true; }
@@ -977,6 +993,7 @@
     switch (m.a) {
       case 'ready': return ready(g, id, now);
       case 'ask': return ask(g, id, m.target, now, rng);
+      case 'reroll': { if (g.phase !== 'talk' || g.asker !== id) return fail('not_your_turn'); g.target = pickTarget(g, rng, g.target); return ok(); }
       case 'callVote': return callVote(g, id, now);
       case 'vote': return vote(g, id, m.target, now, rng);
       case 'guess': return spyGuess(g, id, m.word, now, rng);
@@ -994,7 +1011,7 @@
     v.rounds = g.settings.rounds; v.untimed = untimed(g); v.packNames = W.NAMES; v.packOrder = W.ORDER;
     v.players.forEach((p) => { p.ready = !!g.ready[p.id]; p.voted = !!g.votes[p.id]; });
     if (inGame) {
-      v.options = g.options; v.asker = g.asker; v.askedBy = g.askedBy; v.askLog = g.askLog.slice(-8); v.packName = W.NAMES[g.settings.pack];
+      v.options = g.options; v.asker = g.asker; v.target = g.target || null; v.askedBy = g.askedBy; v.askLog = g.askLog.slice(-8); v.packName = W.NAMES[g.settings.pack];
       v.votedCount = Object.keys(g.votes).length; v.liveCount = live(g).length; v.voteBy = g.voteBy || null; v.failedVotes = g.failedVotes;
       v.readyCount = live(g).filter((p) => g.ready[p.id]).length;
       if (g.phase === 'guess') v.guessBy = g.guessBy;
@@ -1047,7 +1064,7 @@
     engine: MG.dakhil, help: MG.dakhilHelp,
     err: { not_your_turn: 'مو دورك', no_back: 'ما تقدر تسأل نفس اللي سألك', already_called: 'طلبت تصويت قبل', not_spy: 'هذا للدخيل بس' },
     phaseName: { reveal: 'اكشف دورك', talk: 'الأسئلة', vote: 'التصويت', guess: 'تخمين الدخيل', result: 'النتيجة', ended: 'النهاية' },
-    stepKey: (v) => v.asker + ':' + (v.askLog ? v.askLog.length : 0) + ':' + v.failedVotes,
+    stepKey: (v) => v.asker + ':' + v.target + ':' + (v.askLog ? v.askLog.length : 0) + ':' + v.failedVotes,
     lobbyInfo: (v) => '<div class="card hint">كل جولة كلمة سرية واحدة. الكل يعرفها إلا واحد (الدخيل). اسألوا بعض وكشفوه!</div>',
     lobbyHost: (v, K) => '<div class="card col"><div class="big">إعدادات اللعبة</div>' +
       K.settingChips(v, 'rounds', [[3, '٣ جولات'], [5, '٥ جولات'], [8, '٨ جولات']], 'عدد الجولات') +
@@ -1056,6 +1073,7 @@
     click(a, el, K) {
       const v = K.ST.view, id = el.getAttribute('data-id');
       if (a === 'ask') { K.act('ask', { target: id }); return true; }
+      if (a === 'reroll') { K.act('reroll'); return true; }
       if (a === 'callvote') { K.act('callVote'); return true; }
       if (a === 'castvote') { if (K.ST.ui.sel) K.act('vote', { target: K.ST.ui.sel }); return true; }
       if (a === 'next') { K.act('next'); return true; }
@@ -1085,10 +1103,10 @@
         out += K.topbar(v, v.deadline || v.untimed ? '' : '');
         out += K.timerHtml(v, 'بدون وقت — اللي يبي يوقف الجولة يطلب تصويت');
         if (mine) {
-          out += '<div class="ann g"><div class="big">دورك تسأل!</div><div class="mut" style="margin-top:6px">' + (v.askedBy ? 'سألك ' + nm(v, v.askedBy) + '… جاوبه شفهياً، وبعدها اختر مين تسأل.' : 'اختر لاعب واسأله سؤال شفهي.') + '</div></div>';
-          out += K.playerPicks(v, v.players.filter((p) => p.id !== me.id), { action: 'ask', disabled: (p) => p.id === v.askedBy && v.liveCount > 2, tag: (p) => (p.id === v.askedBy ? '<span class="tag">سألك</span>' : '') });
+          out += '<div class="ann g">' + (v.askedBy ? '<div class="mut">جاوب ' + nm(v, v.askedBy) + ' أول… بعدها</div>' : '') + '<div class="big">أنت تسأل</div><div class="huge" style="margin-top:6px">' + nm(v, v.target) + '</div><div class="mut" style="margin-top:6px">اسأله سؤال شفهي عن الكلمة، ولما يجاوب اضغط الزر</div></div>';
+          out += '<button class="btn gold" data-a="ask" data-id="' + esc(v.target || '') + '">سألته ✓</button><button class="btn sec sm" data-a="reroll">🔄 غيّر الشخص</button>';
         } else {
-          out += '<div class="ann"><div class="mut">الدور على</div><div class="huge">' + nm(v, v.asker) + '</div>' + (v.askedBy ? '<div class="mut" style="margin-top:6px">سأله ' + nm(v, v.askedBy) + '</div>' : '') + '</div>';
+          out += '<div class="ann' + (v.target === me.id ? ' g' : '') + '"><div class="huge">' + nm(v, v.asker) + '</div><div class="big" style="margin:4px 0">يسأل</div><div class="huge">' + (v.target === me.id ? 'أنت!' : nm(v, v.target)) + '</div></div>';
         }
         out += '<div class="grid">' + peekCard2() + '</div>';
         out += '<div class="col">' + (me.called ? '' : '<button class="btn red" data-a="callvote">اطلب تصويت</button>') + (me.spy ? '<button class="btn blue" data-a="guessopen">' + (K.ST.local.guessing ? 'إلغاء التخمين' : 'خمّن الكلمة (وتفوز لو صح)') + '</button>' : '') + '</div>';
@@ -1125,7 +1143,7 @@
 
   // ---------------------------------------------------------------- التلفزيون
   cfg.board = {
-    title: '<b>دخيل</b> الديوانية', timedPhases: ['talk', 'vote', 'guess'], untimedPhases: ['talk'], stepKey: (v) => v.asker + ':' + (v.askLog ? v.askLog.length : 0) + ':' + v.failedVotes,
+    title: '<b>دخيل</b> الديوانية', timedPhases: ['talk', 'vote', 'guess'], untimedPhases: ['talk'], stepKey: (v) => v.asker + ':' + v.target + ':' + (v.askLog ? v.askLog.length : 0) + ':' + v.failedVotes,
     css: '.mdb .wl{display:flex;flex-wrap:wrap;gap:.7em;justify-content:center;max-width:122em}.mdb .wl span{font-size:2.1em;font-weight:800;padding:.2em .8em;border-radius:99em;background:rgba(255,255,255,.1)}.mdb .wl span.hit{background:#f2c14e;color:#2b1c00}.mdb .pair{display:flex;align-items:center;gap:1.4em;font-size:3.2em;font-weight:900}.mdb .pair i{font-style:normal;color:#ffd978;font-size:.8em}.mdb .hist{display:flex;gap:1em;flex-wrap:wrap;justify-content:center;font-size:1.9em;color:#cfd6ff;font-weight:700}.mdb .hist span{background:rgba(255,255,255,.07);padding:.2em .8em;border-radius:99em}.mdb .stamp{font-size:2.2em;padding:.2em .9em;border-radius:99em;background:#c0262e;font-weight:900}',
     tone: (v) => (v.phase === 'vote' || v.phase === 'guess' ? 'red' : v.phase === 'result' ? (v.result && v.result.spyWins ? 'red' : 'blue') : v.phase === 'ended' ? 'gold' : ''),
     render(v, B) {
@@ -1133,9 +1151,9 @@
       const wl = (hit) => '<div class="wl">' + v.options.map((w) => '<span class="' + (hit === w ? 'hit' : '') + '">' + esc(w) + '</span>').join('') + '</div>';
       if (ph === 'reveal') { core = '<div class="big">وزّعنا الأدوار!</div><div class="sub">كل واحد يشوف دوره بجواله بسرية — المجموعة: <b class="gold">' + esc(v.packName) + '</b></div><div class="sub">جاهزين: ' + AR(v.readyCount) + ' من ' + AR(v.liveCount) + '</div>'; opt = { tag: (p) => (p.ready ? '<span class="tg ok">جاهز</span>' : '') }; }
       else if (ph === 'talk') {
-        core = '<div class="sub">الدور على</div><div class="big gold">' + N(v.asker) + '</div>' + (v.askedBy ? '<div class="pair">' + N(v.askedBy) + ' <i>سأله</i> ' + N(v.asker) + '</div>' : '<div class="sub">يختار لاعب ويسأله سؤال… ثم يجاوب</div>') +
-          '<div class="hist">' + v.askLog.slice(-4, v.askedBy ? -1 : undefined).map((a) => '<span>' + N(a.from) + ' ← ' + N(a.to) + '</span>').join('') + '</div><div class="sub" style="font-size:2em">المجموعة: ' + esc(v.packName) + '</div>' + wl();
-        opt = { hl: (p) => p.id === v.asker };
+        core = '<div class="big gold" style="font-size:7em;line-height:1.15">' + N(v.asker) + '</div><div class="sub" style="font-size:3em;margin:.1em 0">يسأل ⬇</div><div class="big" style="font-size:7em;line-height:1.15;color:#7dd3fc">' + N(v.target) + '</div>' +
+          '<div class="hist">' + v.askLog.slice(-4).map((a) => '<span>' + N(a.from) + ' ← ' + N(a.to) + '</span>').join('') + '</div><div class="sub" style="font-size:2em">المجموعة: ' + esc(v.packName) + '</div>' + wl();
+        opt = { hl: (p) => p.id === v.asker || p.id === v.target };
       } else if (ph === 'vote') { core = '<div class="stamp">' + (v.voteBy ? N(v.voteBy) + ' طلب التصويت' : 'انتهى الوقت') + '</div><div class="big">منو الدخيل؟</div><div class="sub">صوّتوا بجوالاتكم — ' + AR(v.votedCount) + ' من ' + AR(v.liveCount) + '</div>'; opt = { tag: (p) => (p.voted ? '<span class="tg v">صوّت</span>' : '') }; }
       else if (ph === 'guess') { const lv = v.lastVote; core = '<div class="big red">انكشف الدخيل: ' + N(v.guessBy) + '!</div><div class="sub">الحين يحاول يخمّن الكلمة<span class="dots3"><i></i><i></i><i></i></span></div>' + wl(); opt = { hl: (p) => p.id === v.guessBy, tag: (p) => (lv && lv.counts[p.id] ? '<span class="tg r">' + AR(lv.counts[p.id]) + ' أصوات</span>' : '') }; }
       else if (ph === 'result') {
@@ -1152,9 +1170,9 @@
       if (ph === 'reveal') { B.sfx('gong'); B.later(600, () => B.say('الجولة ' + B.AR(v.round) + '. المجموعة: ' + v.packName + '. كل واحد يشوف دوره بسرية… وواحد منكم الدخيل.')); }
       else if (ph === 'talk') {
         const first = !prev || prev.phase !== 'talk' || v.askLog.length === 0;
-        if (!prev || prev.phase === 'reveal') { B.sfx('bell'); B.later(500, () => B.say('بدأت الأسئلة. الدور على ' + N(v.asker) + '.')); }
+        if (!prev || prev.phase === 'reveal') { B.sfx('bell'); B.later(500, () => B.say('بدأت الأسئلة. ' + N(v.asker) + ' يسأل ' + N(v.target) + '.')); }
         else if (prev.phase === 'vote') { B.sfx('jester'); B.later(500, () => B.say('ما اتفقتوا على أحد. كملوا الأسئلة.')); }
-        else if (v.askedBy) { B.sfx('pop'); B.later(300, () => B.say(N(v.askedBy) + ' يسأل ' + N(v.asker) + '.')); }
+        else if (v.askedBy) { B.sfx('pop'); B.later(300, () => B.say(N(v.asker) + ' يسأل ' + N(v.target) + '.')); }
       }
       else if (ph === 'vote') { B.sfx('gavel'); B.later(500, () => B.say((v.voteBy ? N(v.voteBy) + ' طلب التصويت. ' : 'انتهى الوقت. ') + 'منو الدخيل؟ صوّتوا الحين.')); }
       else if (ph === 'guess') { B.sfx('evil'); B.later(500, () => B.say('انكشف الدخيل… ' + N(v.guessBy) + '! عنده فرصة أخيرة يخمّن الكلمة.')); }
@@ -1314,7 +1332,8 @@ body.show-board .tabs{left:14px;transform:none;bottom:34px}
     const vibrate = (ms) => { try { if (root.navigator.vibrate) root.navigator.vibrate(ms); } catch (e) { } };
     const safeKey = (v) => { try { return cfg.stepKey(v); } catch (e) { return ''; } };
     function onMsg(m) {
-      if (m.t === 'joined') { ST.me = { code: m.code, id: m.id, token: m.token }; store.set(SK, JSON.stringify(ST.me)); if (root.DIWANIYA_DEMO && !m.resumed) demoBoard(m.code); }
+      if (m.t === 'screen') { root.location.replace(root.location.pathname + '?board=' + encodeURIComponent(m.code)); }
+      else if (m.t === 'joined') { ST.me = { code: m.code, id: m.id, token: m.token }; store.set(SK, JSON.stringify(ST.me)); if (root.DIWANIYA_DEMO && !m.resumed) demoBoard(m.code); }
       else if (m.t === 'view') {
         const prev = ST.view; ST.view = m.view; ST.offset = m.view.now - Date.now();
         if (!prev || prev.phase !== m.view.phase || prev.round !== m.view.round || (cfg.stepKey && safeKey(prev) !== safeKey(m.view))) { ST.ui.sel = null; ST.local = {}; if (cfg.myTurn && cfg.myTurn(m.view)) vibrate(120); }
@@ -1358,7 +1377,7 @@ body.show-board .tabs{left:14px;transform:none;bottom:34px}
       return '<div class="logo"><div class="ic">' + (cfg.icon || '') + '</div><div class="t">' + (cfg.nameHtml || esc(cfg.name)) + '</div><div class="s">' + esc(cfg.tagline || '') + '</div></div>' +
         (ST.me && !ST.view ? '<div class="card ctr mut">نرجّعك لغرفتك…</div>' : '') +
         '<div class="card col"><div class="big">ادخل غرفة</div><input id="inCode" class="inp code" inputmode="numeric" maxlength="4" placeholder="••••" value="' + esc(pre) + '" autocomplete="off"><input id="inName" class="inp" maxlength="14" placeholder="اسمك" autocomplete="off" value="' + esc(store.get('diwaniya_name') || '') + '"><button class="btn" data-a="join">دخول</button></div>' +
-        '<div class="card col"><div class="big">أنشئ غرفة جديدة</div><div class="mut small">تصير أنت المضيف. الباقين يدخلون بمسح الـQR بدون تسجيل. من ' + AR(cfg.min) + ' إلى ' + AR(cfg.max) + ' لاعبين.</div><input id="inName2" class="inp" maxlength="14" placeholder="اسمك" autocomplete="off" value="' + esc(store.get('diwaniya_name') || '') + '"><button class="btn gold" data-a="create">إنشاء الغرفة</button></div>' +
+        '<div class="card col"><div class="big">أنشئ غرفة جديدة</div><div class="mut small">تصير أنت المضيف. الباقين يدخلون بمسح الـQR بدون تسجيل. من ' + AR(cfg.min) + ' إلى ' + AR(cfg.max) + ' لاعبين.</div><input id="inName2" class="inp" maxlength="14" placeholder="اسمك" autocomplete="off" value="' + esc(store.get('diwaniya_name') || '') + '"><button class="btn gold" data-a="create">إنشاء الغرفة</button>' + (root.DIWANIYA_DEMO ? '' : '<button class="btn sec" data-a="createScreen">📺 هذا الجهاز شاشة بس (ما يلعب)</button><div class="mut small">للتلفزيون أو الآيباد: يعرض الغرفة والـQR للكل، وأول واحد يدخل من جواله يصير المضيف.</div>') + '</div>' +
         '<button class="btn sec" data-a="help">؟ كيف تلعب؟</button>';
     }
     const qrFor = (code) => { const link = root.location.origin + root.location.pathname + '?room=' + code; let svg = ''; try { svg = QR.toSvg(link, { ecc: 'M', border: 1 }); } catch (e) { } return { link, svg }; };
@@ -1445,6 +1464,7 @@ body.show-board .tabs{left:14px;transform:none;bottom:34px}
       const val = (i) => { const x = doc.getElementById(i); return x ? x.value.trim() : ''; };
       if (cfg.click && cfg.click(a, el, K)) return;
       switch (a) {
+        case 'createScreen': { try { if (root.MafiaAudio) root.MafiaAudio.unlock(); } catch(e){} send({ t: 'create', name: 'شاشة', screen: true }) || toast('الاتصال مقطوع'); break; }
         case 'create': { try { if (root.MafiaAudio) root.MafiaAudio.unlock(); } catch(e){} const n = val('inName2') || val('inName') || 'المضيف'; store.set('diwaniya_name', n); send({ t: 'create', name: n }) || toast('الاتصال مقطوع'); break; }
         case 'join': { const c = val('inCode'), n2 = val('inName'); if (!/^\d{4}$/.test(c)) return toast('اكتب رمز الغرفة (٤ أرقام)'); if (!n2) return toast(ERR.name_required); store.set('diwaniya_name', n2); send({ t: 'join', code: c, name: n2 }) || toast('الاتصال مقطوع'); break; }
         case 'leave': act('leave'); break;
@@ -1744,7 +1764,7 @@ body.show-board .tabs{left:14px;transform:none;bottom:34px}
     var others = v.players.filter(function (p) { return p.id !== me.id; });
     if (ph === 'reveal' && !me.ready) b.once('r' + v.round, 1500, 5000, function () { this.act({ a: 'ready' }); });
     else if (ph === 'talk') {
-      if (v.asker === me.id) b.once('a' + v.round + ':' + v.askLog.length, 3000, 7000, function () { var o = others.filter(function (p) { return p.id !== v.askedBy; }); if (!o.length) o = others; this.act({ a: 'ask', target: H.pick(o).id }); });
+      if (v.asker === me.id) b.once('a' + v.round + ':' + v.askLog.length, 3000, 7000, function () { var o = others.filter(function (p) { return p.id !== v.askedBy; }); if (!o.length) o = others; this.act({ a: 'ask', target: v.target || H.pick(o).id }); });
       else if (spy && H.rnd() < 0.002 && v.askLog.length > 4) b.once('g' + v.round, 2000, 6000, function () { this.act({ a: 'guess', word: H.pick(v.options) }); });
       else if (!me.called && v.askLog.length >= 6 + Math.floor(H.rnd() * 6)) b.once('c' + v.round + ':' + v.askLog.length, 2000, 8000, function () { if (!me.called) this.act({ a: 'callVote' }); });
     } else if (ph === 'vote' && !me.myVote) b.once('v' + v.round + ':' + v.failedVotes, 2500, 12000, function () {
