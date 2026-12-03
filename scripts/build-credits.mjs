@@ -7,8 +7,14 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const credits = JSON.parse(readFileSync(join(root, 'content/media/credits.json'), 'utf8'));
 const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const licenseHtml = (c) => {
+  const label = esc(c.license);
+  const url = /^https?:\/\/creativecommons\.org\/(licenses|publicdomain)\//.test(c.licenseUrl || '')
+    ? String(c.licenseUrl).replace(/^http:/, 'https:') : '';
+  return url ? `<a href="${esc(url)}" target="_blank" rel="noopener" dir="ltr">${label}</a>` : `<span dir="ltr">${label}</span>`;
+};
 const rows = Object.entries(credits).sort(([a], [b]) => a.localeCompare(b)).map(([, c]) =>
-  `<li><a href="${esc(c.page)}" target="_blank" rel="noopener" dir="ltr">${esc(c.title)}</a> — <span dir="ltr">${esc(c.author || 'Unknown')}</span> · <span dir="ltr">${esc(c.license)}</span></li>`).join('\n');
+  `<li><a href="${esc(c.page)}" target="_blank" rel="noopener" dir="ltr">${esc(c.title)}</a> — <span dir="ltr">${esc(c.author || 'Unknown')}</span> · ${licenseHtml(c)}</li>`).join('\n');
 writeFileSync(join(root, 'public/legal/credits.html'), `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
