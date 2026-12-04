@@ -115,11 +115,40 @@ export async function getDoc(env, key) {
   return structuredClone(SEED[key]);
 }
 
-async function getEightQuestions(env) {
-  const [legacy, saved] = await env.DB.batch([
+function readEightQuestionRows(env) {
+  return env.DB.batch([
     env.DB.prepare("SELECT json FROM docs WHERE key = 'catQuestionsOverrides'"),
     env.DB.prepare("SELECT key, json FROM docs WHERE key GLOB 'eight_questions:*'")
   ]);
+}
+
+// The game page needs every Eight question (~15k cards). Building them takes a lot of memory, and the
+// worker is close to its 128 MB limit, so the built list is kept as one escaped JSON string and reused
+// until the owner's saved questions change. Read-only: callers get a string, never the shared object.
+let eightJsonCache = null;
+export async function getEightQuestionsScriptJson(env) {
+  const [legacy, saved] = await readEightQuestionRows(env);
+  let digest = 2166136261;
+  const mix = (text) => {
+    text = String(text || '');
+    for (let i = 0; i < text.length; i++) digest = Math.imul(digest ^ text.charCodeAt(i), 16777619);
+    digest = Math.imul(digest ^ 0xff, 16777619);
+  };
+  mix(legacy.results[0]?.json);
+  for (const row of saved.results) { mix(row.key); mix(row.json); }
+  const key = (digest >>> 0) + ':' + saved.results.length;
+  if (eightJsonCache?.key === key) return eightJsonCache;
+  eightJsonCache = null;
+  const questions = await getEightQuestions(env, [legacy, saved]);
+  const counts = Object.create(null);
+  for (const [slug, list] of Object.entries(questions)) counts[slug] = Array.isArray(list) ? list.length : 0;
+  const json = JSON.stringify(questions).replace(/[<\u2028\u2029]/g, (c) => c === '<' ? '\\u003c' : c === '\u2028' ? '\\u2028' : '\\u2029');
+  eightJsonCache = { key, json, counts };
+  return eightJsonCache;
+}
+
+async function getEightQuestions(env, rows) {
+  const [legacy, saved] = rows || await readEightQuestionRows(env);
   const stored = Object.assign(Object.create(null), JSON.parse(legacy.results[0]?.json || '{}'));
   // New writes are scoped to one category. An empty saved list also masks a legacy list.
   const savedAfterExpansion = new Set();
