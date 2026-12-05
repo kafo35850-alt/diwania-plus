@@ -1,7 +1,7 @@
 import { requireSession } from './auth.js';
 import { verifyPlayToken } from './rooms/routes.js';
 import { cleanText, HttpError, json, nowIso, readJson, underRateLimit } from './util.js';
-import { getDoc } from './catalog.js';
+import { getDoc, getEightCategoryList } from './catalog.js';
 import { eightRawQuestions } from './games.js';
 import { rewardCreator } from './creator.js';
 
@@ -63,14 +63,13 @@ export async function eightQuestionStats(env, request, url) {
      ORDER BY resolved DESC, shown DESC, category, question LIMIT 800`
   ).bind(category, category).all();
   // The question's points now (after any move from this page), and how many questions each level has.
-  const overrides = await getDoc(env, 'catQuestionsOverrides');
   const lists = new Map();
-  const listFor = (slug) => {
-    if (!lists.has(slug)) lists.set(slug, Array.isArray(overrides[slug]) ? overrides[slug] : eightRawQuestions(slug) || []);
+  const listFor = async (slug) => {
+    if (!lists.has(slug)) lists.set(slug, (await getEightCategoryList(env, slug)) || eightRawQuestions(slug) || []);
     return lists.get(slug);
   };
   for (const row of results) {
-    const list = listFor(row.category);
+    const list = await listFor(row.category);
     const q = list.find((x) => x && x.uid === row.question);
     row.current = q ? Number(q.points) || row.points : null;
     row.levels = { 200: 0, 400: 0, 600: 0 };

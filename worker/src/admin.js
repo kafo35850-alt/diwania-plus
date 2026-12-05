@@ -1,7 +1,7 @@
 // Admin-panel operations (owners and admins). Every route here is reached through requireSession(..., { owner: true }).
 // Managing admins is reserved for owners.
 import { HttpError, nowIso, randomId, cleanText, toInt } from './util.js';
-import { getDoc, putDoc, isShippedCategory, saveEightQuestions } from './catalog.js';
+import { getDoc, putDoc, isShippedCategory, saveEightQuestions, getEightQuestionsScriptJson, getEightCategoryList } from './catalog.js';
 import { GAMES, eightRawQuestions } from './games.js';
 import { verifyOrder } from './payments.js';
 import { cleanMedia, legacyMedia, mediaBytesUsed } from './media.js';
@@ -22,6 +22,14 @@ async function log(env, admin, action, targetType, targetId, reason) {
   ).bind(randomId('alog'), action, targetType, String(targetId || ''), reason, admin.email, nowIso()).run();
 }
 
+const ADMIN_QUESTIONS_SLOT = '__dw_admin_questions_slot__';
+
+export async function adminDataResponse(env) {
+  const [data, questions] = await Promise.all([adminData(env), getEightQuestionsScriptJson(env)]);
+  const body = JSON.stringify(data).replace(JSON.stringify(ADMIN_QUESTIONS_SLOT), () => questions.json);
+  return new Response(body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
+}
+
 export async function adminData(env) {
   const [users, logs, payments] = await env.DB.batch([
     env.DB.prepare(
@@ -32,7 +40,7 @@ export async function adminData(env) {
     env.DB.prepare('SELECT * FROM admin_logs ORDER BY created_at DESC LIMIT 200'),
     env.DB.prepare('SELECT * FROM payments ORDER BY created_at DESC LIMIT 500')
   ]);
-  const [gameContent, overrides, catSuggestions, gameSuggestions] = await Promise.all([getDoc(env, 'game_content'), getDoc(env, 'catQuestionsOverrides'), getDoc(env, 'cat_suggestions'), getDoc(env, 'suggestions')]);
+  const [gameContent, catSuggestions, gameSuggestions] = await Promise.all([getDoc(env, 'game_content'), getDoc(env, 'cat_suggestions'), getDoc(env, 'suggestions')]);
   return {
     media_bytes: await mediaBytesUsed(env),
     voice: await voiceAdminData(env),
@@ -50,7 +58,9 @@ export async function adminData(env) {
     admin_logs: logs.results || [],
     payments: payments.results || [],
     game_content: gameContent,
-    catQuestionsOverrides: overrides,
+    // Spliced in by adminDataResponse from the cached string (building and copying ~15k questions here
+    // went over the worker's memory limit).
+    catQuestionsOverrides: ADMIN_QUESTIONS_SLOT,
     eightPics: PICS
   };
 }
@@ -465,9 +475,8 @@ async function contentAction(env, admin, action, payload) {
   if (gameId === 'game_eight') {
     const catSlug = String(payload.catSlug || '').replace(/[^A-Za-z0-9_-]/g, '');
     if (!catSlug) throw new HttpError(400, 'اختر الفئة أولاً.');
-    const overrides = await getDoc(env, 'catQuestionsOverrides');
     // The first edit of a built-in category starts from its full questions (keeping their photos).
-    let list = Array.isArray(overrides[catSlug]) ? overrides[catSlug] : eightRawQuestions(catSlug);
+    let list = (await getEightCategoryList(env, catSlug)) || eightRawQuestions(catSlug);
 
     if (action === 'add_content') {
       list.unshift(eightItem({

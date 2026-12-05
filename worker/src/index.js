@@ -6,7 +6,7 @@ import { sendOtp, verifyOtp, logout, currentSession, requireSession, publicUser,
 import { walletSnapshot, launchGame, servePlay, confirmTrialStart, cancelLaunch } from './wallet.js';
 import { createCheckout, handleReturn, handleWebhook, reconcileUserPending, paymentStatusForUser } from './payments.js';
 import { getCatalog, getDoc, putDoc } from './catalog.js';
-import { adminData, adminAction, eightCategoryQuestions, submitCategorySuggestion } from './admin.js';
+import { adminDataResponse, adminAction, eightCategoryQuestions, submitCategorySuggestion } from './admin.js';
 import { uploadMedia, serveMedia, serveRepoMedia } from './media.js';
 import { grantAppInstall, myPromo, checkPromo } from './promo.js';
 import { handleRooms } from './rooms/routes.js';
@@ -141,7 +141,7 @@ async function handleApi(env, request, url) {
 
   if (method === 'GET' && path === '/api/admin/data') {
     await requireSession(env, request, { csrf: false, owner: true });
-    return json(await adminData(env));
+    return await adminDataResponse(env);
   }
   if (method === 'POST' && path === '/api/play/cancel') {
     const session = await requireSession(env, request);

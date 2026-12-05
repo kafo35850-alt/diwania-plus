@@ -2858,7 +2858,9 @@ html.dw-game-open #dwApp { visibility: hidden; }
         (m ? '<button class="dw-btn dw-btn-sec dw-btn-sm" data-act="qme-del" data-slot="' + slot + '" data-id="' + id + '">✖️ شيل</button>' : '') +
         '</div></div>';
     };
-    return '<div class="qme">' + box('qm', '🖼️ صورة السؤال', it.qmShow) + box('am', '✅ صورة الإجابة', it.amShow, !it.amShow && !!it.qmShow) + '</div>';
+    // Charades cards: the game draws a QR code for each question when it opens; the actor scans it to see the word.
+    var qrNote = it.isCharades ? '<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(139,111,214,.15);border:1px dashed rgba(139,111,214,.6);font-size:13px;line-height:1.6">🔲 <b>الباركود يطلع تلقائياً داخل اللعبة</b> لما ينفتح السؤال. الممثل يمسحه بجواله ويشوف: «' + esc(it.a) + '». ما يحتاج تحط صورة أو رابط.</div>' : '';
+    return qrNote + '<div class="qme">' + box('qm', '🖼️ صورة السؤال', it.qmShow) + box('am', '✅ صورة الإجابة', it.amShow, !it.amShow && !!it.qmShow) + '</div>';
   }
   function qmeSave(id, slot, media) {
     var p = { gameId: 'game_eight', catSlug: STATE.editorCatSlug, itemId: id, promptText: '', answerText: '' };
@@ -3412,7 +3414,7 @@ html.dw-game-open #dwApp { visibility: hidden; }
             extra_info: q.hint || q.info || '',
             qm: mediaOf(q.qm) || legacyMediaOf(q.img, q.video),
             am: mediaOf(q.am),
-            noQm: !!q.noQm, noAm: !!q.noAm,
+            noQm: !!q.noQm, noAm: !!q.noAm, isCharades: !!q.isCharades,
             has_builtin_media: !!(q.photo || q.rebus || q.scenePhoto || q.fantasy)
           };
         });
@@ -3748,7 +3750,7 @@ html.dw-game-open #dwApp { visibility: hidden; }
         var pic = isEight ? (ePics[it.id] || []) : [];
         var seed = function (k) { return k ? { t: 'image', u: '/media/med_seed_' + k } : null; };
         return { id: it.id, points: Number(it.difficulty_points || 200), q: it.prompt_text || '', a: it.answer_text || '', hint: it.extra_info || '',
-          qm: it.qm, am: it.am, builtin: !!it.has_builtin_media,
+          qm: it.qm, am: it.am, builtin: !!it.has_builtin_media, isCharades: !!it.isCharades,
           qmShow: mediaOf(it.qm) || (it.noQm ? null : seed(pic[0])), amShow: mediaOf(it.am) || (it.noAm ? null : seed(pic[1])) };
       });
       // Easy first, then medium, then hard (stable within a level).

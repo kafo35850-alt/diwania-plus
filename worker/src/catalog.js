@@ -142,9 +142,31 @@ export async function getEightQuestionsScriptJson(env) {
   const questions = await getEightQuestions(env, [legacy, saved]);
   const counts = Object.create(null);
   for (const [slug, list] of Object.entries(questions)) counts[slug] = Array.isArray(list) ? list.length : 0;
-  const json = JSON.stringify(questions).replace(/[<\u2028\u2029]/g, (c) => c === '<' ? '\\u003c' : c === '\u2028' ? '\\u2028' : '\\u2029');
-  eightJsonCache = { key, json, counts };
+  // Built one category at a time, remembering where each list sits, so one category can be read back alone.
+  const escape = (text) => text.replace(/[<\u2028\u2029]/g, (c) => c === '<' ? '\\u003c' : c === '\u2028' ? '\\u2028' : '\\u2029');
+  const parts = [];
+  const offsets = Object.create(null);
+  let pos = 1;
+  for (const [slug, list] of Object.entries(questions)) {
+    const value = JSON.stringify(list);
+    if (value === undefined) continue;
+    const head = escape(JSON.stringify(slug)) + ':';
+    const body = escape(value);
+    if (parts.length) pos += 1;
+    offsets[slug] = [pos + head.length, pos + head.length + body.length];
+    parts.push(head + body);
+    pos += head.length + body.length;
+  }
+  eightJsonCache = { key, json: '{' + parts.join(',') + '}', counts, offsets };
   return eightJsonCache;
+}
+
+// One Eight category's questions (a fresh copy the caller may change), or null when it has none saved or shipped.
+export async function getEightCategoryList(env, slug) {
+  const cache = await getEightQuestionsScriptJson(env);
+  const at = cache.offsets[slug];
+  const list = at ? JSON.parse(cache.json.slice(at[0], at[1])) : null;
+  return Array.isArray(list) ? list : null;
 }
 
 async function getEightQuestions(env, rows) {
