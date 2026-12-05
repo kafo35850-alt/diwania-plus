@@ -1,7 +1,9 @@
 // Some uploads to Cloudflare's static file store fail from the cloud workspace (its proxy replaces the
-// upload's own key). This puts the files the live site is missing into the database instead, where
-// /eight-media/<name> falls back to them (worker/src/index.js), and lists them in assets/.assetsignore
-// so the next deploy does not try to upload them again.
+// upload's own key). The files the live site's static store is missing are listed in assets/.assetsignore
+// so the deploy does not try to upload them; /eight-media/<name> then serves them from the public GitHub
+// copy of the project (worker/src/media.js serveRepoMedia), so push the files before deploying.
+// The database copy is no longer used for new files (the free plan's database is limited to 500 MB);
+// pass --d1 to store them there as before.
 //   node scripts/seed-assets-d1.mjs            (live site)
 import { readdirSync, readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { execFileSync, execFile } from 'node:child_process';
@@ -33,10 +35,24 @@ const missing = [];
 for (let i = 0; i < files.length; i += 24) {
   const batch = files.slice(i, i + 24);
   // curl (not fetch): it goes through the workspace's HTTPS proxy.
-  const codes = await Promise.all(batch.map((f) => new Promise((res) => execFile('curl', ['-s', '-o', '/dev/null', '-I', '-w', '%{http_code}', SITE + '/eight-media/' + f], (e, out) => res(Number(out) || 0)))));
-  batch.forEach((f, k) => { if (!inDb.has(f.slice(0, 20)) && (codes[k] === 404 || ignored.has('eight-media/' + f))) missing.push(f); });
+  // -1: served by the worker from GitHub or the database (header x-dw-src), so not in the static store.
+  const codes = await Promise.all(batch.map((f) => new Promise((res) => execFile('curl', ['-s', '-o', '/dev/null', '-I', '-D', '-', SITE + '/eight-media/' + f], (e, out) => {
+    // The last status line (a proxy may add its own "200 Connection Established" first).
+    const m = [...(out || '').matchAll(/^HTTP\/\S+ (\d+)/gm)].pop();
+    res(/^x-dw-src:/mi.test(out || '') ? -1 : (m ? Number(m[1]) : 0));
+  }))));
+  batch.forEach((f, k) => {
+    if (inDb.has(f.slice(0, 20))) return;
+    if (codes[k] === 404 || codes[k] === -1 || ignored.has('eight-media/' + f)) missing.push(f);
+  });
 }
 console.log('files', files.length, 'missing on the live site', missing.length);
+if (!process.argv.includes('--d1')) {
+  for (const f of missing) ignored.add('eight-media/' + f);
+  writeFileSync(ignorePath, [...ignored].sort().join('\n') + '\n');
+  console.log('listed', missing.length, 'in assets/.assetsignore (served from GitHub)');
+  process.exit(0);
+}
 const tmp = mkdtempSync(join(tmpdir(), 'seedassets-'));
 const now = new Date().toISOString();
 let n = 0;

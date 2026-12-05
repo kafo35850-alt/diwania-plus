@@ -227,3 +227,24 @@ function httpsUrl(v, max) {
     return u.protocol === 'https:' ? u.href : '';
   } catch (e) { return ''; }
 }
+
+// Question pictures (assets/eight-media) that are not in the static file store are read from the public
+// GitHub copy of the project, and kept at Cloudflare's edge. This keeps them out of the database, which is
+// limited to 500 MB on the free plan. The names are content hashes, so a cached copy never goes stale.
+const REPO_MEDIA = 'https://raw.githubusercontent.com/kafo35850-alt/diwania-plus/claude/game-review-publish-fc34dv/assets/eight-media/';
+const REPO_MIME = { webp: 'image/webp', mp3: 'audio/mpeg', mp4: 'video/mp4' };
+export async function serveRepoMedia(request, name) {
+  const headers = {};
+  const range = request.headers.get('range');
+  if (range) headers.range = range;
+  const up = await fetch(REPO_MEDIA + name, { headers, cf: { cacheEverything: true, cacheTtl: 31536000, cacheTtlByStatus: { '200-299': 31536000, '404': 60, '500-599': 0 } } });
+  if (!up.ok) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+  const h = {
+    'content-type': REPO_MIME[name.split('.').pop()] || 'application/octet-stream',
+    'cache-control': 'public, max-age=31536000, immutable',
+    'accept-ranges': 'bytes',
+    'x-dw-src': 'repo'
+  };
+  for (const k of ['content-length', 'content-range', 'etag']) if (up.headers.get(k)) h[k] = up.headers.get(k);
+  return new Response(request.method === 'HEAD' ? null : up.body, { status: up.status, headers: h });
+}
