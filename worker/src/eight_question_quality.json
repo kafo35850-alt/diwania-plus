@@ -1971,5 +1971,20 @@
         }
       }
     }
+  },
+  "arabic_lexicon": {
+    "arabic_lexicon_q3_200": {
+      "before": {
+        "q": "ما اسم صوت الأسد في العربية؟",
+        "a": "زئير",
+        "am": null
+      },
+      "after": {
+        "am": {
+          "t": "audio",
+          "u": "/eight-media/871bd0f1d0c6ffa45c43.mp3"
+        }
+      }
+    }
   }
 }
