@@ -249,7 +249,7 @@
     var out = '', L = ['ب', 'ع', 'م', 'س', 'ك', 'ر', 'ن', 'ج', 'ف', 'ق', 'ل', 'هـ'];
     var own = { 1: '#F5B942', 5: '#F5B942', 6: '#F5B942', 3: '#2DD4BF', 7: '#2DD4BF', 10: '#2DD4BF' };
     var pos = [];
-    for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) pos.push([56 + (3 - c) * 52 + (2 - r) * 26, 42 + r * 46]);
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) pos.push([78 + (3 - c) * 50 + (2 - r) * 25, 48 + r * 44]);
     [[1, 5], [5, 6], [3, 7], [7, 10]].forEach(function (e) {
       var p = pos[e[0]], q = pos[e[1]];
       out += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="' + own[e[0]] + '" stroke-width="9" stroke-linecap="round"/>';
