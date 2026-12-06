@@ -1140,8 +1140,8 @@ html.dw-game-open #dwApp { visibility: hidden; }
       svg: '<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="18" width="124" height="124" rx="28" fill="#0B1528" stroke="#F5B942" stroke-width="4.5"/><text x="80" y="104" text-anchor="middle" font-size="78" font-weight="900" fill="#F5B942" font-family="Tahoma,Arial">ح</text><rect x="44" y="118" width="72" height="8" rx="4" fill="#2DD4BF"/></svg>'
     },
     huroof: {
-      bg: 'radial-gradient(circle at 50% 35%, #3b0a1e 0%, #06283a 75%)',
-      svg: '<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg"><polygon points="80,22 122,46 122,94 80,118 38,94 38,46" fill="#EEF2FF" stroke="#F5B942" stroke-width="5"/><text x="80" y="92" text-anchor="middle" font-size="56" font-weight="900" fill="#0B1230" font-family="Tahoma,Arial">ح</text><rect x="30" y="130" width="46" height="9" rx="4" fill="#F43F5E"/><rect x="84" y="130" width="46" height="9" rx="4" fill="#22D3EE"/></svg>'
+      bg: 'radial-gradient(circle at 50% 35%, #3a2a06 0%, #062a2a 75%)',
+      svg: '<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg"><line x1="52" y1="56" x2="80" y2="104" stroke="#F5B942" stroke-width="10" stroke-linecap="round"/><line x1="80" y1="104" x2="112" y2="104" stroke="#F5B942" stroke-width="10" stroke-linecap="round"/><circle cx="52" cy="56" r="22" fill="#F5B942"/><circle cx="108" cy="56" r="22" fill="#F8FAFC"/><circle cx="80" cy="104" r="22" fill="#F5B942"/><circle cx="124" cy="104" r="22" fill="#2DD4BF"/><text x="80" y="117" text-anchor="middle" font-size="30" font-weight="900" fill="#0B1230" font-family="Tahoma,Arial">د</text><text x="52" y="68" text-anchor="middle" font-size="28" font-weight="900" fill="#0B1230" font-family="Tahoma,Arial">ح</text><text x="108" y="68" text-anchor="middle" font-size="28" font-weight="900" fill="#0B1230" font-family="Tahoma,Arial">ر</text></svg>'
     },
     hami_barid: {
       bg: 'radial-gradient(circle at 50% 35%, #7f1d1d 0%, #0b1a2e 75%)',
@@ -1381,17 +1381,17 @@ html.dw-game-open #dwApp { visibility: hidden; }
       ]
     },
     huroof: {
-      title: 'شرح لعبة: خلية الحروف',
-      subtitle: 'فريقين ومقدّم… وكل جواب يبدأ بحرف الخلية',
+      title: 'شرح لعبة: درب الحروف',
+      subtitle: 'فريقين ومقدّم… كل جواب صح يمد دربكم حرف',
       tabs: [
-        { id: 'idea', label: 'فكرة اللعبة', lead: 'خلية فيها ٢٥ حرف على شاشة وحدة يشوفها الكل، والمقدّم يقرأ السؤال. جواب كل سؤال يبدأ بحرف الخلية.', steps: [
+        { id: 'idea', label: 'فكرة اللعبة', lead: 'لوحة فيها ٢٥ حرف على شاشة وحدة يشوفها الكل، والمقدّم يقرأ السؤال. جواب كل سؤال يبدأ بنفس الحرف.', steps: [
           { h: 'اختاروا حرف', t: 'الفريق اللي عليه الدور يختار حرف، والمقدّم يضغطه ويقرأ السؤال بصوت عالي.' },
-          { h: 'جاوبوا أسرع', t: 'أول فريق يجاوب صح ياخذ الخلية وتتلوّن بلونه، وهو اللي يختار الحرف الجاي.' },
+          { h: 'جاوبوا أسرع', t: 'أول فريق يجاوب صح ياخذ الحرف ويتلوّن بلونه، وهو اللي يختار الحرف الجاي.' },
           { h: 'سؤال صعب؟', t: 'اضغطوا «سؤال ثاني» ويجيكم سؤال جديد لنفس الحرف.' }
         ] },
-        { id: 'win', label: 'الفوز', lead: 'وصّل خطّك قبل الفريق الثاني', steps: [
-          { h: 'الأحمر', t: 'يفوز إذا وصّل خلاياه من اليمين لليسار.' },
-          { h: 'الأزرق', t: 'يفوز إذا وصّل خلاياه من فوق لتحت.' },
+        { id: 'win', label: 'الفوز', lead: 'شق دربك قبل الفريق الثاني', steps: [
+          { h: 'الذهبي', t: 'يفوز إذا شق دربه من اليمين لليسار.' },
+          { h: 'الفيروزي', t: 'يفوز إذا شق دربه من فوق لتحت.' },
           { h: 'الجولات', t: 'العبوا جولة وحدة أو أول من ياخذ جولتين أو ٣.' }
         ] }
       ]

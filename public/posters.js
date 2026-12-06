@@ -244,18 +244,21 @@
     R(40, 104, 130, 26, 8, '#F59E0B') + T(140, 123, 15, 'رمل ٨٤٠', '#3b2300') +
     R(40, 138, 70, 26, 8, '#F43F5E') + T(75, 157, 14, 'قلم', '#fff') + T(250, 160, 22, '🔥🧊'));
 
-  // خلية الحروف — خلايا سداسية ملوّنة بالفريقين
-  P.huroof = svg('huroof', '#3b0a1e', '#06283a', (function () {
-    var out = '', L = ['ب', 'ع', 'م', 'س', 'ك', 'ر', 'ن', 'ج', 'ف', 'ق', 'ل', 'هـ', 'ت', 'د'];
-    var own = { 1: '#F43F5E', 4: '#22D3EE', 6: '#F43F5E', 7: '#F43F5E', 9: '#22D3EE', 12: '#22D3EE' };
-    for (var r = 0; r < 3; r++) for (var c = 0; c < 5; c++) {
-      var i = r * 5 + c; if (i >= L.length) break;
-      var x = 62 + c * 48 + (r % 2 ? 24 : 0), y = 40 + r * 42, h = '';
-      for (var k = 0; k < 6; k++) { var a = Math.PI / 180 * (60 * k - 90); h += (x + 26 * Math.cos(a)).toFixed(1) + ',' + (y + 26 * Math.sin(a)).toFixed(1) + ' '; }
-      var f = own[i] || '#EEF2FF';
-      out += '<polygon points="' + h + '" fill="' + f + '" stroke="#1E1B4B" stroke-width="3"/>' + T(x, y + 8, 22, L[i], f === '#EEF2FF' ? '#0B1230' : '#fff');
-    }
-    return out;
+  // درب الحروف — حجارة حروف دائرية على لوحة مائلة ودرب ذهبي
+  P.huroof = svg('huroof', '#3a2a06', '#062a2a', (function () {
+    var out = '', L = ['ب', 'ع', 'م', 'س', 'ك', 'ر', 'ن', 'ج', 'ف', 'ق', 'ل', 'هـ'];
+    var own = { 1: '#F5B942', 5: '#F5B942', 6: '#F5B942', 3: '#2DD4BF', 7: '#2DD4BF', 10: '#2DD4BF' };
+    var pos = [];
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) pos.push([56 + (3 - c) * 52 + (2 - r) * 26, 42 + r * 46]);
+    [[1, 5], [5, 6], [3, 7], [7, 10]].forEach(function (e) {
+      var p = pos[e[0]], q = pos[e[1]];
+      out += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="' + own[e[0]] + '" stroke-width="9" stroke-linecap="round"/>';
+    });
+    pos.forEach(function (p, i) {
+      var f = own[i] || '#F8FAFC';
+      out += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="19" fill="' + f + '" stroke="rgba(0,0,0,.3)" stroke-width="2"/>' + T(p[0], p[1] + 7, 18, L[i], '#0B1230');
+    });
+    return out + '<line x1="60" y1="160" x2="260" y2="160" stroke="#2DD4BF" stroke-width="6" stroke-linecap="round"/>';
   })());
 
   // خمّن الشخصية — لوحتين شخصيات وبطاقات نازلة

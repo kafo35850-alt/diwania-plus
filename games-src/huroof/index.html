@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0A0F24">
-<title>ديوانية بلس — خلية الحروف</title>
+<title>ديوانية بلس — درب الحروف</title>
 <style>
-:root{--bg:#070B1A;--panel:#101733;--card:rgba(22,32,68,.9);--gold:#F5B942;--gold2:#FFE08A;--text:#F8FAFC;--muted:#94A3B8;--line:rgba(255,255,255,.1);--a:#F43F5E;--a2:#FDA4AF;--b:#22D3EE;--b2:#A5F3FC;--cell:#EEF2FF;--cellTxt:#0B1230}
+:root{--bg:#070B1A;--panel:#101733;--card:rgba(22,32,68,.9);--gold:#F5B942;--gold2:#FFE08A;--text:#F8FAFC;--muted:#94A3B8;--line:rgba(255,255,255,.1);--a:#F5B942;--a2:#FFE08A;--b:#2DD4BF;--b2:#99F6E4;--cell:#EEF2FF;--cellTxt:#0B1230}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;color:var(--text);font-family:-apple-system,"SF Arabic","Tajawal","Cairo",system-ui,sans-serif;background:radial-gradient(900px 500px at 90% 0%,rgba(244,63,94,.13),transparent 65%),radial-gradient(900px 500px at 10% 100%,rgba(34,211,238,.12),transparent 65%),linear-gradient(180deg,#0E1530 0%,#070B1A 100%);background-attachment:fixed}
+html,body{margin:0;min-height:100%;color:var(--text);font-family:-apple-system,"SF Arabic","Tajawal","Cairo",system-ui,sans-serif;background:radial-gradient(900px 500px at 90% 0%,rgba(245,185,66,.13),transparent 65%),radial-gradient(900px 500px at 10% 100%,rgba(45,212,191,.12),transparent 65%),linear-gradient(180deg,#0E1530 0%,#070B1A 100%);background-attachment:fixed}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none;touch-action:manipulation}
 .wrap{max-width:980px;margin:0 auto;padding:10px 16px 40px}
@@ -22,8 +22,8 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
 .inp:focus{border-color:var(--gold)}
 .teamrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .teamrow .t{border-radius:16px;padding:10px;border:2px solid}
-.teamrow .t.a{border-color:var(--a);background:rgba(244,63,94,.08)}
-.teamrow .t.b{border-color:var(--b);background:rgba(34,211,238,.08)}
+.teamrow .t.a{border-color:var(--a);background:rgba(245,185,66,.08)}
+.teamrow .t.b{border-color:var(--b);background:rgba(45,212,191,.08)}
 .teamrow small{display:block;color:var(--muted);font-weight:700;margin-top:6px;font-size:12px;line-height:1.6}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{padding:9px 13px;border-radius:12px;background:rgba(255,255,255,.07);font-weight:800;font-size:15px}
@@ -35,20 +35,20 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
 /* scoreboard */
 .score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:8px}
 .sc{border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px;border:2px solid transparent;transition:box-shadow .2s}
-.sc.a{background:rgba(244,63,94,.14);border-color:rgba(244,63,94,.5)}
-.sc.b{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.5);flex-direction:row-reverse;text-align:left}
+.sc.a{background:rgba(245,185,66,.14);border-color:rgba(245,185,66,.5)}
+.sc.b{background:rgba(45,212,191,.12);border-color:rgba(45,212,191,.5);flex-direction:row-reverse;text-align:left}
 .sc .nm{font-weight:900;font-size:17px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sc .pts{font-weight:900;font-size:28px;font-variant-numeric:tabular-nums}
 .sc .dir{font-size:12px;color:#cbd5e1;font-weight:700}
-.sc.turn.a{box-shadow:0 0 0 3px var(--a),0 0 24px rgba(244,63,94,.45)}
-.sc.turn.b{box-shadow:0 0 0 3px var(--b),0 0 24px rgba(34,211,238,.45)}
+.sc.turn.a{box-shadow:0 0 0 3px var(--a),0 0 24px rgba(245,185,66,.45)}
+.sc.turn.b{box-shadow:0 0 0 3px var(--b),0 0 24px rgba(45,212,191,.45)}
 .mid{text-align:center;font-weight:800;color:var(--muted);font-size:13px}
 .mid b{display:block;color:var(--gold);font-size:16px}
-.boardbox{position:relative;margin:4px auto 0;max-width:min(860px,100%,calc((100vh - 200px) * 1.16));}
+.boardbox{position:relative;margin:4px auto 0;max-width:min(920px,100%,calc((100vh - 200px) * 1.75));}
 #board{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #board .hx{cursor:pointer}
-#board .hx polygon{transition:fill .25s,transform .2s}
-#board .hx:hover polygon.face{filter:brightness(1.06)}
+#board .hx circle{transition:fill .25s}
+#board .hx:hover circle.face{filter:brightness(1.06)}
 #board text{pointer-events:none;font-weight:900;font-family:-apple-system,"SF Arabic","Tajawal","Cairo",system-ui,sans-serif}
 .hintline{text-align:center;color:var(--muted);font-weight:700;font-size:13px;margin-top:6px}
 .tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
@@ -57,7 +57,7 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
 .sheet.on{display:flex}
 .sheet .in{background:linear-gradient(170deg,#18224d,#0f1636);border:2px solid rgba(245,185,66,.5);width:100%;max-width:680px;border-radius:26px;padding:18px 18px 16px;max-height:92vh;overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.5)}
 .qhead{display:flex;align-items:center;gap:12px}
-.qletter{width:74px;height:84px;flex:none;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#1a1205;background:linear-gradient(180deg,var(--gold2),var(--gold));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.qletter{width:78px;height:78px;flex:none;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#1a1205;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:50%}
 .qcat{display:inline-block;background:rgba(255,255,255,.08);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;color:#cbd5e1}
 .qtext{font-size:clamp(20px,3.4vw,30px);font-weight:900;line-height:1.7;margin:14px 0 8px}
 .qans{font-size:clamp(24px,4vw,36px);font-weight:900;color:var(--gold2);text-align:center;padding:12px;border-radius:16px;background:rgba(245,185,66,.1);border:1px dashed rgba(245,185,66,.5)}
@@ -65,8 +65,8 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
 .timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#10B981,#F5B942,#F43F5E);transition:width .25s linear}
 .tnum{text-align:center;font-weight:900;color:var(--muted);font-size:14px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.win-a{background:var(--a)!important;color:#fff}
-.win-b{background:var(--b)!important;color:#05202a}
+.win-a{background:var(--a)!important;color:#1a1205}
+.win-b{background:var(--b)!important;color:#042f2a}
 .qsub{display:flex;gap:8px;margin-top:8px}
 .qsub .btn{margin-top:0}
 .help p{color:#cbd5e1;line-height:1.95;margin:6px 0}
@@ -75,14 +75,14 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
 .winbox .big{font-size:34px;font-weight:900;margin:8px 0}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111827;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:800;z-index:80;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
-@media (max-width:560px){.sc .pts{font-size:22px}.sc .nm{font-size:14px}.qletter{width:58px;height:66px;font-size:34px}}
+@media (max-width:560px){.sc .pts{font-size:22px}.sc .nm{font-size:14px}.qletter{width:62px;height:62px;font-size:34px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <button class="ibtn" id="helpBtn" type="button">❓ الشرح</button>
-    <div class="title">🐝 <b>خلية الحروف</b></div>
+    <div class="title">🛤️ <b>درب الحروف</b></div>
     <button class="ibtn hidden" id="menuBtn" type="button">⚙️ الإعدادات</button>
   </div>
 
@@ -91,8 +91,8 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
     <div class="card">
       <div class="lbl">الفريقين</div>
       <div class="teamrow">
-        <div class="t a"><input class="inp" id="nameA" maxlength="18" value="الفريق الأحمر"><small>↔️ يوصل خلاياه من اليمين لليسار</small></div>
-        <div class="t b"><input class="inp" id="nameB" maxlength="18" value="الفريق الأزرق"><small>↕️ يوصل خلاياه من فوق لتحت</small></div>
+        <div class="t a"><input class="inp" id="nameA" maxlength="18" value="الفريق الذهبي"><small>↔️ يشق دربه من اليمين لليسار</small></div>
+        <div class="t b"><input class="inp" id="nameB" maxlength="18" value="الفريق الفيروزي"><small>↕️ يشق دربه من فوق لتحت</small></div>
       </div>
       <div class="lbl">وقت الإجابة</div>
       <div class="seg" id="segTime">
@@ -102,24 +102,24 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
       <div class="seg" id="segRounds">
         <button data-v="1">جولة وحدة</button><button data-v="2">أول من ياخذ جولتين</button><button data-v="3">أول من ياخذ ٣ جولات</button>
       </div>
-      <button class="btn gold" id="startBtn" type="button">🐝 ابدأ اللعبة</button>
+      <button class="btn gold" id="startBtn" type="button">🛤️ ابدأ اللعبة</button>
     </div>
     <div class="card help" style="font-size:15px">
       <p>🎤 <b>المقدّم</b> يفتح الشاشة (تلفزيون أو لابتوب أو جوال) ويختار حرف، ويقرأ السؤال بصوت عالي. <b>جواب كل سؤال يبدأ بنفس الحرف</b>.</p>
-      <p>🙋 أسرع فريق يجاوب صح ياخذ الخلية وتتلون بلونه.</p>
-      <p>🏁 <b>الأحمر</b> يفوز إذا وصّل خط خلايا من <b>اليمين لليسار</b>، و<b>الأزرق</b> إذا وصّل من <b>فوق لتحت</b>.</p>
+      <p>🙋 أسرع فريق يجاوب صح ياخذ الحرف ويتلوّن بلونه.</p>
+      <p>🏁 <b>الذهبي</b> يفوز إذا شق درب من <b>اليمين لليسار</b>، و<b>الفيروزي</b> إذا وصّل من <b>فوق لتحت</b>.</p>
     </div>
   </div>
 
   <!-- game -->
   <div id="game" class="hidden">
     <div class="score">
-      <div class="sc a" id="scA"><div><div class="nm" id="nmA"></div><div class="dir">↔️ يمين ← يسار</div></div><div class="pts" id="ptA">0</div></div>
+      <div class="sc a" id="scA"><div><div class="nm" id="nmA"></div><div class="dir">↔️ يشق من اليمين لليسار</div></div><div class="pts" id="ptA">0</div></div>
       <div class="mid" id="midTxt"><b>الجولة ١</b>أول من ياخذ ١</div>
-      <div class="sc b" id="scB"><div><div class="nm" id="nmB"></div><div class="dir">↕️ فوق ← تحت</div></div><div class="pts" id="ptB">0</div></div>
+      <div class="sc b" id="scB"><div><div class="nm" id="nmB"></div><div class="dir">↕️ يشق من فوق لتحت</div></div><div class="pts" id="ptB">0</div></div>
     </div>
     <div class="boardbox"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
-    <div class="hintline" id="hint">اختاروا أي حرف من الخلية 👆</div>
+    <div class="hintline" id="hint">اختاروا أي حرف من اللوحة 👆</div>
     <div class="tools">
       <button class="ibtn" id="undoBtn" type="button">↩️ تراجع</button>
       <button class="ibtn" id="newRoundBtn" type="button">🔀 حروف جديدة</button>
@@ -156,7 +156,7 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
 <div class="sheet" id="cellSheet"><div class="in" style="max-width:420px;text-align:center">
   <div class="qletter" id="cLetter" style="margin:0 auto"></div>
   <p id="cTxt" style="font-weight:800;color:#cbd5e1;line-height:1.8"></p>
-  <button class="btn" id="cFreeBtn" type="button">⬜ رجّعها فاضية</button>
+  <button class="btn" id="cFreeBtn" type="button">⬜ رجّعه فاضي</button>
   <button class="btn" id="cSwapBtn" type="button"></button>
   <button class="btn sm" id="cCloseBtn" type="button">إغلاق</button>
 </div></div>
@@ -167,19 +167,19 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
   <div class="big" id="winTitle"></div>
   <p id="winSub" style="color:#cbd5e1;font-weight:800;font-size:17px"></p>
   <button class="btn gold" id="nextRoundBtn" type="button">▶️ الجولة الجاية</button>
-  <button class="btn sm" id="seeBoardBtn" type="button">👀 شوفوا الخلية</button>
+  <button class="btn sm" id="seeBoardBtn" type="button">👀 شوفوا اللوحة</button>
 </div></div>
 
 <!-- help -->
 <div class="sheet" id="helpSheet"><div class="in help">
-  <h3>🐝 طريقة اللعب</h3>
+  <h3>🛤️ طريقة اللعب</h3>
   <p><b>الأدوات:</b> شاشة وحدة يشوفها الكل (تلفزيون، لابتوب أو جوال) ومقدّم يقرأ الأسئلة.</p>
-  <p><b>١.</b> قسّموا نفسكم فريقين: <b style="color:var(--a)">الأحمر</b> و<b style="color:var(--b)">الأزرق</b>.</p>
-  <p><b>٢.</b> الفريق اللي عليه الدور يختار حرف من الخلية، والمقدّم يضغطه ويقرأ السؤال. <b>جواب السؤال يبدأ بنفس الحرف</b> (ما نحسب «ال» التعريف).</p>
-  <p><b>٣.</b> أول فريق يجاوب صح (بالجرس أو برفع اليد) ياخذ الخلية. المقدّم يضغط اسم الفريق.</p>
+  <p><b>١.</b> قسّموا نفسكم فريقين: <b style="color:var(--a)">الذهبي</b> و<b style="color:var(--b)">الفيروزي</b>.</p>
+  <p><b>٢.</b> الفريق اللي عليه الدور يختار حرف من اللوحة، والمقدّم يضغطه ويقرأ السؤال. <b>جواب السؤال يبدأ بنفس الحرف</b> (ما نحسب «ال» التعريف).</p>
+  <p><b>٣.</b> أول فريق يجاوب صح (بالجرس أو برفع اليد) ياخذ الحرف. المقدّم يضغط اسم الفريق.</p>
   <p><b>٤.</b> الفريق اللي جاوب صح هو اللي يختار الحرف الجاي.</p>
-  <p><b>٥.</b> <b style="color:var(--a)">الأحمر</b> يفوز إذا وصّل سلسلة خلايا متلاصقة من <b>اليمين لليسار</b>. <b style="color:var(--b)">الأزرق</b> يفوز إذا وصّل من <b>فوق لتحت</b>. ما يصير تعادل، لازم واحد يفوز.</p>
-  <p>💡 إذا كان السؤال صعب اضغطوا «سؤال ثاني» لنفس الحرف. وإذا ضغطتوا غلط، اضغطوا الخلية الملوّنة وتقدرون ترجعونها.</p>
+  <p><b>٥.</b> <b style="color:var(--a)">الذهبي</b> يفوز إذا شق درب حروف متصلة من <b>اليمين لليسار</b>. <b style="color:var(--b)">الفيروزي</b> يفوز إذا وصّل من <b>فوق لتحت</b>. ما يصير تعادل، لازم واحد يفوز.</p>
+  <p>💡 إذا كان السؤال صعب اضغطوا «سؤال ثاني» لنفس الحرف. وإذا ضغطتوا غلط، اضغطوا الحرف الملوّن وتقدرون ترجعونها.</p>
   <button class="btn gold" id="helpClose" type="button">تمام 👍</button>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -192,7 +192,7 @@ var ALL = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
 var SHOW = { 'ا': 'أ', 'ه': 'هـ' };
 var RARE = ['ظ', 'ض', 'ذ'];
 var N = 5;
-var KEY = 'dw_huroof_v1';
+var KEY = 'dw_huroof_v2';
 var $ = function (id) { return document.getElementById(id); };
 function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
 function show(l) { return SHOW[l] || l; }
@@ -200,7 +200,7 @@ function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floo
 function toast(t) { var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 1800); }
 
 var S = load() || null;
-function blank() { return { nameA: 'الفريق الأحمر', nameB: 'الفريق الأزرق', time: 15, target: 2, winsA: 0, winsB: 0, round: 1, letters: [], owner: [], hist: [], turn: '', used: {}, won: '' }; }
+function blank() { return { nameA: 'الفريق الذهبي', nameB: 'الفريق الفيروزي', time: 15, target: 2, winsA: 0, winsB: 0, round: 1, letters: [], owner: [], hist: [], turn: '', used: {}, won: '' }; }
 function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && Array.isArray(v.letters) ? v : null; } catch (e) { return null; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
@@ -218,7 +218,7 @@ function nbrs(i) {
     NB = [];
     for (var x = 0; x < N * N; x++) {
       var cx = center(x), l = [];
-      for (var y = 0; y < N * N; y++) { if (x === y) continue; var cy = center(y); if (Math.hypot(cx[0] - cy[0], cx[1] - cy[1]) < W * 1.1) l.push(y); }
+      for (var y = 0; y < N * N; y++) { if (x === y) continue; var cy = center(y); if (Math.hypot(cx[0] - cy[0], cx[1] - cy[1]) < D * 1.1) l.push(y); }
       NB.push(l);
     }
   }
@@ -242,43 +242,45 @@ function findPath(team) {
   return null;
 }
 
-// ---------- board drawing ----------
-var R = 50, W = Math.sqrt(3) * R, PAD = 34;
+// ---------- board drawing: a slanted diamond of round letter stones joined by roads ----------
+var R = 35, D = 100, PAD = 34, H = D * Math.sqrt(3) / 2;
 function center(i) {
   var r = Math.floor(i / N), c = i % N;
-  // column 0 is drawn on the right (Arabic reading order)
-  var x = PAD + W / 2 + (N - 1 - c) * W + ((r % 2) ? 0 : W / 2);
-  var y = PAD + R + r * 1.5 * R;
+  // column 0 on the right (Arabic order); each row slides half a step, giving the diamond shape
+  var x = PAD + R + 14 + (N - 1 - c) * D + (N - 1 - r) * D / 2;
+  var y = PAD + R + 14 + r * H;
   return [x, y];
-}
-function hexPts(x, y, r) {
-  var p = [];
-  for (var k = 0; k < 6; k++) { var a = Math.PI / 180 * (60 * k - 90); p.push((x + r * Math.cos(a)).toFixed(1) + ',' + (y + r * Math.sin(a)).toFixed(1)); }
-  return p.join(' ');
 }
 function draw() {
   var svg = $('board');
-  var w = PAD * 2 + W * N + W / 2, h = PAD * 2 + R * 2 + (N - 1) * 1.5 * R;
+  var w = 2 * (PAD + R + 14) + (N - 1) * D * 1.5, h = 2 * (PAD + R + 14) + (N - 1) * H;
   svg.setAttribute('viewBox', '0 0 ' + w.toFixed(0) + ' ' + h.toFixed(0));
   var css = getComputedStyle(document.documentElement);
   var A = css.getPropertyValue('--a').trim(), B = css.getPropertyValue('--b').trim();
-  var s = '';
-  // side bands: red right & left, blue top & bottom
-  s += '<rect x="0" y="0" width="' + w + '" height="' + h + '" rx="26" fill="#0B1230" stroke="rgba(255,255,255,.08)"/>';
-  s += '<rect x="' + (PAD * 0.9) + '" y="4" width="' + (w - PAD * 1.8) + '" height="14" rx="7" fill="' + B + '"/>';
-  s += '<rect x="' + (PAD * 0.9) + '" y="' + (h - 18) + '" width="' + (w - PAD * 1.8) + '" height="14" rx="7" fill="' + B + '"/>';
-  s += '<rect x="4" y="' + (PAD * 0.9) + '" width="14" height="' + (h - PAD * 1.8) + '" rx="7" fill="' + A + '"/>';
-  s += '<rect x="' + (w - 18) + '" y="' + (PAD * 0.9) + '" width="14" height="' + (h - PAD * 1.8) + '" rx="7" fill="' + A + '"/>';
+  var s = '<rect x="0" y="0" width="' + w.toFixed(0) + '" height="' + h.toFixed(0) + '" rx="28" fill="#0B1230" stroke="rgba(255,255,255,.08)"/>';
+  // the four edges: gold owns the slanted right/left edges, turquoise the top/bottom ones
+  var off = R + 22, c0 = center(0), c1 = center(N - 1), c2 = center(N * (N - 1)), c3 = center(N * N - 1);
+  var edge = function (p, q, dx, dy, col) {
+    return '<line x1="' + (p[0] + dx).toFixed(1) + '" y1="' + (p[1] + dy).toFixed(1) + '" x2="' + (q[0] + dx).toFixed(1) + '" y2="' + (q[1] + dy).toFixed(1) + '" stroke="' + col + '" stroke-width="14" stroke-linecap="round"/>';
+  };
+  s += edge(c1, c0, 0, -off, B) + edge(c3, c2, 0, off, B);
+  s += edge(c0, c2, off * 0.87, off * 0.5 - 6, A) + edge(c1, c3, -off * 0.87, -off * 0.5 + 6, A);
   var onPath = {};
   (S.path || []).forEach(function (i) { onPath[i] = 1; });
-  for (var i = 0; i < N * N; i++) {
-    var c = center(i), o = S.owner[i];
-    var fill = o === 'a' ? A : o === 'b' ? B : '#EEF2FF';
-    var txt = o === 'a' ? '#fff' : o === 'b' ? '#05202a' : '#0B1230';
-    var stroke = onPath[i] ? '#FFE08A' : '#1E1B4B';
-    s += '<g class="hx" data-i="' + i + '">' +
-      '<polygon class="face" points="' + hexPts(c[0], c[1], R - 3) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (onPath[i] ? 7 : 4) + '" stroke-linejoin="round"/>' +
-      '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] + 15).toFixed(1) + '" text-anchor="middle" font-size="42" fill="' + txt + '">' + show(S.letters[i]) + '</text></g>';
+  // roads between neighbouring stones
+  for (var i = 0; i < N * N; i++) nbrs(i).forEach(function (j) {
+    if (j < i) return;
+    var p = center(i), q = center(j), o = S.owner[i] && S.owner[i] === S.owner[j] ? S.owner[i] : '';
+    s += '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="' + (o === 'a' ? A : o === 'b' ? B : 'rgba(148,163,184,.28)') + '" stroke-width="' + (o ? (onPath[i] && onPath[j] ? 16 : 11) : 5) + '" stroke-linecap="round"' + (o ? '' : ' stroke-dasharray="2 9"') + '/>';
+  });
+  for (var k = 0; k < N * N; k++) {
+    var c = center(k), ow = S.owner[k];
+    var fill = ow === 'a' ? A : ow === 'b' ? B : '#F8FAFC';
+    var txt = ow ? '#0B1230' : '#0B1230';
+    s += '<g class="hx" data-i="' + k + '">' +
+      '<circle cx="' + c[0].toFixed(1) + '" cy="' + (c[1] + 4).toFixed(1) + '" r="' + R + '" fill="rgba(0,0,0,.35)"/>' +
+      '<circle class="face" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + R + '" fill="' + fill + '" stroke="' + (onPath[k] ? '#fff' : ow ? 'rgba(0,0,0,.25)' : '#CBD5E1') + '" stroke-width="' + (onPath[k] ? 6 : 3) + '"/>' +
+      '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] + 12).toFixed(1) + '" text-anchor="middle" font-size="36" fill="' + txt + '">' + show(S.letters[k]) + '</text></g>';
   }
   svg.innerHTML = s;
 }
@@ -288,7 +290,7 @@ function renderTop() {
   $('midTxt').innerHTML = '<b>الجولة ' + ar(S.round) + '</b>' + (S.target > 1 ? 'أول من ياخذ ' + ar(S.target) : 'جولة وحدة');
   $('scA').classList.toggle('turn', S.turn === 'a');
   $('scB').classList.toggle('turn', S.turn === 'b');
-  $('hint').textContent = S.won ? 'خلصت الجولة 🎉' : S.turn ? 'الدور على ' + (S.turn === 'a' ? S.nameA : S.nameB) + ': اختاروا حرف 👆' : 'اختاروا أي حرف من الخلية 👆';
+  $('hint').textContent = S.won ? 'خلصت الجولة 🎉' : S.turn ? 'الدور على ' + (S.turn === 'a' ? S.nameA : S.nameB) + ': اختاروا حرف 👆' : 'اختاروا أي حرف من اللوحة 👆';
   $('winABtn').textContent = '✅ ' + S.nameA; $('winBBtn').textContent = '✅ ' + S.nameB;
 }
 function render() { draw(); renderTop(); save(); }
@@ -389,8 +391,8 @@ if (!S) S = blank();
 S.used = S.used || {};
 seg('segTime', 'time'); seg('segRounds', 'target');
 $('startBtn').addEventListener('click', function () {
-  S.nameA = ($('nameA').value || '').trim() || 'الفريق الأحمر';
-  S.nameB = ($('nameB').value || '').trim() || 'الفريق الأزرق';
+  S.nameA = ($('nameA').value || '').trim() || 'الفريق الذهبي';
+  S.nameB = ($('nameB').value || '').trim() || 'الفريق الفيروزي';
   var playing = S.letters.length && S.owner.some(Boolean) && !S.won;
   if (!playing) { S.winsA = 0; S.winsB = 0; S.round = 1; S.turn = ''; newBoard(); }
   goGame();
@@ -403,8 +405,8 @@ $('board').addEventListener('click', function (e) {
   if (S.owner[i]) {
     var o = S.owner[i];
     $('cLetter').textContent = show(S.letters[i]);
-    $('cTxt').textContent = 'هالخلية لـ' + (o === 'a' ? S.nameA : S.nameB) + '. ضغطتوها بالغلط؟';
-    $('cSwapBtn').textContent = '🔁 حوّلها لـ' + (o === 'a' ? S.nameB : S.nameA);
+    $('cTxt').textContent = 'هالحرف لـ' + (o === 'a' ? S.nameA : S.nameB) + '. ضغطتوه بالغلط؟';
+    $('cSwapBtn').textContent = '🔁 حوّله لـ' + (o === 'a' ? S.nameB : S.nameA);
     $('cellSheet').dataset.i = i;
     $('cellSheet').classList.add('on');
     return;
@@ -415,7 +417,7 @@ $('showAnsBtn').addEventListener('click', function () { $('qAns').classList.remo
 $('winABtn').addEventListener('click', function () { var i = cur.i; closeQ(); claim(i, 'a'); });
 $('winBBtn').addEventListener('click', function () { var i = cur.i; closeQ(); claim(i, 'b'); });
 $('otherQBtn').addEventListener('click', function () { var i = cur.i; openQ(i); toast('🔄 سؤال ثاني بنفس الحرف'); });
-$('closeQBtn').addEventListener('click', function () { closeQ(); toast('الخلية باقية فاضية'); });
+$('closeQBtn').addEventListener('click', function () { closeQ(); toast('الحرف باقي فاضي'); });
 $('cFreeBtn').addEventListener('click', function () { var i = Number($('cellSheet').dataset.i); S.hist.push({ i: i, prev: S.owner[i] }); S.owner[i] = ''; $('cellSheet').classList.remove('on'); render(); });
 $('cSwapBtn').addEventListener('click', function () { var i = Number($('cellSheet').dataset.i); $('cellSheet').classList.remove('on'); claim(i, S.owner[i] === 'a' ? 'b' : 'a'); });
 $('cCloseBtn').addEventListener('click', function () { $('cellSheet').classList.remove('on'); });
@@ -425,7 +427,7 @@ $('undoBtn').addEventListener('click', function () {
   S.owner[h.i] = h.prev; render(); toast('↩️ تم التراجع');
 });
 $('newRoundBtn').addEventListener('click', function () {
-  if (S.owner.some(Boolean) && !S.won && !confirm('نبدأ خلية جديدة ونمسح الجولة الحالية؟')) return;
+  if (S.owner.some(Boolean) && !S.won && !confirm('نبدأ لوحة جديدة ونمسح الجولة الحالية؟')) return;
   if (S.won) S.round++;
   newBoard(); render();
 });
