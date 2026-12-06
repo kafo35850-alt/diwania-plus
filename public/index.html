@@ -1139,6 +1139,10 @@ html.dw-game-open #dwApp { visibility: hidden; }
       bg: 'radial-gradient(circle at 50% 35%, #1d3b6b 0%, #081226 75%)',
       svg: '<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="18" width="124" height="124" rx="28" fill="#0B1528" stroke="#F5B942" stroke-width="4.5"/><text x="80" y="104" text-anchor="middle" font-size="78" font-weight="900" fill="#F5B942" font-family="Tahoma,Arial">ح</text><rect x="44" y="118" width="72" height="8" rx="4" fill="#2DD4BF"/></svg>'
     },
+    huroof: {
+      bg: 'radial-gradient(circle at 50% 35%, #3b0a1e 0%, #06283a 75%)',
+      svg: '<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg"><polygon points="80,22 122,46 122,94 80,118 38,94 38,46" fill="#EEF2FF" stroke="#F5B942" stroke-width="5"/><text x="80" y="92" text-anchor="middle" font-size="56" font-weight="900" fill="#0B1230" font-family="Tahoma,Arial">ح</text><rect x="30" y="130" width="46" height="9" rx="4" fill="#F43F5E"/><rect x="84" y="130" width="46" height="9" rx="4" fill="#22D3EE"/></svg>'
+    },
     hami_barid: {
       bg: 'radial-gradient(circle at 50% 35%, #7f1d1d 0%, #0b1a2e 75%)',
       svg: '<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg"><rect x="24" y="34" width="112" height="20" rx="8" fill="#10B981"/><rect x="24" y="62" width="84" height="20" rx="8" fill="#F59E0B"/><rect x="24" y="90" width="56" height="20" rx="8" fill="#F43F5E"/><text x="80" y="140" text-anchor="middle" font-size="26" font-weight="900" fill="#F5B942" font-family="Tahoma,Arial">🔥 ١ 🧊</text></svg>'
@@ -1373,6 +1377,22 @@ html.dw-game-open #dwApp { visibility: hidden; }
           { h: '١٠ نقاط', t: 'إجابة صحيحة ما كتبها أحد غيرك.' },
           { h: '٥ نقاط', t: 'إجابة صحيحة كتبها لاعب ثاني بعد.' },
           { h: 'صفر', t: 'الخانة الفاضية، أو اللي حكم عليها المضيف إنها غلط.' }
+        ] }
+      ]
+    },
+    huroof: {
+      title: 'شرح لعبة: خلية الحروف',
+      subtitle: 'فريقين ومقدّم… وكل جواب يبدأ بحرف الخلية',
+      tabs: [
+        { id: 'idea', label: 'فكرة اللعبة', lead: 'خلية فيها ٢٥ حرف على شاشة وحدة يشوفها الكل، والمقدّم يقرأ السؤال. جواب كل سؤال يبدأ بحرف الخلية.', steps: [
+          { h: 'اختاروا حرف', t: 'الفريق اللي عليه الدور يختار حرف، والمقدّم يضغطه ويقرأ السؤال بصوت عالي.' },
+          { h: 'جاوبوا أسرع', t: 'أول فريق يجاوب صح ياخذ الخلية وتتلوّن بلونه، وهو اللي يختار الحرف الجاي.' },
+          { h: 'سؤال صعب؟', t: 'اضغطوا «سؤال ثاني» ويجيكم سؤال جديد لنفس الحرف.' }
+        ] },
+        { id: 'win', label: 'الفوز', lead: 'وصّل خطّك قبل الفريق الثاني', steps: [
+          { h: 'الأحمر', t: 'يفوز إذا وصّل خلاياه من اليمين لليسار.' },
+          { h: 'الأزرق', t: 'يفوز إذا وصّل خلاياه من فوق لتحت.' },
+          { h: 'الجولات', t: 'العبوا جولة وحدة أو أول من ياخذ جولتين أو ٣.' }
         ] }
       ]
     },
@@ -2468,9 +2488,9 @@ html.dw-game-open #dwApp { visibility: hidden; }
 
   // Store groupings (client-side presentation only).
   var GAME_TAGS = {
-    top: ['eight', 'dakhil', 'mafia', 'qaftah', 'shifra', 'harf', 'chancellor', 'draw_guess', 'fortune_wheel', 'qaddirha', 'fooq_rasak', 'hami_barid'],
+    top: ['eight', 'dakhil', 'mafia', 'qaftah', 'shifra', 'harf', 'chancellor', 'draw_guess', 'fortune_wheel', 'qaddirha', 'fooq_rasak', 'hami_barid', 'huroof'],
     phones: ['fooq_rasak', 'dakhil', 'mafia', 'qaftah', 'chancellor', 'harf', 'qaddirha'],
-    quiz: ['hami_barid', 'eight', 'stadium_esports', 'last_one_standing', 'radar_guess', 'golden_vault', 'how_much_price', 'mazad30', 'qaddirha', 'harf'],
+    quiz: ['huroof', 'hami_barid', 'eight', 'stadium_esports', 'last_one_standing', 'radar_guess', 'golden_vault', 'how_much_price', 'mazad30', 'qaddirha', 'harf'],
     party: ['silent_library', 'pressure_seat', 'draw_guess', 'fake_artist', 'fortune_wheel', 'mystery_button', 'diwaniya_auction', 'vault50', 'who_knows_friend'],
     bluff: ['shifra', 'friends_court', 'alibi_court', 'liars_table', 'dakhil', 'mafia', 'chancellor', 'qaftah']
   };
@@ -2484,6 +2504,7 @@ html.dw-game-open #dwApp { visibility: hidden; }
     harf: ['new', '✨ جديد'],
     qaddirha: ['new', '✨ جديد'],
     fooq_rasak: ['new', '✨ جديد'],
+    huroof: ['new', '✨ جديد'],
     hami_barid: ['new', '✨ جديد'],
     shifra: ['pick', '⭐ ننصح بها'],
     draw_guess: ['', '👨‍👩‍👧 للعائلة'],

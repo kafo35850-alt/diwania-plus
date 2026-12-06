@@ -57,7 +57,7 @@ body { display: flex; align-items: center; justify-content: center; padding: 16p
   document.getElementById('word').textContent = String(data.w);
   document.getElementById('cat').textContent = data.c ? String(data.c) : '';
   if (data.k === 'imagine') document.getElementById('tip').innerHTML = 'خلّ الشاشة لك بس — لا توريها لأحد.<br>اشرح الصورة أو مثّلها لفريقك بدون ما تقول كلمات الجملة نفسها.';
-  if (data.i && /^\/eight-media\/[0-9a-f]{20}\.webp$/.test(String(data.i))) {
+  if (data.i && (/^\/eight-media\/[0-9a-f]{20}\.webp$/.test(String(data.i)) || /^\/media\/med_[A-Za-z0-9_-]+$/.test(String(data.i)))) {
     var pic = document.getElementById('pic'); pic.src = data.i; pic.style.display = 'block';
     document.getElementById('word').style.fontSize = 'clamp(24px, 7vw, 36px)';
   }

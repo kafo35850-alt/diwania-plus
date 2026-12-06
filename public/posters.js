@@ -244,6 +244,20 @@
     R(40, 104, 130, 26, 8, '#F59E0B') + T(140, 123, 15, 'رمل ٨٤٠', '#3b2300') +
     R(40, 138, 70, 26, 8, '#F43F5E') + T(75, 157, 14, 'قلم', '#fff') + T(250, 160, 22, '🔥🧊'));
 
+  // خلية الحروف — خلايا سداسية ملوّنة بالفريقين
+  P.huroof = svg('huroof', '#3b0a1e', '#06283a', (function () {
+    var out = '', L = ['ب', 'ع', 'م', 'س', 'ك', 'ر', 'ن', 'ج', 'ف', 'ق', 'ل', 'هـ', 'ت', 'د'];
+    var own = { 1: '#F43F5E', 4: '#22D3EE', 6: '#F43F5E', 7: '#F43F5E', 9: '#22D3EE', 12: '#22D3EE' };
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 5; c++) {
+      var i = r * 5 + c; if (i >= L.length) break;
+      var x = 62 + c * 48 + (r % 2 ? 24 : 0), y = 40 + r * 42, h = '';
+      for (var k = 0; k < 6; k++) { var a = Math.PI / 180 * (60 * k - 90); h += (x + 26 * Math.cos(a)).toFixed(1) + ',' + (y + 26 * Math.sin(a)).toFixed(1) + ' '; }
+      var f = own[i] || '#EEF2FF';
+      out += '<polygon points="' + h + '" fill="' + f + '" stroke="#1E1B4B" stroke-width="3"/>' + T(x, y + 8, 22, L[i], f === '#EEF2FF' ? '#0B1230' : '#fff');
+    }
+    return out;
+  })());
+
   // خمّن الشخصية — لوحتين شخصيات وبطاقات نازلة
   P.fooq_rasak = svg('fooq_rasak', '#1e3a8a', '#0b1230',
     [[20, '#38bdf8'], [170, '#f472b6']].map(function (s) {

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0A0F24">
+<title>ديوانية بلس — خلية الحروف</title>
+<style>
+:root{--bg:#070B1A;--panel:#101733;--card:rgba(22,32,68,.9);--gold:#F5B942;--gold2:#FFE08A;--text:#F8FAFC;--muted:#94A3B8;--line:rgba(255,255,255,.1);--a:#F43F5E;--a2:#FDA4AF;--b:#22D3EE;--b2:#A5F3FC;--cell:#EEF2FF;--cellTxt:#0B1230}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;color:var(--text);font-family:-apple-system,"SF Arabic","Tajawal","Cairo",system-ui,sans-serif;background:radial-gradient(900px 500px at 90% 0%,rgba(244,63,94,.13),transparent 65%),radial-gradient(900px 500px at 10% 100%,rgba(34,211,238,.12),transparent 65%),linear-gradient(180deg,#0E1530 0%,#070B1A 100%);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;touch-action:manipulation}
+.wrap{max-width:980px;margin:0 auto;padding:10px 16px 40px}
+.top{display:flex;align-items:center;gap:8px;padding:4px 0 10px}
+.title{flex:1;text-align:center;font-weight:900;font-size:22px}
+.title b{background:linear-gradient(90deg,var(--a),var(--gold) 50%,var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ibtn{font-size:15px;font-weight:800;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);color:#e2e8f0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:12px}
+.lbl{font-weight:800;color:#cbd5e1;font-size:14px;margin:12px 0 6px}
+.inp{width:100%;padding:12px 14px;border-radius:14px;border:2px solid rgba(148,163,184,.35);background:#0b1230;font-size:17px;font-weight:800;outline:none}
+.inp:focus{border-color:var(--gold)}
+.teamrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.teamrow .t{border-radius:16px;padding:10px;border:2px solid}
+.teamrow .t.a{border-color:var(--a);background:rgba(244,63,94,.08)}
+.teamrow .t.b{border-color:var(--b);background:rgba(34,211,238,.08)}
+.teamrow small{display:block;color:var(--muted);font-weight:700;margin-top:6px;font-size:12px;line-height:1.6}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:9px 13px;border-radius:12px;background:rgba(255,255,255,.07);font-weight:800;font-size:15px}
+.seg button.on{background:var(--gold);color:#1a1205}
+.btn{display:block;width:100%;padding:14px;border-radius:16px;font-weight:900;font-size:18px;background:rgba(255,255,255,.08);margin-top:10px}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1205}
+.btn.sm{padding:10px;font-size:15px}
+.hidden{display:none!important}
+/* scoreboard */
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:8px}
+.sc{border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px;border:2px solid transparent;transition:box-shadow .2s}
+.sc.a{background:rgba(244,63,94,.14);border-color:rgba(244,63,94,.5)}
+.sc.b{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.5);flex-direction:row-reverse;text-align:left}
+.sc .nm{font-weight:900;font-size:17px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc .pts{font-weight:900;font-size:28px;font-variant-numeric:tabular-nums}
+.sc .dir{font-size:12px;color:#cbd5e1;font-weight:700}
+.sc.turn.a{box-shadow:0 0 0 3px var(--a),0 0 24px rgba(244,63,94,.45)}
+.sc.turn.b{box-shadow:0 0 0 3px var(--b),0 0 24px rgba(34,211,238,.45)}
+.mid{text-align:center;font-weight:800;color:var(--muted);font-size:13px}
+.mid b{display:block;color:var(--gold);font-size:16px}
+.boardbox{position:relative;margin:4px auto 0;max-width:min(860px,100%,calc((100vh - 200px) * 1.16));}
+#board{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#board .hx{cursor:pointer}
+#board .hx polygon{transition:fill .25s,transform .2s}
+#board .hx:hover polygon.face{filter:brightness(1.06)}
+#board text{pointer-events:none;font-weight:900;font-family:-apple-system,"SF Arabic","Tajawal","Cairo",system-ui,sans-serif}
+.hintline{text-align:center;color:var(--muted);font-weight:700;font-size:13px;margin-top:6px}
+.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+/* question sheet */
+.sheet{position:fixed;inset:0;background:rgba(3,6,18,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.sheet.on{display:flex}
+.sheet .in{background:linear-gradient(170deg,#18224d,#0f1636);border:2px solid rgba(245,185,66,.5);width:100%;max-width:680px;border-radius:26px;padding:18px 18px 16px;max-height:92vh;overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.qhead{display:flex;align-items:center;gap:12px}
+.qletter{width:74px;height:84px;flex:none;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#1a1205;background:linear-gradient(180deg,var(--gold2),var(--gold));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.qcat{display:inline-block;background:rgba(255,255,255,.08);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;color:#cbd5e1}
+.qtext{font-size:clamp(20px,3.4vw,30px);font-weight:900;line-height:1.7;margin:14px 0 8px}
+.qans{font-size:clamp(24px,4vw,36px);font-weight:900;color:var(--gold2);text-align:center;padding:12px;border-radius:16px;background:rgba(245,185,66,.1);border:1px dashed rgba(245,185,66,.5)}
+.timer{height:10px;border-radius:9px;background:#1e293b;overflow:hidden;margin:10px 0 4px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#10B981,#F5B942,#F43F5E);transition:width .25s linear}
+.tnum{text-align:center;font-weight:900;color:var(--muted);font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.win-a{background:var(--a)!important;color:#fff}
+.win-b{background:var(--b)!important;color:#05202a}
+.qsub{display:flex;gap:8px;margin-top:8px}
+.qsub .btn{margin-top:0}
+.help p{color:#cbd5e1;line-height:1.95;margin:6px 0}
+.help h3{margin:6px 0 8px}
+.winbox{text-align:center}
+.winbox .big{font-size:34px;font-weight:900;margin:8px 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111827;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:800;z-index:80;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:560px){.sc .pts{font-size:22px}.sc .nm{font-size:14px}.qletter{width:58px;height:66px;font-size:34px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="ibtn" id="helpBtn" type="button">❓ الشرح</button>
+    <div class="title">🐝 <b>خلية الحروف</b></div>
+    <button class="ibtn hidden" id="menuBtn" type="button">⚙️ الإعدادات</button>
+  </div>
+
+  <!-- setup -->
+  <div id="setup">
+    <div class="card">
+      <div class="lbl">الفريقين</div>
+      <div class="teamrow">
+        <div class="t a"><input class="inp" id="nameA" maxlength="18" value="الفريق الأحمر"><small>↔️ يوصل خلاياه من اليمين لليسار</small></div>
+        <div class="t b"><input class="inp" id="nameB" maxlength="18" value="الفريق الأزرق"><small>↕️ يوصل خلاياه من فوق لتحت</small></div>
+      </div>
+      <div class="lbl">وقت الإجابة</div>
+      <div class="seg" id="segTime">
+        <button data-v="0">بدون وقت</button><button data-v="10">١٠ ثواني</button><button data-v="15">١٥ ثانية</button><button data-v="20">٢٠ ثانية</button><button data-v="30">٣٠ ثانية</button>
+      </div>
+      <div class="lbl">الفوز بالمباراة</div>
+      <div class="seg" id="segRounds">
+        <button data-v="1">جولة وحدة</button><button data-v="2">أول من ياخذ جولتين</button><button data-v="3">أول من ياخذ ٣ جولات</button>
+      </div>
+      <button class="btn gold" id="startBtn" type="button">🐝 ابدأ اللعبة</button>
+    </div>
+    <div class="card help" style="font-size:15px">
+      <p>🎤 <b>المقدّم</b> يفتح الشاشة (تلفزيون أو لابتوب أو جوال) ويختار حرف، ويقرأ السؤال بصوت عالي. <b>جواب كل سؤال يبدأ بنفس الحرف</b>.</p>
+      <p>🙋 أسرع فريق يجاوب صح ياخذ الخلية وتتلون بلونه.</p>
+      <p>🏁 <b>الأحمر</b> يفوز إذا وصّل خط خلايا من <b>اليمين لليسار</b>، و<b>الأزرق</b> إذا وصّل من <b>فوق لتحت</b>.</p>
+    </div>
+  </div>
+
+  <!-- game -->
+  <div id="game" class="hidden">
+    <div class="score">
+      <div class="sc a" id="scA"><div><div class="nm" id="nmA"></div><div class="dir">↔️ يمين ← يسار</div></div><div class="pts" id="ptA">0</div></div>
+      <div class="mid" id="midTxt"><b>الجولة ١</b>أول من ياخذ ١</div>
+      <div class="sc b" id="scB"><div><div class="nm" id="nmB"></div><div class="dir">↕️ فوق ← تحت</div></div><div class="pts" id="ptB">0</div></div>
+    </div>
+    <div class="boardbox"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div class="hintline" id="hint">اختاروا أي حرف من الخلية 👆</div>
+    <div class="tools">
+      <button class="ibtn" id="undoBtn" type="button">↩️ تراجع</button>
+      <button class="ibtn" id="newRoundBtn" type="button">🔀 حروف جديدة</button>
+      <button class="ibtn" id="resetBtn" type="button">🏠 مباراة جديدة</button>
+    </div>
+  </div>
+</div>
+
+<!-- question -->
+<div class="sheet" id="qSheet"><div class="in">
+  <div class="qhead">
+    <div class="qletter" id="qLetter">ب</div>
+    <div style="flex:1">
+      <div style="font-weight:800;color:var(--muted);font-size:13px;margin-bottom:6px">الجواب يبدأ بحرف <b id="qLetter2" style="color:var(--gold)"></b></div>
+      <span class="qcat" id="qCat"></span>
+    </div>
+  </div>
+  <div class="qtext" id="qText"></div>
+  <div id="timerBox"><div class="timer"><i id="timerBar"></i></div><div class="tnum" id="timerNum"></div></div>
+  <div class="qans hidden" id="qAns"></div>
+  <button class="btn gold" id="showAnsBtn" type="button">👁️ اعرض الجواب</button>
+  <div class="lbl" style="text-align:center">مين جاوب صح؟</div>
+  <div class="grid2">
+    <button class="btn win-a" id="winABtn" type="button"></button>
+    <button class="btn win-b" id="winBBtn" type="button"></button>
+  </div>
+  <div class="qsub">
+    <button class="btn sm" id="otherQBtn" type="button">🔄 سؤال ثاني</button>
+    <button class="btn sm" id="closeQBtn" type="button">✖️ ما أحد جاوب</button>
+  </div>
+</div></div>
+
+<!-- claimed cell -->
+<div class="sheet" id="cellSheet"><div class="in" style="max-width:420px;text-align:center">
+  <div class="qletter" id="cLetter" style="margin:0 auto"></div>
+  <p id="cTxt" style="font-weight:800;color:#cbd5e1;line-height:1.8"></p>
+  <button class="btn" id="cFreeBtn" type="button">⬜ رجّعها فاضية</button>
+  <button class="btn" id="cSwapBtn" type="button"></button>
+  <button class="btn sm" id="cCloseBtn" type="button">إغلاق</button>
+</div></div>
+
+<!-- win -->
+<div class="sheet" id="winSheet"><div class="in winbox">
+  <div style="font-size:54px">🏆</div>
+  <div class="big" id="winTitle"></div>
+  <p id="winSub" style="color:#cbd5e1;font-weight:800;font-size:17px"></p>
+  <button class="btn gold" id="nextRoundBtn" type="button">▶️ الجولة الجاية</button>
+  <button class="btn sm" id="seeBoardBtn" type="button">👀 شوفوا الخلية</button>
+</div></div>
+
+<!-- help -->
+<div class="sheet" id="helpSheet"><div class="in help">
+  <h3>🐝 طريقة اللعب</h3>
+  <p><b>الأدوات:</b> شاشة وحدة يشوفها الكل (تلفزيون، لابتوب أو جوال) ومقدّم يقرأ الأسئلة.</p>
+  <p><b>١.</b> قسّموا نفسكم فريقين: <b style="color:var(--a)">الأحمر</b> و<b style="color:var(--b)">الأزرق</b>.</p>
+  <p><b>٢.</b> الفريق اللي عليه الدور يختار حرف من الخلية، والمقدّم يضغطه ويقرأ السؤال. <b>جواب السؤال يبدأ بنفس الحرف</b> (ما نحسب «ال» التعريف).</p>
+  <p><b>٣.</b> أول فريق يجاوب صح (بالجرس أو برفع اليد) ياخذ الخلية. المقدّم يضغط اسم الفريق.</p>
+  <p><b>٤.</b> الفريق اللي جاوب صح هو اللي يختار الحرف الجاي.</p>
+  <p><b>٥.</b> <b style="color:var(--a)">الأحمر</b> يفوز إذا وصّل سلسلة خلايا متلاصقة من <b>اليمين لليسار</b>. <b style="color:var(--b)">الأزرق</b> يفوز إذا وصّل من <b>فوق لتحت</b>. ما يصير تعادل، لازم واحد يفوز.</p>
+  <p>💡 إذا كان السؤال صعب اضغطوا «سؤال ثاني» لنفس الحرف. وإذا ضغطتوا غلط، اضغطوا الخلية الملوّنة وتقدرون ترجعونها.</p>
+  <button class="btn gold" id="helpClose" type="button">تمام 👍</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+'use strict';
+var BANK = /*BANK*/{};
+var ALL = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
+var SHOW = { 'ا': 'أ', 'ه': 'هـ' };
+var RARE = ['ظ', 'ض', 'ذ'];
+var N = 5;
+var KEY = 'dw_huroof_v1';
+var $ = function (id) { return document.getElementById(id); };
+function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+function show(l) { return SHOW[l] || l; }
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function toast(t) { var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 1800); }
+
+var S = load() || null;
+function blank() { return { nameA: 'الفريق الأحمر', nameB: 'الفريق الأزرق', time: 15, target: 2, winsA: 0, winsB: 0, round: 1, letters: [], owner: [], hist: [], turn: '', used: {}, won: '' }; }
+function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && Array.isArray(v.letters) ? v : null; } catch (e) { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+function newBoard() {
+  var pool = ALL.filter(function (l) { return RARE.indexOf(l) < 0; });
+  S.letters = shuffle(pool.slice()).slice(0, N * N);
+  S.owner = S.letters.map(function () { return ''; });
+  S.hist = []; S.won = ''; S.path = null;
+}
+
+// ---------- hex geometry (odd rows shifted) ----------
+var NB = null;
+function nbrs(i) {
+  if (!NB) {
+    NB = [];
+    for (var x = 0; x < N * N; x++) {
+      var cx = center(x), l = [];
+      for (var y = 0; y < N * N; y++) { if (x === y) continue; var cy = center(y); if (Math.hypot(cx[0] - cy[0], cx[1] - cy[1]) < W * 1.1) l.push(y); }
+      NB.push(l);
+    }
+  }
+  return NB[i];
+}
+// A: column 0 (right on screen) to column N-1 (left). B: row 0 to row N-1.
+function findPath(team) {
+  var start = [], isEnd;
+  for (var k = 0; k < N; k++) {
+    var i = team === 'a' ? k * N : k;
+    if (S.owner[i] === team) start.push(i);
+  }
+  isEnd = function (i) { return team === 'a' ? (i % N === N - 1) : (Math.floor(i / N) === N - 1); };
+  var prev = {}, q = start.slice();
+  start.forEach(function (i) { prev[i] = -1; });
+  while (q.length) {
+    var cur = q.shift();
+    if (isEnd(cur)) { var p = []; while (cur !== -1) { p.push(cur); cur = prev[cur]; } return p; }
+    nbrs(cur).forEach(function (n) { if (S.owner[n] === team && !(n in prev)) { prev[n] = cur; q.push(n); } });
+  }
+  return null;
+}
+
+// ---------- board drawing ----------
+var R = 50, W = Math.sqrt(3) * R, PAD = 34;
+function center(i) {
+  var r = Math.floor(i / N), c = i % N;
+  // column 0 is drawn on the right (Arabic reading order)
+  var x = PAD + W / 2 + (N - 1 - c) * W + ((r % 2) ? 0 : W / 2);
+  var y = PAD + R + r * 1.5 * R;
+  return [x, y];
+}
+function hexPts(x, y, r) {
+  var p = [];
+  for (var k = 0; k < 6; k++) { var a = Math.PI / 180 * (60 * k - 90); p.push((x + r * Math.cos(a)).toFixed(1) + ',' + (y + r * Math.sin(a)).toFixed(1)); }
+  return p.join(' ');
+}
+function draw() {
+  var svg = $('board');
+  var w = PAD * 2 + W * N + W / 2, h = PAD * 2 + R * 2 + (N - 1) * 1.5 * R;
+  svg.setAttribute('viewBox', '0 0 ' + w.toFixed(0) + ' ' + h.toFixed(0));
+  var css = getComputedStyle(document.documentElement);
+  var A = css.getPropertyValue('--a').trim(), B = css.getPropertyValue('--b').trim();
+  var s = '';
+  // side bands: red right & left, blue top & bottom
+  s += '<rect x="0" y="0" width="' + w + '" height="' + h + '" rx="26" fill="#0B1230" stroke="rgba(255,255,255,.08)"/>';
+  s += '<rect x="' + (PAD * 0.9) + '" y="4" width="' + (w - PAD * 1.8) + '" height="14" rx="7" fill="' + B + '"/>';
+  s += '<rect x="' + (PAD * 0.9) + '" y="' + (h - 18) + '" width="' + (w - PAD * 1.8) + '" height="14" rx="7" fill="' + B + '"/>';
+  s += '<rect x="4" y="' + (PAD * 0.9) + '" width="14" height="' + (h - PAD * 1.8) + '" rx="7" fill="' + A + '"/>';
+  s += '<rect x="' + (w - 18) + '" y="' + (PAD * 0.9) + '" width="14" height="' + (h - PAD * 1.8) + '" rx="7" fill="' + A + '"/>';
+  var onPath = {};
+  (S.path || []).forEach(function (i) { onPath[i] = 1; });
+  for (var i = 0; i < N * N; i++) {
+    var c = center(i), o = S.owner[i];
+    var fill = o === 'a' ? A : o === 'b' ? B : '#EEF2FF';
+    var txt = o === 'a' ? '#fff' : o === 'b' ? '#05202a' : '#0B1230';
+    var stroke = onPath[i] ? '#FFE08A' : '#1E1B4B';
+    s += '<g class="hx" data-i="' + i + '">' +
+      '<polygon class="face" points="' + hexPts(c[0], c[1], R - 3) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (onPath[i] ? 7 : 4) + '" stroke-linejoin="round"/>' +
+      '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] + 15).toFixed(1) + '" text-anchor="middle" font-size="42" fill="' + txt + '">' + show(S.letters[i]) + '</text></g>';
+  }
+  svg.innerHTML = s;
+}
+function renderTop() {
+  $('nmA').textContent = S.nameA; $('nmB').textContent = S.nameB;
+  $('ptA').textContent = ar(S.winsA); $('ptB').textContent = ar(S.winsB);
+  $('midTxt').innerHTML = '<b>الجولة ' + ar(S.round) + '</b>' + (S.target > 1 ? 'أول من ياخذ ' + ar(S.target) : 'جولة وحدة');
+  $('scA').classList.toggle('turn', S.turn === 'a');
+  $('scB').classList.toggle('turn', S.turn === 'b');
+  $('hint').textContent = S.won ? 'خلصت الجولة 🎉' : S.turn ? 'الدور على ' + (S.turn === 'a' ? S.nameA : S.nameB) + ': اختاروا حرف 👆' : 'اختاروا أي حرف من الخلية 👆';
+  $('winABtn').textContent = '✅ ' + S.nameA; $('winBBtn').textContent = '✅ ' + S.nameB;
+}
+function render() { draw(); renderTop(); save(); }
+
+// ---------- questions ----------
+var cur = null, tmr = null;
+function pickQ(l) {
+  var list = BANK[l] || [];
+  if (!list.length) return null;
+  var used = S.used[l] || (S.used[l] = []);
+  var free = [];
+  for (var k = 0; k < list.length; k++) if (used.indexOf(k) < 0) free.push(k);
+  if (!free.length) { S.used[l] = used = []; free = list.map(function (_, k) { return k; }); }
+  var k2 = free[Math.floor(Math.random() * free.length)];
+  used.push(k2);
+  return list[k2];
+}
+function openQ(i) {
+  var l = S.letters[i];
+  var q = pickQ(l);
+  cur = { i: i, q: q };
+  $('qLetter').textContent = show(l); $('qLetter2').textContent = '«' + show(l) + '»';
+  $('qCat').textContent = q ? '📂 ' + q[2] : '';
+  $('qText').textContent = q ? q[0] : 'ما عندنا سؤال لهالحرف، اسألوا سؤال من عندكم 😄';
+  $('qAns').textContent = q ? q[1] : '';
+  $('qAns').classList.add('hidden');
+  $('showAnsBtn').classList.toggle('hidden', !q);
+  $('qSheet').classList.add('on');
+  startTimer();
+  save();
+}
+function startTimer() {
+  clearInterval(tmr);
+  var box = $('timerBox');
+  if (!S.time) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  var end = Date.now() + S.time * 1000;
+  var tick = function () {
+    var left = Math.max(0, end - Date.now());
+    $('timerBar').style.width = (left / (S.time * 1000) * 100) + '%';
+    $('timerNum').textContent = left > 0 ? '⏱️ ' + ar(Math.ceil(left / 1000)) : '⏰ خلص الوقت!';
+    if (!left) { clearInterval(tmr); beep(); }
+  };
+  tick(); tmr = setInterval(tick, 200);
+}
+var actx = null;
+function beep() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 520; g.gain.value = 0.15; o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + 0.45);
+  } catch (e) {}
+}
+function closeQ() { clearInterval(tmr); $('qSheet').classList.remove('on'); cur = null; }
+function claim(i, team) {
+  S.hist.push({ i: i, prev: S.owner[i] });
+  S.owner[i] = team;
+  S.turn = team;
+  var p = findPath(team);
+  if (p) {
+    S.path = p; S.won = team;
+    if (team === 'a') S.winsA++; else S.winsB++;
+    render();
+    setTimeout(showWin, 450);
+    return;
+  }
+  render();
+}
+function showWin() {
+  var nm = S.won === 'a' ? S.nameA : S.nameB;
+  var champ = (S.won === 'a' ? S.winsA : S.winsB) >= S.target;
+  $('winTitle').textContent = (champ ? '🎉 ' + nm + ' فاز بالمباراة!' : '🎉 ' + nm + ' أخذ الجولة!');
+  $('winTitle').style.color = S.won === 'a' ? 'var(--a2)' : 'var(--b2)';
+  $('winSub').textContent = 'النتيجة: ' + S.nameA + ' ' + ar(S.winsA) + ' — ' + ar(S.winsB) + ' ' + S.nameB;
+  $('nextRoundBtn').textContent = champ ? '🔁 مباراة جديدة بنفس الفرق' : '▶️ الجولة الجاية';
+  $('nextRoundBtn').dataset.champ = champ ? '1' : '';
+  $('winSheet').classList.add('on');
+}
+
+// ---------- events ----------
+function seg(id, key) {
+  var box = $(id);
+  var paint = function () { [].forEach.call(box.children, function (b) { b.classList.toggle('on', Number(b.dataset.v) === S[key]); }); };
+  box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S[key] = Number(b.dataset.v); paint(); save(); });
+  paint();
+}
+function goSetup() {
+  $('setup').classList.remove('hidden'); $('game').classList.add('hidden'); $('menuBtn').classList.add('hidden');
+  $('nameA').value = S.nameA; $('nameB').value = S.nameB;
+}
+function goGame() {
+  $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('menuBtn').classList.remove('hidden');
+  render();
+}
+var resumed = !!S;
+if (!S) S = blank();
+S.used = S.used || {};
+seg('segTime', 'time'); seg('segRounds', 'target');
+$('startBtn').addEventListener('click', function () {
+  S.nameA = ($('nameA').value || '').trim() || 'الفريق الأحمر';
+  S.nameB = ($('nameB').value || '').trim() || 'الفريق الأزرق';
+  var playing = S.letters.length && S.owner.some(Boolean) && !S.won;
+  if (!playing) { S.winsA = 0; S.winsB = 0; S.round = 1; S.turn = ''; newBoard(); }
+  goGame();
+});
+$('menuBtn').addEventListener('click', goSetup);
+$('board').addEventListener('click', function (e) {
+  var g = e.target.closest('.hx'); if (!g) return;
+  var i = Number(g.dataset.i);
+  if (S.won) { showWin(); return; }
+  if (S.owner[i]) {
+    var o = S.owner[i];
+    $('cLetter').textContent = show(S.letters[i]);
+    $('cTxt').textContent = 'هالخلية لـ' + (o === 'a' ? S.nameA : S.nameB) + '. ضغطتوها بالغلط؟';
+    $('cSwapBtn').textContent = '🔁 حوّلها لـ' + (o === 'a' ? S.nameB : S.nameA);
+    $('cellSheet').dataset.i = i;
+    $('cellSheet').classList.add('on');
+    return;
+  }
+  openQ(i);
+});
+$('showAnsBtn').addEventListener('click', function () { $('qAns').classList.remove('hidden'); clearInterval(tmr); });
+$('winABtn').addEventListener('click', function () { var i = cur.i; closeQ(); claim(i, 'a'); });
+$('winBBtn').addEventListener('click', function () { var i = cur.i; closeQ(); claim(i, 'b'); });
+$('otherQBtn').addEventListener('click', function () { var i = cur.i; openQ(i); toast('🔄 سؤال ثاني بنفس الحرف'); });
+$('closeQBtn').addEventListener('click', function () { closeQ(); toast('الخلية باقية فاضية'); });
+$('cFreeBtn').addEventListener('click', function () { var i = Number($('cellSheet').dataset.i); S.hist.push({ i: i, prev: S.owner[i] }); S.owner[i] = ''; $('cellSheet').classList.remove('on'); render(); });
+$('cSwapBtn').addEventListener('click', function () { var i = Number($('cellSheet').dataset.i); $('cellSheet').classList.remove('on'); claim(i, S.owner[i] === 'a' ? 'b' : 'a'); });
+$('cCloseBtn').addEventListener('click', function () { $('cellSheet').classList.remove('on'); });
+$('undoBtn').addEventListener('click', function () {
+  var h = S.hist.pop(); if (!h) { toast('ما فيه شي نتراجع عنه'); return; }
+  if (S.won) { if (S.won === 'a') S.winsA--; else S.winsB--; S.won = ''; S.path = null; }
+  S.owner[h.i] = h.prev; render(); toast('↩️ تم التراجع');
+});
+$('newRoundBtn').addEventListener('click', function () {
+  if (S.owner.some(Boolean) && !S.won && !confirm('نبدأ خلية جديدة ونمسح الجولة الحالية؟')) return;
+  if (S.won) S.round++;
+  newBoard(); render();
+});
+$('resetBtn').addEventListener('click', function () {
+  if (!confirm('نبدأ مباراة جديدة من الصفر؟')) return;
+  S.winsA = 0; S.winsB = 0; S.round = 1; S.turn = ''; newBoard(); save(); goSetup();
+});
+$('nextRoundBtn').addEventListener('click', function () {
+  $('winSheet').classList.remove('on');
+  if ($('nextRoundBtn').dataset.champ) { S.winsA = 0; S.winsB = 0; S.round = 1; } else S.round++;
+  S.turn = S.won === 'a' ? 'b' : 'a';
+  newBoard(); render();
+});
+$('seeBoardBtn').addEventListener('click', function () { $('winSheet').classList.remove('on'); });
+$('helpBtn').addEventListener('click', function () { $('helpSheet').classList.add('on'); });
+$('helpClose').addEventListener('click', function () { $('helpSheet').classList.remove('on'); });
+[].forEach.call(document.querySelectorAll('.sheet'), function (sh) {
+  sh.addEventListener('click', function (e) { if (e.target === sh && sh.id !== 'qSheet') sh.classList.remove('on'); });
+});
+if (resumed && S.letters.length && S.owner.some(Boolean) && !S.won) { goGame(); toast('رجعنا لمباراتكم 👌'); }
+else goSetup();
+})();
+</script>
+</body>
+</html>

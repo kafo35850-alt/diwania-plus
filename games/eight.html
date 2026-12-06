@@ -9027,7 +9027,10 @@ const word = (cur.qObj.a || '').replace(/الكلمة السرية.*?:/g, '').tr
 const imag = Boolean(cur.col && cur.col.isImagine);
 const draw = Boolean(cur.qObj.drawPrompt);
 const kind = cur.qObj.guessPrompt ? 'secret' : draw ? 'draw' : imag ? 'imagine' : 'act';
-const url = m8CardUrl(word, kind, cur.col && cur.col.name, cur.qObj.img || '');
+// The secret card shows the question picture, or else the answer picture (only on the actor's phone).
+let cardPic = dwOkUrl(cur.qObj.img) && !/^https:/.test(cur.qObj.img) ? cur.qObj.img : '';
+if (!cardPic) { try { const am = dwAMedia(m8WithPics(cur.qObj), cur.col); if (am && am.t === 'image' && !/^https:/.test(am.u)) cardPic = am.u; } catch (e) {} }
+const url = m8CardUrl(word, kind, cur.col && cur.col.name, cardPic);
 try { img.src = window.M8QR ? window.M8QR.toDataUrl(url, { ecc: 'M', border: 2 }) : ''; } catch (e) { img.src = ''; }
 note.innerHTML = cur.qObj.guessPrompt
 ? '📱 امسح الكود بكاميرا الجوال: تفتح صفحة فيها الاسم السري. لا توريه للفريق اللي يخمّن.'
