@@ -8,8 +8,8 @@ const reviews = Object.entries(COVERAGE.questions)
   .filter(([slug]) => !excluded.has(slug))
   .map(([slug, cards]) => [
     slug,
-    new Map(cards.map(([uid, digest, question, answer, fixedText, previousMedia]) =>
-      [uid, { digest, question, answer, fixedText, previousMedia }]))
+    new Map(cards.map(([uid, digest, question, answer, fixedText, previousMedia, audio]) =>
+      [uid, { digest, question, answer, fixedText, previousMedia, audio }]))
   ]);
 
 function fingerprint(question, answer) {
@@ -37,14 +37,23 @@ export function addShippedQuestionMedia(stored, rawQuestions) {
       const replaceAnswer = review.previousMedia?.am && card.am?.u === review.previousMedia.am;
       const qm = !card.noQm && (!card.qm || replaceQuestion) && !card.img && !card.video && !seeded[0] && media[review.question];
       const am = !card.noAm && (!card.am || replaceAnswer) && !seeded[1] && media[review.answer];
-      if (!qm && !am && !replaceQuestion && !replaceAnswer && !review.fixedText) return card;
+      const questionAudio = media[review.audio?.[0]];
+      const answerAudio = media[review.audio?.[1]];
+      const hasQuestionAudio = questionAudio?.t === 'audio' && card.qm?.t !== 'audio';
+      const hasAnswerAudio = answerAudio?.t === 'audio' && card.am?.t !== 'audio';
+      const extraAudio = hasQuestionAudio || hasAnswerAudio ? {
+        ...(hasQuestionAudio ? { question: questionAudio } : {}),
+        ...(hasAnswerAudio ? { answer: answerAudio } : {})
+      } : null;
+      if (!qm && !am && !replaceQuestion && !replaceAnswer && !review.fixedText && !extraAudio) return card;
 
       changed = true;
       const updatedCard = {
         ...card,
         ...(review.fixedText ? { q: review.fixedText } : {}),
         ...(qm ? { qm: { ...qm } } : {}),
-        ...(am ? { am: { ...am } } : {})
+        ...(am ? { am: { ...am } } : {}),
+        ...(extraAudio ? { extraAudio } : {})
       };
       if (replaceQuestion && !qm) delete updatedCard.qm;
       if (replaceAnswer && !am) delete updatedCard.am;
