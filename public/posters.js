@@ -244,21 +244,18 @@
     R(40, 104, 130, 26, 8, '#F59E0B') + T(140, 123, 15, 'رمل ٨٤٠', '#3b2300') +
     R(40, 138, 70, 26, 8, '#F43F5E') + T(75, 157, 14, 'قلم', '#fff') + T(250, 160, 22, '🔥🧊'));
 
-  // درب الحروف — حجارة حروف دائرية على لوحة مائلة ودرب ذهبي
-  P.huroof = svg('huroof', '#3a2a06', '#062a2a', (function () {
-    var out = '', L = ['ب', 'ع', 'م', 'س', 'ك', 'ر', 'ن', 'ج', 'ف', 'ق', 'ل', 'هـ'];
-    var own = { 1: '#F5B942', 5: '#F5B942', 6: '#F5B942', 3: '#2DD4BF', 7: '#2DD4BF', 10: '#2DD4BF' };
-    var pos = [];
-    for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) pos.push([78 + (3 - c) * 50 + (2 - r) * 25, 48 + r * 44]);
-    [[1, 5], [5, 6], [3, 7], [7, 10]].forEach(function (e) {
-      var p = pos[e[0]], q = pos[e[1]];
-      out += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="' + own[e[0]] + '" stroke-width="9" stroke-linecap="round"/>';
-    });
-    pos.forEach(function (p, i) {
-      var f = own[i] || '#F8FAFC';
-      out += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="19" fill="' + f + '" stroke="rgba(0,0,0,.3)" stroke-width="2"/>' + T(p[0], p[1] + 7, 18, L[i], '#0B1230');
-    });
-    return out + '<line x1="60" y1="160" x2="260" y2="160" stroke="#2DD4BF" stroke-width="6" stroke-linecap="round"/>';
+  // درب الحروف — لوحة الحروف السداسية بألوان ديوانية بلس
+  P.huroof = svg('huroof', '#0A0F24', '#0A0F24', (function () {
+    var out = '<polygon points="20,12 300,12 160,96" fill="#2DD4BF"/><polygon points="20,180 300,180 160,96" fill="#2DD4BF"/>' +
+      '<polygon points="20,12 20,180 160,96" fill="#F5B942"/><polygon points="300,12 300,180 160,96" fill="#F5B942"/>';
+    var L = ['ب', 'ع', 'م', 'س', 'ك', 'ر', 'ن', 'ج', 'ف', 'ق', 'ل', 'هـ', 'ت', 'د', 'ح'];
+    var own = { 1: '#F5B942', 6: '#F5B942', 7: '#F5B942', 3: '#2DD4BF', 8: '#2DD4BF', 13: '#2DD4BF' };
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 5; c++) {
+      var i = r * 5 + c, x = 248 - c * 40 + (r % 2 ? 20 : 0) - 10, y = 50 + r * 35, h = '';
+      for (var k = 0; k < 6; k++) { var a = Math.PI / 180 * (60 * k - 90); h += (x + 22 * Math.cos(a)).toFixed(1) + ',' + (y + 22 * Math.sin(a)).toFixed(1) + ' '; }
+      out += '<polygon points="' + h + '" fill="' + (own[i] || '#fff') + '" stroke="#0A0F24" stroke-width="3" stroke-linejoin="round"/>' + T(x, y + 7, 19, L[i], '#0A0F24');
+    }
+    return out;
   })());
 
   // خمّن الشخصية — لوحتين شخصيات وبطاقات نازلة

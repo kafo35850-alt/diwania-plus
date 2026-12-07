@@ -182,6 +182,12 @@ function htmlPage(status, message) {
 // GET /play/<slug>?t=<token> — the host who launched (and paid for) the game.
 // GET /play/<slug>?room=CODE | ?board=CODE | ?buzzer=CODE — guests joining a live room from their phone
 // (only while that room exists, so a room link never unlocks a game on its own).
+// Games whose own screens already show «ديوانية بلس».
+const BRANDED_GAMES = new Set(['huroof', 'alibi_court', 'diwaniya_auction', 'fake_artist', 'friends_court', 'golden_vault', 'how_much_price',
+  'last_one_standing', 'liars_table', 'mazad30', 'mystery_button', 'pressure_seat', 'radar_guess', 'silent_library', 'stadium_esports',
+  'vault50', 'who_knows_friend']);
+export const BRAND_MARK = '<div id="dwBrandMark" aria-hidden="true" style="position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483000;pointer-events:none;padding:3px 10px;border-radius:999px;background:rgba(10,15,36,.72);border:1px solid rgba(245,185,66,.55);color:#F5B942;font:800 11px/1.5 -apple-system,Tahoma,sans-serif;direction:rtl;letter-spacing:.2px;opacity:.85">🎯 ديوانية بلس</div>';
+
 export async function servePlay(env, request, session, slug) {
   const url = new URL(request.url);
   const token = url.searchParams.get('t') || '';
@@ -246,6 +252,8 @@ export async function servePlay(env, request, session, slug) {
   content.voice = await voiceForGame(env, narrator);
   if (content.voice.length) content.voiceTokens = voiceTokensForGame(narrator);
   html = html.replace('</head>', '<style>@media (max-width:700px){.dw-FloatingAudioBar{display:none!important}}html.dw-in-frame .dw-FloatingAudioBar{display:none!important}</style><script>try{if(window.top!==window)document.documentElement.classList.add(\'dw-in-frame\')}catch(e){}</script></head>');
+  // Our name stays on screen in every game (a small corner mark that never takes a tap).
+  if (!BRANDED_GAMES.has(slug)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, BRAND_MARK + '</body>');
   let contentJson = scriptJson(content);
   if (eightQuestions) contentJson = contentJson.replace(JSON.stringify(EIGHT_QUESTIONS_SLOT), () => eightQuestions.json);
   html = html.replace(/<head([^>]*)>/i, (m) => m + '\n<script src="/volume.js"></script><script>window.__DW_CONTENT = ' + contentJson + ';</script><script src="/voice-player.js?v=2"></script>');

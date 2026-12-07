@@ -44,11 +44,11 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
 .sc.turn.b{box-shadow:0 0 0 3px var(--b),0 0 24px rgba(45,212,191,.45)}
 .mid{text-align:center;font-weight:800;color:var(--muted);font-size:13px}
 .mid b{display:block;color:var(--gold);font-size:16px}
-.boardbox{position:relative;margin:4px auto 0;max-width:min(920px,100%,calc((100vh - 200px) * 1.75));}
+.boardbox{position:relative;margin:4px auto 0;max-width:min(820px,100%,calc((100vh - 235px) * 1.15));}
 #board{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #board .hx{cursor:pointer}
-#board .hx circle{transition:fill .25s}
-#board .hx:hover circle.face{filter:brightness(1.06)}
+#board .hx polygon{transition:fill .25s}
+#board .hx:hover polygon.face{filter:brightness(1.06)}
 #board text{pointer-events:none;font-weight:900;font-family:-apple-system,"SF Arabic","Tajawal","Cairo",system-ui,sans-serif}
 .hintline{text-align:center;color:var(--muted);font-weight:700;font-size:13px;margin-top:6px}
 .tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
@@ -57,7 +57,7 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
 .sheet.on{display:flex}
 .sheet .in{background:linear-gradient(170deg,#18224d,#0f1636);border:2px solid rgba(245,185,66,.5);width:100%;max-width:680px;border-radius:26px;padding:18px 18px 16px;max-height:92vh;overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.5)}
 .qhead{display:flex;align-items:center;gap:12px}
-.qletter{width:78px;height:78px;flex:none;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#1a1205;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:50%}
+.qletter{width:74px;height:84px;flex:none;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#1a1205;background:linear-gradient(180deg,var(--gold2),var(--gold));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .qcat{display:inline-block;background:rgba(255,255,255,.08);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;color:#cbd5e1}
 .qtext{font-size:clamp(20px,3.4vw,30px);font-weight:900;line-height:1.7;margin:14px 0 8px}
 .qans{font-size:clamp(24px,4vw,36px);font-weight:900;color:var(--gold2);text-align:center;padding:12px;border-radius:16px;background:rgba(245,185,66,.1);border:1px dashed rgba(245,185,66,.5)}
@@ -75,7 +75,7 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
 .winbox .big{font-size:34px;font-weight:900;margin:8px 0}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111827;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:800;z-index:80;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
-@media (max-width:560px){.sc .pts{font-size:22px}.sc .nm{font-size:14px}.qletter{width:62px;height:62px;font-size:34px}}
+@media (max-width:560px){.sc .pts{font-size:22px}.sc .nm{font-size:14px}.qletter{width:58px;height:66px;font-size:34px}}
 </style>
 </head>
 <body>
@@ -242,46 +242,50 @@ function findPath(team) {
   return null;
 }
 
-// ---------- board drawing: a slanted diamond of round letter stones joined by roads ----------
-var R = 35, D = 100, PAD = 34, H = D * Math.sqrt(3) / 2;
+// ---------- board drawing: classic letters honeycomb in Diwaniya Plus colours ----------
+var R = 52, W = Math.sqrt(3) * R, D = W, M = 46, FR = 14;
+var BW = FR * 2 + M * 2 + W * (N + 0.5), BH = FR * 2 + M * 2 + R * 2 + (N - 1) * 1.5 * R;
 function center(i) {
   var r = Math.floor(i / N), c = i % N;
-  // column 0 on the right (Arabic order); each row slides half a step, giving the diamond shape
-  var x = PAD + R + 14 + (N - 1 - c) * D + (N - 1 - r) * D / 2;
-  var y = PAD + R + 14 + r * H;
+  // column 0 on the right (Arabic order); odd rows slide half a cell
+  var x = FR + M + W / 2 + (N - 1 - c) * W + ((r % 2) ? W / 2 : 0);
+  var y = FR + M + R + r * 1.5 * R;
   return [x, y];
 }
+function hexPts(x, y, r) {
+  var p = [];
+  for (var k = 0; k < 6; k++) { var a = Math.PI / 180 * (60 * k - 90); p.push((x + r * Math.cos(a)).toFixed(1) + ',' + (y + r * Math.sin(a)).toFixed(1)); }
+  return p.join(' ');
+}
 function draw() {
-  var svg = $('board');
-  var w = 2 * (PAD + R + 14) + (N - 1) * D * 1.5, h = 2 * (PAD + R + 14) + (N - 1) * H;
+  var svg = $('board'), w = BW, h = BH, cx = w / 2, cy = h / 2;
   svg.setAttribute('viewBox', '0 0 ' + w.toFixed(0) + ' ' + h.toFixed(0));
   var css = getComputedStyle(document.documentElement);
   var A = css.getPropertyValue('--a').trim(), B = css.getPropertyValue('--b').trim();
-  var s = '<rect x="0" y="0" width="' + w.toFixed(0) + '" height="' + h.toFixed(0) + '" rx="28" fill="#0B1230" stroke="rgba(255,255,255,.08)"/>';
-  // the four edges: gold owns the slanted right/left edges, turquoise the top/bottom ones
-  var off = R + 22, c0 = center(0), c1 = center(N - 1), c2 = center(N * (N - 1)), c3 = center(N * N - 1);
-  var edge = function (p, q, dx, dy, col) {
-    return '<line x1="' + (p[0] + dx).toFixed(1) + '" y1="' + (p[1] + dy).toFixed(1) + '" x2="' + (q[0] + dx).toFixed(1) + '" y2="' + (q[1] + dy).toFixed(1) + '" stroke="' + col + '" stroke-width="14" stroke-linecap="round"/>';
-  };
-  s += edge(c1, c0, 0, -off, B) + edge(c3, c2, 0, off, B);
-  s += edge(c0, c2, off * 0.87, off * 0.5 - 6, A) + edge(c1, c3, -off * 0.87, -off * 0.5 + 6, A);
+  var s = '<defs><clipPath id="frameClip"><rect x="' + FR + '" y="' + FR + '" width="' + (w - 2 * FR) + '" height="' + (h - 2 * FR) + '" rx="30"/></clipPath>' +
+    '<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="rgba(255,255,255,.22)"/></pattern></defs>';
+  // outer navy frame with a gold line
+  s += '<rect x="2" y="2" width="' + (w - 4) + '" height="' + (h - 4) + '" rx="40" fill="#0A0F24" stroke="#F5B942" stroke-width="4"/>';
+  // four zones meeting in the middle: turquoise top & bottom, gold right & left
+  s += '<g clip-path="url(#frameClip)">' +
+    '<polygon points="0,0 ' + w + ',0 ' + cx + ',' + cy + '" fill="' + B + '"/>' +
+    '<polygon points="0,' + h + ' ' + w + ',' + h + ' ' + cx + ',' + cy + '" fill="' + B + '"/>' +
+    '<polygon points="0,0 0,' + h + ' ' + cx + ',' + cy + '" fill="' + A + '"/>' +
+    '<polygon points="' + w + ',0 ' + w + ',' + h + ' ' + cx + ',' + cy + '" fill="' + A + '"/>' +
+    '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="url(#dots)"/></g>';
   var onPath = {};
   (S.path || []).forEach(function (i) { onPath[i] = 1; });
-  // roads between neighbouring stones
-  for (var i = 0; i < N * N; i++) nbrs(i).forEach(function (j) {
-    if (j < i) return;
-    var p = center(i), q = center(j), o = S.owner[i] && S.owner[i] === S.owner[j] ? S.owner[i] : '';
-    s += '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="' + (o === 'a' ? A : o === 'b' ? B : 'rgba(148,163,184,.28)') + '" stroke-width="' + (o ? (onPath[i] && onPath[j] ? 16 : 11) : 5) + '" stroke-linecap="round"' + (o ? '' : ' stroke-dasharray="2 9"') + '/>';
-  });
-  for (var k = 0; k < N * N; k++) {
-    var c = center(k), ow = S.owner[k];
-    var fill = ow === 'a' ? A : ow === 'b' ? B : '#F8FAFC';
-    var txt = ow ? '#0B1230' : '#0B1230';
-    s += '<g class="hx" data-i="' + k + '">' +
-      '<circle cx="' + c[0].toFixed(1) + '" cy="' + (c[1] + 4).toFixed(1) + '" r="' + R + '" fill="rgba(0,0,0,.35)"/>' +
-      '<circle class="face" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + R + '" fill="' + fill + '" stroke="' + (onPath[k] ? '#fff' : ow ? 'rgba(0,0,0,.25)' : '#CBD5E1') + '" stroke-width="' + (onPath[k] ? 6 : 3) + '"/>' +
-      '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] + 12).toFixed(1) + '" text-anchor="middle" font-size="36" fill="' + txt + '">' + show(S.letters[k]) + '</text></g>';
+  for (var i = 0; i < N * N; i++) {
+    var c = center(i), o = S.owner[i];
+    var fill = o === 'a' ? A : o === 'b' ? B : '#FFFFFF';
+    s += '<g class="hx" data-i="' + i + '">' +
+      '<polygon points="' + hexPts(c[0], c[1] + 4, R - 4) + '" fill="rgba(10,15,36,.35)"/>' +
+      '<polygon class="face" points="' + hexPts(c[0], c[1], R - 4) + '" fill="' + fill + '" stroke="' + (onPath[i] ? '#FFFFFF' : '#0A0F24') + '" stroke-width="' + (onPath[i] ? 8 : 5) + '" stroke-linejoin="round"/>' +
+      '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] + 16).toFixed(1) + '" text-anchor="middle" font-size="46" fill="#0A0F24">' + show(S.letters[i]) + '</text></g>';
   }
+  // our name on the frame
+  s += '<rect x="' + (cx - 80) + '" y="' + (h - 36) + '" width="160" height="32" rx="16" fill="#0A0F24" stroke="#F5B942" stroke-width="3"/>' +
+    '<text x="' + cx + '" y="' + (h - 13) + '" text-anchor="middle" font-size="19" fill="#F5B942">🎯 ديوانية بلس</text>';
   svg.innerHTML = s;
 }
 function renderTop() {
