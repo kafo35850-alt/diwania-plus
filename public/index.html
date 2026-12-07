@@ -2232,12 +2232,42 @@ html.dw-game-open #dwApp { visibility: hidden; }
         return api('GET', '/api/admin/eight-category/' + encodeURIComponent(catSlug));
       },
       // Image already compressed in the browser; the server stores it and returns its /media/ address.
-      uploadMedia: function (blob) {
-        var headers = { accept: 'application/json', 'content-type': blob.type };
-        if (ME && ME.user && ME.user.csrfToken) headers['x-dw-csrf'] = ME.user.csrfToken;
-        return fetch('/api/media', { method: 'POST', headers: headers, credentials: 'same-origin', body: blob })
-          .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'تعذر رفع الصورة.' }; }); })
-          .catch(function () { return { ok: false, error: 'تعذر الاتصال بالخادم.' }; });
+      // Small files go in one request; bigger ones (phone videos) in 1.5MB pieces, each retried up to 3 times.
+      uploadMedia: function (blob, onProgress) {
+        var csrf = ME && ME.user && ME.user.csrfToken;
+        function send(path, body, type) {
+          var headers = { accept: 'application/json', 'content-type': type };
+          if (csrf) headers['x-dw-csrf'] = csrf;
+          return fetch(path, { method: 'POST', headers: headers, credentials: 'same-origin', body: body })
+            .then(function (r) {
+              return r.json().catch(function () { return {}; }).then(function (d) {
+                if (!d || typeof d !== 'object') d = {};
+                if (!d.ok && !d.error) d = { ok: false, error: r.status === 413 ? 'الملف كبير على الخادم. جرّب مقطع أقصر.' : 'تعذر رفع الملف (رمز ' + r.status + '). حاول مرة ثانية.' };
+                return d;
+              });
+            })
+            .catch(function () { return { ok: false, error: 'انقطع الاتصال أثناء الرفع. تأكد من النت وحاول مرة ثانية.' }; });
+        }
+        var CH = 1536 * 1024;
+        if (blob.size <= CH) return send('/api/media', blob, blob.type);
+        return send('/api/media/begin', JSON.stringify({ mime: blob.type, size: blob.size }), 'application/json').then(function (b) {
+          if (!b.ok) return b;
+          var i = 0;
+          function next() {
+            if (i >= b.parts) return send('/api/media/finish', JSON.stringify({ id: b.id }), 'application/json');
+            var piece = blob.slice(i * b.chunk, Math.min(blob.size, (i + 1) * b.chunk), 'application/octet-stream');
+            var tries = 0;
+            function attempt() {
+              return send('/api/media/part?id=' + encodeURIComponent(b.id) + '&i=' + i, piece, 'application/octet-stream').then(function (d) {
+                if (d.ok) { i++; if (onProgress) { try { onProgress(i / b.parts); } catch (e) {} } return next(); }
+                if (++tries < 3) return new Promise(function (res) { setTimeout(res, 1200 * tries); }).then(attempt);
+                return d;
+              });
+            }
+            return attempt();
+          }
+          return next();
+        });
       },
       eightBoards: function () { return api('GET', '/api/play/eight-boards'); },
       eightReplay: function (boardId) { return api('POST', '/api/play/eight-replay', { boardId: boardId }); },
@@ -2733,7 +2763,7 @@ html.dw-game-open #dwApp { visibility: hidden; }
     var title = slot === 'qm' ? 'وسائط السؤال' : 'وسائط الإجابة';
     var sub = slot === 'qm' ? 'اختياري: صورة أو صوت أو فيديو يطلع مع السؤال.' : 'اختياري: صورة أو صوت أو فيديو يطلع بعد كشف الإجابة.';
     var accept = 'image/*,audio/*,video/*';
-    var lim = DiwaniyaServerKernel.loadDB().media || { videoMb: 15 };
+    var lim = DiwaniyaServerKernel.loadDB().media || { videoMb: 25 };
     var formats = 'أي صيغة: صور، صوت، فيديو (لين ' + arNum(lim.videoMb) + ' ميقا)';
     var body;
     if (e.recording === slot) {
@@ -2792,7 +2822,7 @@ html.dw-game-open #dwApp { visibility: hidden; }
     if (ftype !== file.type) file = new File([file], file.name, { type: ftype });
     var kind = /^image\//.test(ftype) ? 'image' : /^audio\//.test(ftype) ? 'audio' : /^video\//.test(ftype) ? 'video' : '';
     if (!kind) { showToast('نوع الملف غير مدعوم.'); return; }
-    var lim = DiwaniyaServerKernel.loadDB().media || { imageMb: 8, audioMb: 8, videoMb: 15 };
+    var lim = DiwaniyaServerKernel.loadDB().media || { imageMb: 8, audioMb: 8, videoMb: 25 };
     var maxMb = kind === 'audio' ? lim.audioMb : kind === 'video' ? lim.videoMb : Math.max(lim.imageMb, 20);
     if (file.size > maxMb * 1024 * 1024) { showToast('الملف كبير. الحد ' + arNum(maxMb) + ' ميقابايت' + (kind === 'video' ? '. للمقاطع الأطول حط رابط يوتيوب.' : '.')); return; }
     e.busy[slot] = true; renderQEditorModal();
@@ -2800,7 +2830,7 @@ html.dw-game-open #dwApp { visibility: hidden; }
     var ready = kind === 'image' && file.type !== 'image/gif'
       ? compressImageFile(file).catch(function () { if (file.size > lim.imageMb * 1024 * 1024) throw new Error('الصورة كبيرة. الحد ' + arNum(lim.imageMb) + ' ميقابايت.'); return file; })
       : Promise.resolve(file);
-    ready.then(function (blob) { return DiwaniyaServerKernel.uploadMedia(blob); }).then(function (d) {
+    ready.then(function (blob) { return DiwaniyaServerKernel.uploadMedia(blob, function (f) { showToast('⏳ جاري الرفع ' + arNum(Math.round(f * 100)) + '٪'); }); }).then(function (d) {
       if (STATE.qEditor !== e) return;
       e.busy[slot] = false;
       if (!d || !d.ok || !d.url) showToast((d && d.error) || 'تعذر رفع الملف.');
@@ -2894,14 +2924,14 @@ html.dw-game-open #dwApp { visibility: hidden; }
     if (ftype !== file.type) file = new File([file], file.name, { type: ftype });
     var kind = /^image\//.test(ftype) ? 'image' : /^audio\//.test(ftype) ? 'audio' : /^video\//.test(ftype) ? 'video' : '';
     if (!kind) { showToast('نوع الملف غير مدعوم.'); return; }
-    var lim = DiwaniyaServerKernel.loadDB().media || { imageMb: 8, audioMb: 8, videoMb: 15 };
+    var lim = DiwaniyaServerKernel.loadDB().media || { imageMb: 8, audioMb: 8, videoMb: 25 };
     var maxMb = kind === 'audio' ? lim.audioMb : kind === 'video' ? lim.videoMb : Math.max(lim.imageMb, 20);
     if (file.size > maxMb * 1024 * 1024) { showToast('الملف كبير. الحد ' + arNum(maxMb) + ' ميقابايت' + (kind === 'video' ? '. للمقاطع الأطول حط رابط يوتيوب.' : '.')); return; }
     showToast('⏳ جاري الرفع...');
     var ready = kind === 'image' && file.type !== 'image/gif'
       ? compressImageFile(file).catch(function () { return file; })
       : Promise.resolve(file);
-    ready.then(function (blob) { return DiwaniyaServerKernel.uploadMedia(blob); }).then(function (d) {
+    ready.then(function (blob) { return DiwaniyaServerKernel.uploadMedia(blob, function (f) { showToast('⏳ جاري الرفع ' + arNum(Math.round(f * 100)) + '٪'); }); }).then(function (d) {
       if (!d || !d.ok || !d.url) { showToast((d && d.error) || 'تعذر رفع الملف.'); return; }
       qmeSave(id, slot, { t: d.kind || kind, u: d.url });
     }).catch(function (err) { showToast(err.message || 'تعذر رفع الملف.'); });

@@ -19,7 +19,7 @@ const TYPES = {
 // Size limits, the same for everyone. With R2 storage connected (MEDIA_BUCKET) files can be much bigger.
 // The Workers plan accepts uploads up to 100MB per request.
 const LIMITS = {
-  d1: { image: 8 * MB, audio: 8 * MB, video: 15 * MB },
+  d1: { image: 8 * MB, audio: 8 * MB, video: 25 * MB },
   r2: { image: 95 * MB, audio: 95 * MB, video: 95 * MB }
 };
 const R2_CAP = 9.5 * 1024 * MB;
@@ -111,6 +111,63 @@ export async function uploadMedia(env, request, session) {
   return { ok: true, url: '/media/' + id, kind, size: buf.length };
 }
 
+// Big files (videos from a phone) come in pieces of CHUNK bytes, one request each, so no single request
+// holds the whole file in memory. begin → part (0..n-1) → finish; the file only plays after finish.
+export async function uploadBegin(env, session, body) {
+  const isStaff = session.user.role === 'owner' || session.user.role === 'admin';
+  if (!(await underRateLimit(env, 'media_u:' + session.user.id, isStaff ? 1000 : 150, 60 * 60 * 1000))) {
+    throw new HttpError(429, 'رفعت ملفات كثيرة خلال ساعة. حاول بعد شوي.');
+  }
+  const mime = String((body && body.mime) || '').split(';')[0].trim().toLowerCase();
+  const size = Math.floor(Number(body && body.size) || 0);
+  const kind = kindOf(mime);
+  if (!kind) throw new HttpError(415, 'الملف لازم يكون صورة أو صوت أو فيديو.');
+  const max = LIMITS.d1[kind];
+  if (!size || size > max) throw new HttpError(413, 'الملف كبير. الحد ' + Math.round(max / MB) + ' ميقابايت' + (kind === 'video' ? '. للمقاطع الطويلة استخدم رابط يوتيوب.' : '.'));
+  if ((await mediaBytesUsed(env, 'd1')) + size > STORAGE_CAP) throw new HttpError(507, 'مساحة الوسائط امتلأت. استخدم روابط يوتيوب.');
+  // Unfinished uploads older than a day are cleared.
+  const old = new Date(Date.now() - 86400000).toISOString();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM media_chunks WHERE media_id IN (SELECT id FROM media WHERE kind = 'pending' AND created_at < ?)").bind(old),
+    env.DB.prepare("DELETE FROM media WHERE kind = 'pending' AND created_at < ?").bind(old)
+  ]);
+  const id = randomId('med');
+  const parts = Math.ceil(size / CHUNK);
+  await env.DB.prepare("INSERT INTO media (id, user_id, mime, size, data, created_at, chunks, kind) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')")
+    .bind(id, session.user.id, mime, size, new Uint8Array(0), nowIso(), parts).run();
+  return { ok: true, id, parts, chunk: CHUNK };
+}
+async function pendingRow(env, session, id) {
+  const row = await env.DB.prepare("SELECT id, user_id, mime, size, chunks FROM media WHERE id = ? AND kind = 'pending'").bind(String(id || '')).first();
+  if (!row || row.user_id !== session.user.id) throw new HttpError(404, 'انتهت مهلة الرفع. حاول مرة ثانية.');
+  return row;
+}
+export async function uploadPart(env, request, session, url) {
+  const row = await pendingRow(env, session, url.searchParams.get('id'));
+  const i = Number(url.searchParams.get('i'));
+  if (!Number.isInteger(i) || i < 0 || i >= row.chunks) throw new HttpError(400, 'جزء غير صحيح.');
+  const buf = new Uint8Array(await request.arrayBuffer());
+  const want = i === row.chunks - 1 ? row.size - i * CHUNK : CHUNK;
+  if (buf.length !== want) throw new HttpError(400, 'جزء ناقص. حاول مرة ثانية.');
+  await env.DB.prepare('INSERT OR REPLACE INTO media_chunks (media_id, idx, data) VALUES (?, ?, ?)').bind(row.id, i, buf).run();
+  return { ok: true };
+}
+export async function uploadFinish(env, session, body) {
+  const row = await pendingRow(env, session, body && body.id);
+  const c = await env.DB.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(LENGTH(data)), 0) AS b FROM media_chunks WHERE media_id = ?').bind(row.id).first();
+  if (!c || c.n !== row.chunks || c.b !== row.size) throw new HttpError(400, 'الملف ما وصل كامل. حاول مرة ثانية.');
+  const kind = kindOf(row.mime);
+  if (TYPES[row.mime]) {
+    const first = await env.DB.prepare('SELECT data FROM media_chunks WHERE media_id = ? AND idx = 0').bind(row.id).first();
+    if (!first || !looksLike(new Uint8Array(first.data), row.mime)) {
+      await env.DB.batch([env.DB.prepare('DELETE FROM media_chunks WHERE media_id = ?').bind(row.id), env.DB.prepare('DELETE FROM media WHERE id = ?').bind(row.id)]);
+      throw new HttpError(415, 'الملف تالف أو مو من النوع المكتوب.');
+    }
+  }
+  await env.DB.prepare('UPDATE media SET kind = ? WHERE id = ?').bind(kind, row.id).run();
+  return { ok: true, url: '/media/' + row.id, kind, size: row.size };
+}
+
 const MEDIA_HEADERS = {
   'cache-control': 'public, max-age=31536000, immutable',
   'x-content-type-options': 'nosniff',
@@ -120,7 +177,7 @@ const MEDIA_HEADERS = {
 };
 
 export async function serveMedia(env, request, id) {
-  const row = await env.DB.prepare('SELECT mime, size, chunks, store, CASE WHEN chunks = 0 AND store = \'d1\' THEN data END AS data FROM media WHERE id = ?').bind(id).first();
+  const row = await env.DB.prepare('SELECT mime, size, chunks, store, CASE WHEN chunks = 0 AND store = \'d1\' THEN data END AS data FROM media WHERE id = ? AND (kind IS NULL OR kind <> \'pending\')').bind(id).first();
   if (!row) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
   // Shipped pictures (med_seed_*) can be replaced by a later release under the same name: keep them only an hour.
   const seedCache = id.startsWith('med_seed_') ? { 'cache-control': 'public, max-age=3600' } : {};

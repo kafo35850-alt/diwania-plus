@@ -7,7 +7,7 @@ import { walletSnapshot, launchGame, servePlay, confirmTrialStart, cancelLaunch 
 import { createCheckout, handleReturn, handleWebhook, reconcileUserPending, paymentStatusForUser } from './payments.js';
 import { getCatalog, getDoc, putDoc } from './catalog.js';
 import { adminDataResponse, adminAction, eightCategoryQuestions, submitCategorySuggestion } from './admin.js';
-import { uploadMedia, serveMedia, serveRepoMedia } from './media.js';
+import { uploadMedia, uploadBegin, uploadPart, uploadFinish, serveMedia, serveRepoMedia } from './media.js';
 import { grantAppInstall, myPromo, checkPromo } from './promo.js';
 import { handleRooms } from './rooms/routes.js';
 import { handleSupport } from './support.js';
@@ -113,6 +113,18 @@ async function handleApi(env, request, url) {
     return json(await checkPromo(env, session, await readJson(request)));
   }
 
+  if (method === 'POST' && path === '/api/media/begin') {
+    const session = await requireSession(env, request);
+    return json(await uploadBegin(env, session, await readJson(request)));
+  }
+  if (method === 'POST' && path === '/api/media/part') {
+    const session = await requireSession(env, request);
+    return json(await uploadPart(env, request, session, url));
+  }
+  if (method === 'POST' && path === '/api/media/finish') {
+    const session = await requireSession(env, request);
+    return json(await uploadFinish(env, session, await readJson(request)), 201);
+  }
   if (method === 'POST' && path === '/api/media') {
     const session = await requireSession(env, request);
     return json(await uploadMedia(env, request, session), 201);
