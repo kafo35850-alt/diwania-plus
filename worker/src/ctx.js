@@ -1,5 +1,5 @@
 // Data for «حامي بارد» (word-distance game): word list, compressed word meanings and the closest words of each hidden word.
-// Built offline by scripts/ctx/build2.py; served with a long cache since the files only change with a release.
+// Built offline by scripts/ctx/build4.py (hand-written close-word lists in scripts/ctx/lists); served with a long cache since the files only change with a release.
 // POST /ctx/guess ranks a word that is not in the word list, using the same three Workers AI models the list was built with.
 import vocab from './ctx/vocab.txt';
 import emb from './ctx/emb.bin';
@@ -60,7 +60,7 @@ async function guess(env, request) {
     off += v.length;
   }
   if (off !== D.dim) return json({ ok: false, error: 'dim' }, 500);
-  const score = dot - 0.15 * dice(k, secretKey);
+  const score = dot - 0.3 * dice(k, secretKey);
   // Rank = how many words of the list score higher (sampled thresholds, filled in between).
   const t = (i) => half(D.thrV[id * D.nr + i]);
   let rank = D.ranks[D.nr - 1] + 1;
