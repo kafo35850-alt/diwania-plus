@@ -479,6 +479,13 @@ async function contentAction(env, admin, action, payload) {
     let list = (await getEightCategoryList(env, catSlug)) || eightRawQuestions(catSlug);
 
     if (action === 'add_content') {
+      // Refuse an exact copy (same question, answer and picture) — e.g. a double submit.
+      const norm = (t) => String(t || '').replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
+      const mediaUrl = (m) => (m && typeof m === 'object' ? m.u || m.url : m) || '';
+      const qmNew = mediaUrl(payload.qm);
+      if (list.some((it) => norm(it.q) === norm(payload.promptText) && norm(it.a) === norm(payload.answerText) && mediaUrl(it.qm || it.img) === qmNew)) {
+        throw new HttpError(409, 'هالسؤال موجود من قبل في نفس الفئة بنفس الجواب.');
+      }
       list.unshift(eightItem({
         uid: catSlug + '_custom_' + Date.now(), points: payload.points,
         q: payload.promptText, a: payload.answerText, hint: payload.extraInfo,

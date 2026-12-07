@@ -367,28 +367,78 @@
   },
   "custom_football_world_15_600": {
    "drop": true
+  },
+  "custom_football_world_drive_q24_600": {
+   "drop": true,
+   "why": "نفس سؤال custom_football_world_13_600"
+  },
+  "custom_football_world_drive_q21_400": {
+   "drop": true,
+   "why": "نفس سؤال custom_football_world_17_600"
   }
  },
  "custom_celebs_world": {
   "custom_celebs_world_17_600": {
    "drop": true
+  },
+  "custom_celebs_world_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال custom_celebs_world_4_200"
+  },
+  "custom_celebs_world_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال custom_celebs_world_5_200"
   }
  },
  "custom_uni_ksu": {
   "custom_uni_ksu_12_400": {
    "a": "مكتبة الملك سلمان المركزية"
+  },
+  "custom_uni_ksu_drive_q21_400": {
+   "drop": true,
+   "why": "نفس سؤال custom_uni_ksu_2_200"
+  },
+  "custom_uni_ksu_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال custom_uni_ksu_3_200"
+  },
+  "custom_uni_ksu_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال custom_uni_ksu_12_400"
+  },
+  "custom_uni_ksu_drive_q23_600": {
+   "drop": true,
+   "why": "نفس سؤال custom_uni_ksu_15_600"
+  },
+  "custom_uni_ksu_drive_q24_600": {
+   "drop": true,
+   "why": "نفس معلومة custom_uni_ksu_7_400"
   }
  },
  "custom_uni_kfupm": {
   "custom_uni_kfupm_4_200": {
    "q": "ما اسم الملك الذي سُمّيت جامعة البترول والمعادن باسمه عام 1986م؟",
    "a": "الملك فهد بن عبدالعزيز"
+  },
+  "custom_uni_kfupm_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال custom_uni_kfupm_1_200"
+  },
+  "custom_uni_kfupm_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال custom_uni_kfupm_10_400"
+  },
+  "custom_uni_kfupm_drive_q23_600": {
+   "drop": true,
+   "why": "نفس معلومة custom_uni_kfupm_12_400"
   }
  },
  "custom_uni_pnu": {
   "custom_uni_pnu_drive_q20_200": {
    "q": "ما صلة القرابة بين الملك عبدالعزيز والأميرة التي سُمّيت أكبر جامعة نسائية في العالم باسمها؟",
-   "a": "أخته (الأميرة نورة بنت عبدالرحمن آل سعود)"
+   "a": "أخته (الأميرة نورة بنت عبدالرحمن آل سعود)",
+   "drop": true,
+   "why": "نفس معلومة custom_uni_pnu_1_200"
   }
  },
  "custom_uni_kau": {
@@ -398,6 +448,18 @@
   "custom_uni_kau_4_200": {
    "q": "بأي لقب يُعرف الملك الذي سُمّيت أكبر جامعة في جدة باسمه؟",
    "a": "المؤسس (الملك عبدالعزيز آل سعود)"
+  },
+  "custom_uni_kau_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال custom_uni_kau_1_200"
+  },
+  "custom_uni_kau_drive_q21_400": {
+   "drop": true,
+   "why": "نفس سؤال custom_uni_kau_16_600"
+  },
+  "custom_uni_kau_drive_q22_400": {
+   "drop": true,
+   "why": "نفس معلومة custom_uni_kau_8_400"
   }
  },
  "custom_uni_others": {
@@ -465,6 +527,10 @@
   "series_tash_ma_tash_q10_400": {
    "q": "ما اسم الشخصية الكوميدية الأشهر التي جسّدها الفنان الراحل فهد الحيان في مسلسل «طاش ما طاش»؟",
    "a": "هزار"
+  },
+  "series_tash_ma_tash_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال series_tash_ma_tash_q14_600"
   }
  },
  "series_shabab_albomb": {
@@ -486,23 +552,43 @@
   "series_shabab_albomb_q18_600": {
    "q": "من هو الفنان السعودي الذي يجسّد دور «أبو كفتة» في مسلسل «شباب البومب»؟",
    "a": "مرزوق الغامدي"
+  },
+  "series_shabab_albomb_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال series_shabab_albomb_q1_200"
   }
  },
  "series_dark": {
   "series_dark_q15_600": {
    "q": "ما اسم الطفل الذي اختفى في بلدة فيندن في أكتوبر 1986 (شقيق أولريش نيلسن)؟",
    "a": "مادس نيلسن"
+  },
+  "series_dark_more_q40_200": {
+   "drop": true,
+   "why": "نفس معلومة series_dark_q15_600"
   }
  },
  "series_alkabeer_awy": {
   "series_alkabeer_awy_q17_600": {
    "q": "في أي دولة أوروبية صُوّرت مشاهد من الجزء الخامس لمسلسل «الكبير أوي» عام 2015؟",
    "a": "صربيا"
+  },
+  "series_alkabeer_awy_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال series_alkabeer_awy_q1_200"
+  },
+  "series_alkabeer_awy_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال series_alkabeer_awy_q2_200"
   }
  },
  "series_alzeer_salem": {
   "series_alzeer_salem_q17_600": {
    "drop": true
+  },
+  "series_alzeer_salem_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال series_alzeer_salem_q3_200"
   }
  },
  "series_saudi_general": {
@@ -519,6 +605,14 @@
   "series_egypt_general_drive_q22_400": {
    "q": "ما اسم المسلسل المصري الشهير (2001) الذي جسّد فيه نور الشريف دور تاجر أقمشة يتزوج أربع نساء؟",
    "a": "عائلة الحاج متولي"
+  },
+  "series_egypt_general_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال series_egypt_general_q1_200"
+  },
+  "series_egypt_general_drive_q21_400": {
+   "drop": true,
+   "why": "نفس سؤال series_egypt_general_q4_200"
   }
  },
  "series_levant_general": {
@@ -542,24 +636,56 @@
   "movies_nolan_q1_200": {
    "q": "في أي عام صدر فيلم «إنسبشن» (Inception)؟",
    "a": "2010"
+  },
+  "movies_nolan_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال movies_nolan_q8_400"
+  },
+  "movies_nolan_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال movies_nolan_q12_400"
+  },
+  "movies_nolan_drive_q23_600": {
+   "drop": true,
+   "why": "نفس معلومة movies_nolan_q14_600"
   }
  },
  "movies_matrix": {
   "movies_matrix_q16_600": {
    "q": "ما رقم الغرفة الفندقية التي بدأت فيها ترينيتي الفيلم الأول من «ماتريكس» وواجه فيها نيو الوكيل سميث في النهاية؟",
    "a": "303"
+  },
+  "movies_matrix_drive_q20_200": {
+   "drop": true,
+   "why": "نفس معلومة movies_matrix_q2_200"
   }
  },
  "anime_hunter_x_hunter": {
   "anime_hunter_x_hunter_q13_600": {
    "q": "ما اسم اختبار النين المعروف بـ«الكهانة بالماء» (Water Divination) الذي يكشف فئة قدرة المستخدم؟",
    "a": "اختبار الماء (Water Divination)"
+  },
+  "anime_hunter_x_hunter_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال anime_hunter_x_hunter_q8_400"
+  },
+  "anime_hunter_x_hunter_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال anime_hunter_x_hunter_q18_600"
   }
  },
  "anime_demon_slayer": {
   "anime_demon_slayer_q12_400": {
    "q": "ما اسم هاشيرا الحشرات التي تقاتل الشياطين بالسم في أنمي «قاتل الشياطين»؟",
    "a": "شينوبو كوتشو"
+  },
+  "anime_demon_slayer_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال anime_demon_slayer_q3_200"
+  },
+  "anime_demon_slayer_drive_q22_400": {
+   "drop": true,
+   "why": "نفس معلومة anime_demon_slayer_q6_200"
   }
  },
  "club_alnassr": {
@@ -582,17 +708,33 @@
  "premier_league": {
   "premier_league_q13_600": {
    "drop": true
+  },
+  "premier_league_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال premier_league_q2_200"
   }
  },
  "club_barcelona": {
   "club_barcelona_q16_600": {
    "q": "ما اللقب التاريخي الذي أُطلق على إنجاز برشلونة عام 2009 حين فاز بجميع البطولات الست في عام واحد؟",
    "a": "السداسية التاريخية"
+  },
+  "club_barcelona_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال club_barcelona_q4_200"
+  },
+  "club_barcelona_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال club_barcelona_q12_400"
   }
  },
  "country_saudi": {
   "country_saudi_q13_600": {
    "drop": true
+  },
+  "country_saudi_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال country_saudi_q6_200"
   }
  },
  "saudi_vision_2030": {
@@ -643,6 +785,10 @@
   "seerah_nabawiyah_q13_600": {
    "q": "ما الاسم التاريخي القديم للجبل الذي أمر النبي ﷺ الرماة بالوقوف عليه في غزوة أُحد؟",
    "a": "جبل عينين"
+  },
+  "seerah_nabawiyah_drive_q19_200": {
+   "drop": true,
+   "why": "نفس معلومة seerah_nabawiyah_q5_200"
   }
  },
  "country_kuwait": {
@@ -659,6 +805,10 @@
   "country_qatar_q12_400": {
    "q": "من هو المعماري الفرنسي الشهير الذي صمم البرج الأسطواني ذو نقوش المشربية على كورنيش الدوحة (برج الدوحة)؟",
    "a": "جان نوفيل (Jean Nouvel)"
+  },
+  "country_qatar_drive_q24_600": {
+   "drop": true,
+   "why": "نفس سؤال country_qatar_q7_400"
   }
  },
  "country_bahrain": {
@@ -669,6 +819,14 @@
   "country_bahrain_drive_q19_200": {
    "q": "ما اسم الجزيرة التي تضم مطار البحرين الدولي وتُعد ثاني أكبر جزر المملكة المأهولة بعد الجزيرة الرئيسية؟",
    "a": "جزيرة المحرق"
+  },
+  "country_bahrain_drive_q24_600": {
+   "drop": true,
+   "why": "نفس سؤال country_bahrain_q9_400"
+  },
+  "country_bahrain_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال country_bahrain_q10_400"
   }
  },
  "country_oman": {
@@ -681,6 +839,10 @@
   "country_jordan_q6_200": {
    "q": "من هو ملك المملكة الأردنية الهاشمية الذي تولى العرش عام 1999 خلفاً للملك الحسين؟",
    "a": "عبدالله الثاني بن الحسين"
+  },
+  "country_jordan_drive_q19_200": {
+   "drop": true,
+   "why": "نفس معلومة country_jordan_q5_200"
   }
  },
  "country_iraq": {
@@ -699,6 +861,10 @@
   "country_tunisia_q9_400": {
    "q": "في أي مدينة تونسية يقع أكبر مدرّج روماني في شمال أفريقيا والذي يُعد ثالث أكبر مدرّج في العالم الروماني؟",
    "a": "الجم"
+  },
+  "country_tunisia_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال country_tunisia_q15_600"
   }
  },
  "famous_explorers": {
@@ -747,12 +913,20 @@
   "video_games_q15_600": {
    "q": "ما جهاز الألعاب المنزلي الأكثر مبيعاً في التاريخ بأكثر من 160 مليون جهاز؟",
    "a": "بلايستيشن 2"
+  },
+  "video_games_drive_q19_200": {
+   "drop": true,
+   "why": "نفس معلومة video_games_q2_200"
   }
  },
  "nabati_poetry": {
   "nabati_poetry_q18_600": {
    "q": "من هو الأمير السعودي الشاعر المعروف بقصائده النبطية الذي شغل منصب أمير منطقة مكة المكرمة؟",
    "a": "خالد الفيصل"
+  },
+  "nabati_poetry_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال nabati_poetry_q5_200"
   }
  },
  "formula_1": {
@@ -777,6 +951,10 @@
   "game_fortnite_q16_600": {
    "q": "من المغني الذي أقام حفلة افتراضية شهيرة داخل فورتنايت بعنوان «أسترونوميكال» (Astronomical) في أبريل 2020؟",
    "a": "ترافيس سكوت"
+  },
+  "game_fortnite_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال game_fortnite_q1_200"
   }
  },
  "game_fifa_fc": {
@@ -799,7 +977,9 @@
  "esports_falcons_gaming": {
   "esports_falcons_gaming_q2_200": {
    "q": "في أي مدينة أُقيمت النسخة الأولى من كأس العالم للرياضات الإلكترونية (EWC) عام 2024 التي تُوّج فيها فريق فالكونز ببطولة الأندية؟",
-   "a": "الرياض"
+   "a": "الرياض",
+   "drop": true,
+   "why": "نفس معلومة esports_falcons_gaming_q1_200"
   },
   "esports_falcons_gaming_drive_q19_200": {
    "drop": true
@@ -807,6 +987,348 @@
   "esports_falcons_gaming_drive_q24_600": {
    "q": "ما الاسم الرسمي السابق الذي كان يحمله النادي السعودي المتوّج ببطولة أندية كأس العالم للرياضات الإلكترونية 2024 قبل تغيير هويته الاسمية في أواخر عام 2022؟",
    "a": "Falcons Esports"
+  }
+ },
+ "custom_sin_jim_184": {
+  "custom_sin_jim_184_more_q31_200": {
+   "drop": true,
+   "why": "نفس سؤال custom_sin_jim_184_more_q9_400"
+  }
+ },
+ "custom_uni_general": {
+  "custom_uni_general_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال custom_uni_general_1_200"
+  },
+  "custom_uni_general_drive_q20_200": {
+   "drop": true,
+   "why": "نفس معلومة custom_uni_general_13_600"
+  }
+ },
+ "custom_abroad": {
+  "custom_abroad_drive_q23_600": {
+   "drop": true,
+   "why": "نفس سؤال custom_abroad_9_400"
+  }
+ },
+ "custom_football_arab": {
+  "custom_football_arab_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال custom_football_arab_10_400"
+  },
+  "custom_football_arab_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال custom_football_arab_14_600"
+  }
+ },
+ "custom_celebs_arab": {
+  "custom_celebs_arab_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال custom_celebs_arab_2_200"
+  }
+ },
+ "custom_major_law": {
+  "custom_major_law_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال custom_major_law_9_600"
+  }
+ },
+ "anime_dragon_ball": {
+  "anime_dragon_ball_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال anime_dragon_ball_q11_400"
+  }
+ },
+ "anime_naruto": {
+  "anime_naruto_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال anime_naruto_q2_200"
+  }
+ },
+ "basketball_nba": {
+  "basketball_nba_drive_q21_400": {
+   "drop": true,
+   "why": "نفس سؤال basketball_nba_q3_200"
+  }
+ },
+ "club_alittihad": {
+  "club_alittihad_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال club_alittihad_q1_200"
+  }
+ },
+ "country_syria": {
+  "country_syria_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال country_syria_q11_400"
+  }
+ },
+ "country_uae": {
+  "country_uae_drive_q21_400": {
+   "drop": true,
+   "why": "نفس سؤال country_uae_q10_400"
+  }
+ },
+ "game_minecraft": {
+  "game_minecraft_drive_q21_400": {
+   "drop": true,
+   "why": "نفس سؤال game_minecraft_q7_400"
+  }
+ },
+ "gulf_heritage": {
+  "gulf_heritage_drive_q21_400": {
+   "drop": true,
+   "why": "نفس سؤال gulf_heritage_q9_400"
+  }
+ },
+ "gulf_kuwait_theater": {
+  "gulf_kuwait_theater_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال gulf_kuwait_theater_q6_200"
+  }
+ },
+ "movies_godfather": {
+  "movies_godfather_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال movies_godfather_q7_400"
+  }
+ },
+ "movies_harry_potter": {
+  "movies_harry_potter_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال movies_harry_potter_q2_200"
+  }
+ },
+ "movies_lotr": {
+  "movies_lotr_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال movies_lotr_q1_200"
+  },
+  "movies_lotr_drive_q23_600": {
+   "drop": true,
+   "why": "نفس سؤال movies_lotr_q12_400"
+  },
+  "movies_lotr_drive_q20_200": {
+   "drop": true,
+   "why": "نفس معلومة movies_lotr_q8_400"
+  }
+ },
+ "movies_pirates": {
+  "movies_pirates_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال movies_pirates_q2_200"
+  },
+  "movies_pirates_drive_q21_400": {
+   "drop": true,
+   "why": "نفس سؤال movies_pirates_q3_200"
+  }
+ },
+ "music_tarab_classics": {
+  "music_tarab_classics_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال music_tarab_classics_q1_200"
+  },
+  "music_tarab_classics_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال music_tarab_classics_q11_400"
+  }
+ },
+ "qasas_alanbiya": {
+  "qasas_alanbiya_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال qasas_alanbiya_q4_200"
+  }
+ },
+ "republic_turkey": {
+  "republic_turkey_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال republic_turkey_q1_200"
+  },
+  "republic_turkey_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال republic_turkey_q6_200"
+  },
+  "republic_turkey_drive_q24_600": {
+   "drop": true,
+   "why": "نفس سؤال republic_turkey_q17_600"
+  }
+ },
+ "saudi_state_history": {
+  "saudi_state_history_more_q53_200": {
+   "drop": true,
+   "why": "نفس سؤال saudi_state_history_q16_600"
+  },
+  "saudi_state_history_more_q50_200": {
+   "drop": true,
+   "why": "نفس سؤال saudi_state_history_more_q28_200"
+  },
+  "saudi_state_history_more_q57_400": {
+   "drop": true,
+   "why": "نفس سؤال saudi_state_history_more_q32_400"
+  },
+  "saudi_state_history_more_q49_200": {
+   "drop": true,
+   "why": "نفس معلومة saudi_state_history_q10_400"
+  }
+ },
+ "series_alasoof": {
+  "series_alasoof_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال series_alasoof_q1_200"
+  },
+  "series_alasoof_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال series_alasoof_q7_400"
+  }
+ },
+ "series_bab_alhara": {
+  "series_bab_alhara_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال series_bab_alhara_q2_200"
+  }
+ },
+ "series_breaking_bad": {
+  "series_breaking_bad_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال series_breaking_bad_q3_200"
+  }
+ },
+ "series_la_casa": {
+  "series_la_casa_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال series_la_casa_q1_200"
+  },
+  "series_la_casa_drive_q21_400": {
+   "drop": true,
+   "why": "نفس سؤال series_la_casa_q4_200"
+  }
+ },
+ "series_peaky_blinders": {
+  "series_peaky_blinders_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال series_peaky_blinders_q1_200"
+  },
+  "series_peaky_blinders_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال series_peaky_blinders_q2_200"
+  }
+ },
+ "series_prison_break": {
+  "series_prison_break_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال series_prison_break_q3_200"
+  },
+  "series_prison_break_drive_q22_400": {
+   "drop": true,
+   "why": "نفس سؤال series_prison_break_q5_200"
+  }
+ },
+ "series_squid_game": {
+  "series_squid_game_drive_q20_200": {
+   "drop": true,
+   "why": "نفس سؤال series_squid_game_q2_200"
+  }
+ },
+ "series_stranger_things": {
+  "series_stranger_things_drive_q19_200": {
+   "drop": true,
+   "why": "نفس سؤال series_stranger_things_q2_200"
+  },
+  "series_stranger_things_drive_q24_600": {
+   "drop": true,
+   "why": "نفس سؤال series_stranger_things_q14_600"
+  }
+ },
+ "tennis_grand_slam": {
+  "tennis_grand_slam_drive_q23_600": {
+   "drop": true,
+   "why": "نفس سؤال tennis_grand_slam_q14_600"
+  }
+ },
+ "wwe_wrestling": {
+  "wwe_wrestling_drive_q21_400": {
+   "drop": true,
+   "why": "نفس سؤال wwe_wrestling_q9_400"
+  }
+ },
+ "custom_coffee_finals": {
+  "custom_coffee_finals_drive_q23_600": {
+   "drop": true,
+   "why": "نفس معلومة custom_coffee_finals_12_400"
+  }
+ },
+ "series_friends_photo_trial": {
+  "series_friends_photo_trial_q19_200": {
+   "drop": true,
+   "why": "نفس معلومة series_friends_photo_trial_q1_200"
+  }
+ },
+ "anime_aot": {
+  "anime_aot_drive_q20_200": {
+   "drop": true,
+   "why": "نفس معلومة anime_aot_q5_200"
+  },
+  "anime_aot_drive_q22_400": {
+   "drop": true,
+   "why": "نفس معلومة anime_aot_q5_200"
+  }
+ },
+ "anime_death_note": {
+  "anime_death_note_drive_q20_200": {
+   "drop": true,
+   "why": "نفس معلومة anime_death_note_q3_200"
+  }
+ },
+ "anime_one_piece": {
+  "anime_one_piece_drive_q20_200": {
+   "drop": true,
+   "why": "نفس معلومة anime_one_piece_q8_400"
+  }
+ },
+ "club_alahli": {
+  "club_alahli_drive_q23_600": {
+   "drop": true,
+   "why": "نفس معلومة club_alahli_q18_600"
+  }
+ },
+ "club_real_madrid": {
+  "club_real_madrid_drive_q20_200": {
+   "drop": true,
+   "why": "نفس معلومة club_real_madrid_q5_200"
+  },
+  "club_real_madrid_drive_q21_400": {
+   "drop": true,
+   "why": "نفس معلومة club_real_madrid_q9_400"
+  }
+ },
+ "country_algeria": {
+  "country_algeria_drive_q23_600": {
+   "drop": true,
+   "why": "نفس معلومة country_algeria_q9_400"
+  }
+ },
+ "country_lebanon": {
+  "country_lebanon_drive_q22_400": {
+   "drop": true,
+   "why": "نفس معلومة country_lebanon_q12_400"
+  }
+ },
+ "east_asia_lands": {
+  "east_asia_lands_drive_q24_600": {
+   "drop": true,
+   "why": "نفس معلومة east_asia_lands_q7_400"
+  }
+ },
+ "europe_continent": {
+  "europe_continent_drive_q24_600": {
+   "drop": true,
+   "why": "نفس معلومة europe_continent_q17_600"
+  }
+ },
+ "series_friends": {
+  "series_friends_drive_q19_200": {
+   "drop": true,
+   "why": "نفس معلومة series_friends_q1_200"
   }
  }
 }
