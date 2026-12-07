@@ -8901,14 +8901,16 @@ visualArt.style.filter = 'blur(0px)';
 if (!qObj.photo) window.__m8Pix = null;
 const letterQuestion = m8LetterQuestion(qObj, col);
 const questionMedia = dwQMedia(qObj, col);
-if (questionMedia) {
+const extraQuestionAudio = qObj.extraAudio?.question;
+if (questionMedia || extraQuestionAudio) {
 visualStage.className = 'max-w-xl mx-auto rounded-2xl overflow-hidden border border-amber-300 bg-slate-900 p-1.5 shadow-inner';
 visualArt.className = 'rounded-xl flex flex-col items-center justify-center gap-2 overflow-hidden';
-visualArt.innerHTML = dwMediaHtml(questionMedia);
-if (questionMedia.t === 'image' && col.id === 'custom_photo_closeup' && !state.modal.answerRevealed) {
+visualArt.innerHTML = dwMediaHtml(questionMedia) +
+(extraQuestionAudio?.u !== questionMedia?.u ? dwMediaHtml(extraQuestionAudio) : '');
+if (questionMedia?.t === 'image' && col.id === 'custom_photo_closeup' && !state.modal.answerRevealed) {
 const scale = { 200: 1.55, 400: 1.7, 600: 1.85 }[Number(qObj.points)] || 1.7;
 m8SetPhotoCrop(true, scale, qObj.photoFocus || {});
-} else if (questionMedia.t === 'image' && !String(col.id || '').startsWith('series_') && !col.isCharades && !qObj.photo && !qObj.rebus && !qObj.fantasy && !state.modal.answerRevealed) {
+} else if (questionMedia?.t === 'image' && !String(col.id || '').startsWith('series_') && !col.isCharades && !qObj.photo && !qObj.rebus && !qObj.fantasy && !state.modal.answerRevealed) {
 cropControls.classList.remove('hidden');
 m8SetPhotoCrop(false);
 }
@@ -9225,7 +9227,9 @@ const m = state.match;
 const col = m.boardColumns[cell.colIdx];
 const qObj = col.questions[cell.qIdx];
 state.modal.viewingQuestion = true;
-document.getElementById('answerRevealContainer').classList.add('hidden');
+const answerContainer = document.getElementById('answerRevealContainer');
+answerContainer.querySelectorAll('audio').forEach(audio => audio.pause());
+answerContainer.classList.add('hidden');
 m8AnswerMode(false);
 renderQuestionVisual(m, col, qObj);
 const va = document.getElementById('visualArtContainer'); if (va) va.style.filter = 'blur(0px)';
@@ -9273,12 +9277,16 @@ if (wasCropped) m8SetPhotoCrop(false);
 document.getElementById('m8PhotoChallenge').classList.add('hidden');
 const revealCol = m.boardColumns[cell.colIdx];
 const dwAM = dwAMedia(qObj, revealCol) || (wasCropped && !String(revealCol.id || '').startsWith('series_') ? dwQMedia(qObj, revealCol) : null);
-if (dwAM || (revealCol.id.startsWith('series_') && dwImportedQuestionImage(qObj, revealCol))) {
+const extraAnswerAudio = qObj.extraAudio?.answer;
+if (dwAM || extraAnswerAudio || qObj.extraAudio?.question || (revealCol.id.startsWith('series_') && dwImportedQuestionImage(qObj, revealCol))) {
 // Dedicated answer media replaces the question media and stops any playing clip.
 const st = document.getElementById('qModalVisualStage'); if (st) { st.classList.add('hidden'); const va = document.getElementById('visualArtContainer'); if (va) va.innerHTML = ''; }
 }
 if (dwAM) {
 portraitBox.innerHTML = '<div style="margin-top:8px;padding:6px;border-radius:14px;background:#0b1220">' + dwMediaHtml(dwAM) + '</div>';
+}
+if (extraAnswerAudio && extraAnswerAudio.u !== dwAM?.u) {
+portraitBox.insertAdjacentHTML('beforeend', dwMediaHtml(extraAnswerAudio));
 }
 }
 { const st = document.getElementById('qModalVisualStage'); state.modal.qStageHiddenOnReveal = !!(st && st.classList.contains('hidden')); }
