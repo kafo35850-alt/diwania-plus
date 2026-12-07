@@ -1329,7 +1329,7 @@ body.show-board .tabs{left:14px;transform:none;bottom:34px}
     const vibrate = (ms) => { try { if (root.navigator.vibrate) root.navigator.vibrate(ms); } catch (e) { } };
     const safeKey = (v) => { try { return cfg.stepKey(v); } catch (e) { return ''; } };
     function onMsg(m) {
-      if (m.t === 'screen') { root.location.replace(root.location.pathname + '?board=' + encodeURIComponent(m.code)); }
+      if (m.t === 'screen') { window.location.replace(window.location.pathname + '?board=' + encodeURIComponent(m.code)); }
       else if (m.t === 'joined') { ST.me = { code: m.code, id: m.id, token: m.token }; store.set(SK, JSON.stringify(ST.me)); if (root.DIWANIYA_DEMO && !m.resumed) demoBoard(m.code); }
       else if (m.t === 'view') {
         const prev = ST.view; ST.view = m.view; ST.offset = m.view.now - Date.now();

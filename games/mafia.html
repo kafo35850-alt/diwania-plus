@@ -2327,7 +2327,7 @@ body.board .hfab,body.board-only .hfab,body.show-board .hfab,body.show-both .hfa
   var toastT = 0;
   function toast(t) { ST.toast = t; renderOverlay(); clearTimeout(toastT); toastT = setTimeout(function () { ST.toast = ''; renderOverlay(); }, 3200); }
   function onMsg(m) {
-    if (m.t === 'screen') { root.location.replace(root.location.pathname + '?board=' + encodeURIComponent(m.code)); }
+    if (m.t === 'screen') { window.location.replace(window.location.pathname + '?board=' + encodeURIComponent(m.code)); }
       else if (m.t === 'joined') { ST.me = { code: m.code, id: m.id, token: m.token }; store.set('mafia_session', JSON.stringify(ST.me)); if (window.MAFIA_DEMO && !m.resumed) demoBoard(m.code); }
     else if (m.t === 'view') { ST.view = m.view; ST.offset = m.view.now - Date.now(); render(); }
     else if (m.t === 'err') {

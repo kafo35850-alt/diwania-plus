@@ -1806,7 +1806,7 @@ body.show-both .tabs{left:calc(50% - 215px)}
   function toast(t) { ST.toast = t; renderOverlay(); clearTimeout(toastT); toastT = setTimeout(function () { ST.toast = ''; renderOverlay(); }, 3200); }
   function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
   function onMsg(m) {
-    if (m.t === 'screen') { root.location.replace(root.location.pathname + '?board=' + encodeURIComponent(m.code)); }
+    if (m.t === 'screen') { window.location.replace(window.location.pathname + '?board=' + encodeURIComponent(m.code)); }
       else if (m.t === 'joined') { ST.me = { code: m.code, id: m.id, token: m.token }; store.set('sh_session', JSON.stringify(ST.me)); if (window.SH_DEMO && !m.resumed) demoBoard(m.code); }
     else if (m.t === 'view') { var prev = ST.view; ST.view = m.view; ST.offset = m.view.now - Date.now(); if (!prev || prev.phase !== m.view.phase || prev.round !== m.view.round) { ST.ui.sel = null; if (myTurn(m.view)) vibrate(120); } render(); }
     else if (m.t === 'err') { if ((m.err === 'bad_token' || m.err === 'no_room') && ST.me && !ST.view) { store.del('sh_session'); ST.me = null; render(); } toast(ERR[m.err] || ('تعذّر: ' + m.err)); }

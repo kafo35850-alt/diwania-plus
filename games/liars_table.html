@@ -799,6 +799,16 @@ window.GAME_CONFIG = {"slug":"liars_table","title":"طاولة الكذابين"
             }).join('') +
           '</div>' +
         '</div>'
+      ) : gd.phase === 'fake_guess' ? (
+        '<div style="margin-top:14px;padding:14px;background:rgba(0,0,0,0.35);border:1px solid var(--rose);border-radius:14px;text-align:center">' +
+          '<b style="display:block;font-size:17px;margin-bottom:6px">' + esc(gd.winnerText) + '</b>' +
+          '<p style="margin:0 0 10px;font-size:14px">آخر فرصة للمندسّ: يختار الكلمة السرية. إذا أصاب يخطف الجولة.</p>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+            gd.options.map(function(opt) {
+              return '<button class="btn btn-sec btn-sm" data-act="fa-guess-word" data-w="' + esc(opt) + '">' + esc(opt) + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>'
       ) : gd.phase === 'result' ? (
         '<div style="margin-top:14px;padding:14px;background:rgba(245,185,66,0.16);border:1px solid var(--gold);border-radius:14px;text-align:center">' +
           '<b style="display:block;font-size:17px;margin-bottom:8px">' + esc(gd.winnerText) + '</b>' +
@@ -982,14 +992,15 @@ window.GAME_CONFIG = {"slug":"liars_table","title":"طاولة الكذابين"
               : '<b style="font-size:19px;color:var(--teal)">🎨 أنت فنّان أصيل!</b><p style="margin:6px 0 0;font-size:15px">الكلمة السرية هي: <b style="color:var(--gold)">' + esc(gd.secretWord) + '</b></p>') +
           '</div>'
         ) : '') +
+        (gd.phase === 'fake_guess' ? (
         '<div style="padding:12px;background:rgba(255,255,255,0.04);border-radius:14px">' +
-          '<b style="display:block;font-size:13.5px;margin-bottom:8px">تخمين الكلمة السرية (فرصة الرسام المندس لخطف الفوز):</b>' +
+          '<b style="display:block;font-size:13.5px;margin-bottom:8px">انكشف المندسّ! يختار الكلمة السرية (فرصته الأخيرة لخطف الفوز):</b>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
             gd.options.map(function(opt) {
               return '<button class="btn btn-sec btn-sm" data-act="fa-guess-word" data-w="' + esc(opt) + '">' + esc(opt) + '</button>';
             }).join('') +
           '</div>' +
-        '</div>' +
+        '</div>') : '') +
       '</div>';
     }
 
@@ -1305,14 +1316,16 @@ window.GAME_CONFIG = {"slug":"liars_table","title":"طاولة الكذابين"
       var vIdx = parseInt(btn.getAttribute('data-idx'), 10);
       gd.phase = 'result';
       if (vIdx === gd.fakeIdx) {
+        gd.phase = 'fake_guess';
         SFX.play('win');
-        gd.winnerText = '🎯 قفطة ناجحة! كشفتم الرسّام المندسّ (' + ST.players[gd.fakeIdx].name + ') — الكلمة السرية كانت: «' + gd.secretWord + '»!';
+        gd.winnerText = '🎯 قفطة ناجحة! كشفتم الرسّام المندسّ (' + ST.players[gd.fakeIdx].name + ')!';
       } else {
         SFX.play('alarm');
         gd.winnerText = '🎭 نجا الرسّام المندسّ (' + ST.players[gd.fakeIdx].name + ') وخدعكم جميعاً! الكلمة السرية كانت: «' + gd.secretWord + '»!';
       }
       renderAll();
     } else if (act === 'fa-guess-word') {
+      if (gd.phase !== 'fake_guess') return;
       var gw = btn.getAttribute('data-w');
       gd.phase = 'result';
       if (gw === gd.secretWord) {
@@ -1355,8 +1368,11 @@ window.GAME_CONFIG = {"slug":"liars_table","title":"طاولة الكذابين"
       gd.lastPlay = null;
       gd.pileCount = 0;
       renderAll();
-    } else if (act === 'v50-open') {
-      var num = parseInt(btn.getAttribute('data-num'), 10);
+    } else if (act === 'v50-open' || act === 'v50-random') {
+      // The random pick works on the control-only view too, where the vault grid is not shown.
+      var closed = gd.vaults.filter(function(v){ return !v.opened; });
+      if (act === 'v50-random' && !closed.length) return;
+      var num = act === 'v50-random' ? closed[Math.floor(Math.random() * closed.length)].num : parseInt(btn.getAttribute('data-num'), 10);
       var v = gd.vaults[num - 1];
       if (!v || v.opened) return;
       v.opened = true;
@@ -1378,13 +1394,6 @@ window.GAME_CONFIG = {"slug":"liars_table","title":"طاولة الكذابين"
         SFX.play('win');
       }
       renderAll();
-    } else if (act === 'v50-random') {
-      var closed = gd.vaults.filter(function(v){ return !v.opened; });
-      if (closed.length) {
-        var pick = closed[Math.floor(Math.random() * closed.length)];
-        var fakeBtn = document.querySelector('[data-act="v50-open"][data-num="' + pick.num + '"]');
-        if (fakeBtn) fakeBtn.click();
-      }
     } else if (act === 'v50-bank') {
       ST.teamScores[gd.turnTeam - 1] += gd.unbankedPot;
       ST.statusMsg = '🏦 أمّن الفريق ' + arNum(gd.turnTeam) + ' مبلغ ' + arNum(gd.unbankedPot) + ' نقطة في البنك الرسمي!';

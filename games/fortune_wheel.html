@@ -1424,7 +1424,7 @@ window.GAME_CONFIG = {"slug":"fortune_wheel","title":"عجلة الحظ","subtit
       '</div>';
     }
 
-    return '<div style="display:flex;flex-direction:column;gap:10px;text-align:center">' +
+    return '<div data-no-phone="1" style="display:flex;flex-direction:column;gap:10px;text-align:center">' +
       '<div style="padding:12px;background:rgba(255,255,255,0.05);border-radius:12px">' +
         '<b style="color:var(--gold)">🎮 أزرار التحكم</b>' +
         '<p style="margin:6px 0 0;font-size:12.5px;color:var(--muted)">استخدم الأزرار هنا، أو بدّل للشاشة من الشريط تحت.</p>' +
@@ -1499,6 +1499,10 @@ window.GAME_CONFIG = {"slug":"fortune_wheel","title":"عجلة الحظ","subtit
   function renderAll() {
     var root = document.getElementById('gameRoot');
     if (!root) return;
+    // Games whose buttons are all on the screen view have no control panel: open the screen and hide the tabs.
+    var phoneHtml = renderPhoneHtml();
+    var noPhone = phoneHtml.indexOf('data-no-phone="1"') !== -1;
+    if (noPhone) ST.viewMode = 'board';
     var showBoard = ST.viewMode === 'board' || ST.viewMode === 'both';
     var showPhone = ST.viewMode === 'phone' || ST.viewMode === 'both';
 
@@ -1528,15 +1532,15 @@ window.GAME_CONFIG = {"slug":"fortune_wheel","title":"عجلة الحظ","subtit
             '<div class="panel-head">' +
               '<div><span class="badge badge-gold">🎮 لوحة التحكم</span><h3 style="margin:6px 0 0;font-size:16.5px">أزرار اللعب</h3></div>' +
             '</div>' +
-            renderPhoneHtml() +
+            phoneHtml +
           '</aside>'
         ) : '') +
       '</div>' +
-      '<div class="view-tabs">' +
+      (noPhone ? '' : '<div class="view-tabs">' +
         '<button type="button" class="' + (ST.viewMode === 'phone' ? 'active' : '') + '" data-act="set-view" data-v="phone">🎮 التحكم</button>' +
         '<button type="button" class="' + (ST.viewMode === 'board' ? 'active' : '') + '" data-act="set-view" data-v="board">📺 الشاشة</button>' +
         '<button type="button" class="' + (ST.viewMode === 'both' ? 'active' : '') + '" data-act="set-view" data-v="both">🖥️ الاثنين</button>' +
-      '</div>';
+      '</div>');
 
     if (CFG.slug === 'draw_guess') {
       bindCanvasDrawing();

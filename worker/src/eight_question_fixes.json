@@ -1043,6 +1043,14 @@
   "anime_naruto_drive_q20_200": {
    "drop": true,
    "why": "نفس سؤال anime_naruto_q2_200"
+  },
+  "anime_naruto_more_q12_400": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  },
+  "anime_naruto_more_q13_400": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
   }
  },
  "basketball_nba": {
@@ -1131,6 +1139,30 @@
   "music_tarab_classics_drive_q19_200": {
    "drop": true,
    "why": "نفس سؤال music_tarab_classics_q11_400"
+  },
+  "music_tarab_classics_q3_200": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  },
+  "music_tarab_classics_q4_200": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  },
+  "music_tarab_classics_q17_600": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  },
+  "music_tarab_classics_drive_q21_400": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  },
+  "music_tarab_classics_drive_q22_400": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  },
+  "music_tarab_classics_drive_q24_600": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
   }
  },
  "qasas_alanbiya": {
@@ -1283,6 +1315,10 @@
   "anime_one_piece_drive_q20_200": {
    "drop": true,
    "why": "نفس معلومة anime_one_piece_q8_400"
+  },
+  "anime_one_piece_more_q16_400": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
   }
  },
  "club_alahli": {
@@ -1329,6 +1365,64 @@
   "series_friends_drive_q19_200": {
    "drop": true,
    "why": "نفس معلومة series_friends_q1_200"
+  }
+ },
+ "custom_1795534418414": {
+  "custom_1795534418414_poster_7_200": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  },
+  "custom_1795534418414_poster_10_400": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  },
+  "custom_1795534418414_poster_12_400": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  },
+  "custom_1795534418414_poster_17_600": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  },
+  "custom_1795534418414_poster_20_600": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  },
+  "custom_1795534418414_poster_21_600": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  },
+  "custom_1795534418414_poster_23_600": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  }
+ },
+ "country_morocco": {
+  "country_morocco_drive_q22_400": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  }
+ },
+ "arab_countries_general": {
+  "arab_countries_general_more_q55_200": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  }
+ },
+ "ancient_monuments": {
+  "ancient_monuments_drive_q21_400": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  }
+ },
+ "custom_1795538022326": {
+  "custom_1795538022326_poster_2_200": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
+  },
+  "custom_1795538022326_poster_7_200": {
+   "noQm": true,
+   "why": "صورة السؤال تكشف الجواب"
   }
  }
 }

@@ -1513,7 +1513,7 @@ body.board-mode-active .m8-banner { min-height: 0; }
 </div>
 </div>
 </div>
-<div id="toastContainer" class="fixed top-16 left-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+<div id="toastContainer" class="fixed top-16 left-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none" style="position:fixed;top:72px;left:16px;right:16px;margin-inline:auto;max-width:24rem;z-index:9999"></div>
 <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-48">
 <section id="viewSetup" class="space-y-4">
 <div id="m8ResumeBanner" class="hidden" role="status"></div>
@@ -8132,7 +8132,12 @@ success: 'bg-emerald-700 border-emerald-400 text-white',
 warn: 'bg-amber-600 border-amber-300 text-white',
 danger: 'bg-rose-700 border-rose-400 text-white'
 };
+// The same message already on screen is not stacked again (pressing a button twice).
+for (const old of container.children) if (old.textContent === msg && old.style.opacity !== '0') old.remove();
 el.className = `px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-bold transition-all duration-300 ${colors[variant] || colors.info}`;
+// Solid colours inline: the page's style sheet does not have every colour class.
+const solid = { info: ['#0f172a', '#38bdf8'], success: ['#047857', '#34d399'], warn: ['#d97706', '#fcd34d'], danger: ['#be123c', '#fb7185'] }[variant] || ['#0f172a', '#38bdf8'];
+el.style.background = solid[0]; el.style.borderColor = solid[1]; el.style.color = '#fff';
 el.textContent = msg;
 container.appendChild(el);
 setTimeout(() => {
