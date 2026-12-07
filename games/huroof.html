@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0A0F24">
-<title>ديوانية بلس — درب الحروف</title>
+<title>ديوانية بلس — خلية الحروف</title>
 <style>
 :root{--bg:#070B1A;--panel:#101733;--card:rgba(22,32,68,.9);--gold:#F5B942;--gold2:#FFE08A;--text:#F8FAFC;--muted:#94A3B8;--line:rgba(255,255,255,.1);--a:#F5B942;--a2:#FFE08A;--b:#2DD4BF;--b2:#99F6E4;--cell:#EEF2FF;--cellTxt:#0B1230}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -82,7 +82,7 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
 <div class="wrap">
   <div class="top">
     <button class="ibtn" id="helpBtn" type="button">❓ الشرح</button>
-    <div class="title">🛤️ <b>درب الحروف</b></div>
+    <div class="title">🐝 <b>خلية الحروف</b></div>
     <button class="ibtn hidden" id="menuBtn" type="button">⚙️ الإعدادات</button>
   </div>
 
@@ -91,8 +91,8 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
     <div class="card">
       <div class="lbl">الفريقين</div>
       <div class="teamrow">
-        <div class="t a"><input class="inp" id="nameA" maxlength="18" value="الفريق الذهبي"><small>↔️ يشق دربه من اليمين لليسار</small></div>
-        <div class="t b"><input class="inp" id="nameB" maxlength="18" value="الفريق الفيروزي"><small>↕️ يشق دربه من فوق لتحت</small></div>
+        <div class="t a"><input class="inp" id="nameA" maxlength="18" value="الفريق الذهبي"><small>↔️ يوصّل خلاياه من اليمين لليسار</small></div>
+        <div class="t b"><input class="inp" id="nameB" maxlength="18" value="الفريق الفيروزي"><small>↕️ يوصّل خلاياه من فوق لتحت</small></div>
       </div>
       <div class="lbl">وقت الإجابة</div>
       <div class="seg" id="segTime">
@@ -102,24 +102,24 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
       <div class="seg" id="segRounds">
         <button data-v="1">جولة وحدة</button><button data-v="2">أول من ياخذ جولتين</button><button data-v="3">أول من ياخذ ٣ جولات</button>
       </div>
-      <button class="btn gold" id="startBtn" type="button">🛤️ ابدأ اللعبة</button>
+      <button class="btn gold" id="startBtn" type="button">🐝 ابدأ اللعبة</button>
     </div>
     <div class="card help" style="font-size:15px">
       <p>🎤 <b>المقدّم</b> يفتح الشاشة (تلفزيون أو لابتوب أو جوال) ويختار حرف، ويقرأ السؤال بصوت عالي. <b>جواب كل سؤال يبدأ بنفس الحرف</b>.</p>
       <p>🙋 أسرع فريق يجاوب صح ياخذ الحرف ويتلوّن بلونه.</p>
-      <p>🏁 <b>الذهبي</b> يفوز إذا شق درب من <b>اليمين لليسار</b>، و<b>الفيروزي</b> إذا وصّل من <b>فوق لتحت</b>.</p>
+      <p>🏁 <b>الذهبي</b> يفوز إذا وصّل خط خلايا من <b>اليمين لليسار</b>، و<b>الفيروزي</b> إذا وصّل من <b>فوق لتحت</b>.</p>
     </div>
   </div>
 
   <!-- game -->
   <div id="game" class="hidden">
     <div class="score">
-      <div class="sc a" id="scA"><div><div class="nm" id="nmA"></div><div class="dir">↔️ يشق من اليمين لليسار</div></div><div class="pts" id="ptA">0</div></div>
+      <div class="sc a" id="scA"><div><div class="nm" id="nmA"></div><div class="dir">↔️ يوصّل من اليمين لليسار</div></div><div class="pts" id="ptA">0</div></div>
       <div class="mid" id="midTxt"><b>الجولة ١</b>أول من ياخذ ١</div>
-      <div class="sc b" id="scB"><div><div class="nm" id="nmB"></div><div class="dir">↕️ يشق من فوق لتحت</div></div><div class="pts" id="ptB">0</div></div>
+      <div class="sc b" id="scB"><div><div class="nm" id="nmB"></div><div class="dir">↕️ يوصّل من فوق لتحت</div></div><div class="pts" id="ptB">0</div></div>
     </div>
     <div class="boardbox"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
-    <div class="hintline" id="hint">اختاروا أي حرف من اللوحة 👆</div>
+    <div class="hintline" id="hint">اختاروا أي حرف من الخلية 👆</div>
     <div class="tools">
       <button class="ibtn" id="undoBtn" type="button">↩️ تراجع</button>
       <button class="ibtn" id="newRoundBtn" type="button">🔀 حروف جديدة</button>
@@ -167,18 +167,18 @@ button{cursor:pointer;border:none;background:none;touch-action:manipulation}
   <div class="big" id="winTitle"></div>
   <p id="winSub" style="color:#cbd5e1;font-weight:800;font-size:17px"></p>
   <button class="btn gold" id="nextRoundBtn" type="button">▶️ الجولة الجاية</button>
-  <button class="btn sm" id="seeBoardBtn" type="button">👀 شوفوا اللوحة</button>
+  <button class="btn sm" id="seeBoardBtn" type="button">👀 شوفوا الخلية</button>
 </div></div>
 
 <!-- help -->
 <div class="sheet" id="helpSheet"><div class="in help">
-  <h3>🛤️ طريقة اللعب</h3>
+  <h3>🐝 طريقة اللعب</h3>
   <p><b>الأدوات:</b> شاشة وحدة يشوفها الكل (تلفزيون، لابتوب أو جوال) ومقدّم يقرأ الأسئلة.</p>
   <p><b>١.</b> قسّموا نفسكم فريقين: <b style="color:var(--a)">الذهبي</b> و<b style="color:var(--b)">الفيروزي</b>.</p>
-  <p><b>٢.</b> الفريق اللي عليه الدور يختار حرف من اللوحة، والمقدّم يضغطه ويقرأ السؤال. <b>جواب السؤال يبدأ بنفس الحرف</b> (ما نحسب «ال» التعريف).</p>
+  <p><b>٢.</b> الفريق اللي عليه الدور يختار حرف من الخلية، والمقدّم يضغطه ويقرأ السؤال. <b>جواب السؤال يبدأ بنفس الحرف</b> (ما نحسب «ال» التعريف).</p>
   <p><b>٣.</b> أول فريق يجاوب صح (بالجرس أو برفع اليد) ياخذ الحرف. المقدّم يضغط اسم الفريق.</p>
   <p><b>٤.</b> الفريق اللي جاوب صح هو اللي يختار الحرف الجاي.</p>
-  <p><b>٥.</b> <b style="color:var(--a)">الذهبي</b> يفوز إذا شق درب حروف متصلة من <b>اليمين لليسار</b>. <b style="color:var(--b)">الفيروزي</b> يفوز إذا وصّل من <b>فوق لتحت</b>. ما يصير تعادل، لازم واحد يفوز.</p>
+  <p><b>٥.</b> <b style="color:var(--a)">الذهبي</b> يفوز إذا وصّل خط خلايا متلاصقة من <b>اليمين لليسار</b>. <b style="color:var(--b)">الفيروزي</b> يفوز إذا وصّل من <b>فوق لتحت</b>. ما يصير تعادل، لازم واحد يفوز.</p>
   <p>💡 إذا كان السؤال صعب اضغطوا «سؤال ثاني» لنفس الحرف. وإذا ضغطتوا غلط، اضغطوا الحرف الملوّن وتقدرون ترجعونها.</p>
   <button class="btn gold" id="helpClose" type="button">تمام 👍</button>
 </div></div>
@@ -294,7 +294,7 @@ function renderTop() {
   $('midTxt').innerHTML = '<b>الجولة ' + ar(S.round) + '</b>' + (S.target > 1 ? 'أول من ياخذ ' + ar(S.target) : 'جولة وحدة');
   $('scA').classList.toggle('turn', S.turn === 'a');
   $('scB').classList.toggle('turn', S.turn === 'b');
-  $('hint').textContent = S.won ? 'خلصت الجولة 🎉' : S.turn ? 'الدور على ' + (S.turn === 'a' ? S.nameA : S.nameB) + ': اختاروا حرف 👆' : 'اختاروا أي حرف من اللوحة 👆';
+  $('hint').textContent = S.won ? 'خلصت الجولة 🎉' : S.turn ? 'الدور على ' + (S.turn === 'a' ? S.nameA : S.nameB) + ': اختاروا حرف 👆' : 'اختاروا أي حرف من الخلية 👆';
   $('winABtn').textContent = '✅ ' + S.nameA; $('winBBtn').textContent = '✅ ' + S.nameB;
 }
 function render() { draw(); renderTop(); save(); }
@@ -431,7 +431,7 @@ $('undoBtn').addEventListener('click', function () {
   S.owner[h.i] = h.prev; render(); toast('↩️ تم التراجع');
 });
 $('newRoundBtn').addEventListener('click', function () {
-  if (S.owner.some(Boolean) && !S.won && !confirm('نبدأ لوحة جديدة ونمسح الجولة الحالية؟')) return;
+  if (S.owner.some(Boolean) && !S.won && !confirm('نبدأ خلية جديدة ونمسح الجولة الحالية؟')) return;
   if (S.won) S.round++;
   newBoard(); render();
 });
