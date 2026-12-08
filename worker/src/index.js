@@ -249,6 +249,9 @@ export default {
         const stored = await serveMedia(env, request, 'med_em_' + em[1]);
         return stored.status === 404 ? await serveRepoMedia(request, em[1] + '.' + em[2]) : stored;
       }
+      // «ركّز» answer frames: not in the static file store (uploads fail from the cloud workspace), read from GitHub.
+      const ff = url.pathname.match(/^\/focus-frames\/(fc_\d{2}_\d{1,3}\.webp)$/);
+      if (ff && (request.method === 'GET' || request.method === 'HEAD')) return await serveRepoMedia(request, ff[1], 'focus-frames');
       const media = url.pathname.match(/^\/media\/(med_[A-Za-z0-9_-]{6,60})$/);
       if (media && (request.method === 'GET' || request.method === 'HEAD')) return await serveMedia(env, request, media[1]);
 

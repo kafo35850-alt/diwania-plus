@@ -8158,7 +8158,7 @@ else if (h === 'youtube.com' || h === 'youtube-nocookie.com') id = x.searchParam
 return /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : '';
 } catch (e) { return ''; }
 }
-function dwOkUrl(u) { u = String(u || ''); return /^\/eight-media\/[a-f0-9]{20}\.(?:webp|mp4|mp3)$/.test(u) || /^\/media\/med_[A-Za-z0-9_-]+$/.test(u) || /^https:\/\//.test(u) ? u : ''; }
+function dwOkUrl(u) { u = String(u || ''); return /^\/eight-media\/[a-f0-9]{20}\.(?:webp|mp4|mp3)$/.test(u) || /^\/focus-frames\/fc_\d{2}_\d{1,3}\.webp$/.test(u) || /^\/media\/med_[A-Za-z0-9_-]+$/.test(u) || /^https:\/\//.test(u) ? u : ''; }
 function dwQuestionImageIsPoster(url, col) {
 if (!url || !col) return false;
 const posters = (window.__DW_CONTENT || {}).catPosters || {};
@@ -8944,8 +8944,17 @@ if (art) art.innerHTML = '';
 const stage = document.getElementById('qModalVisualStage');
 if (stage) stage.classList.add('hidden');
 el.textContent = m8QuestionPrompt(col, qObj);
+// The answer time starts now, not while the clip plays.
+startQuestionTimer(m8QTimer(qObj));
 });
 el.appendChild(btn);
+// The question timer is started right after this; hold it until the question is shown.
+setTimeout(() => {
+if (!btn.isConnected) return;
+stopQuestionTimer();
+state.modal.timerRemaining = m8QTimer(qObj);
+updateTimerUI();
+}, 0);
 }
 function renderQuestionVisual(m, col, qObj) {
 const visualStage = document.getElementById('qModalVisualStage');
