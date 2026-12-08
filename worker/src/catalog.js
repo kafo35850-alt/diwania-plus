@@ -305,31 +305,9 @@ async function getEightQuestions(env, rows) {
     });
     if (changed || next.length !== list.length) stored[slug] = next;
   }
-  limitSharedQuestionPictures(stored);
   return stored;
 }
 
-// One question picture is shown on at most 3 questions (a flag or a poster repeated on a whole category
-// gets boring). Kept: questions that point at the picture, and picture questions whose answer shows the same
-// picture. The rest go without the picture, by category order, so the result is stable.
-const PICTURE_WORDS = /الصور|صورة|بالمقطع|المقطع|الصوت|اسمع|تسمع|شعار|اللقطة|لقطة|المشهد|يظهر|تشوف|الظاهر|المبين|المبيّن|هالـ?\S*|هذا|هذه|هذي/;
-function limitSharedQuestionPictures(stored) {
-  const seen = new Map();
-  for (const [slug, list] of Object.entries(stored)) {
-    if (!Array.isArray(list) || !slug || slug.startsWith('rebus')) continue;
-    let changed = false;
-    const next = list.map((q) => {
-      const u = q && q.qm && q.qm.t === 'image' && q.qm.u;
-      if (!u || (q.am && q.am.u === u) || PICTURE_WORDS.test(String(q.q || ''))) return q;
-      const n = (seen.get(u) || 0) + 1;
-      seen.set(u, n);
-      if (n <= 3) return q;
-      changed = true;
-      return { ...q, qm: null };
-    });
-    if (changed) stored[slug] = next;
-  }
-}
 
 function applyEightQuestionRevisions(stored, revisions) {
   for (const [slug, review] of Object.entries(revisions)) {

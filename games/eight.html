@@ -8927,6 +8927,26 @@ img.style.clipPath = cropped && focus ? `inset(${pct(y - half)} ${pct(1 - x - ha
 state.modal.photoCropped = cropped;
 document.getElementById('m8PhotoChallengeToggle').setAttribute('aria-pressed', String(cropped));
 }
+// «ركّز» questions: the clip plays first with the question hidden. «اعرض السؤال» removes the clip (no second look)
+// and shows the question.
+function m8WatchFirst(col, qObj) {
+if (!qObj || !qObj.watchFirst || state.modal.answerRevealed) return;
+const el = document.getElementById('qModalQuestionText');
+el.textContent = '👀 ركّزوا في المقطع لين آخره… السؤال يطلع بعده';
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'mt-3 px-5 py-2 rounded-2xl font-black text-base';
+btn.style.cssText = 'display:block;margin:12px auto 0;background:#f59e0b;color:#111;border:0';
+btn.textContent = '✅ خلص المقطع، اعرض السؤال';
+btn.addEventListener('click', () => {
+const art = document.getElementById('visualArtContainer');
+if (art) art.innerHTML = '';
+const stage = document.getElementById('qModalVisualStage');
+if (stage) stage.classList.add('hidden');
+el.textContent = m8QuestionPrompt(col, qObj);
+});
+el.appendChild(btn);
+}
 function renderQuestionVisual(m, col, qObj) {
 const visualStage = document.getElementById('qModalVisualStage');
 const visualControls = document.getElementById('qModalVisualControls');
@@ -9200,6 +9220,7 @@ document.getElementById('qModalSurpriseBanner').classList.add('hidden');
 document.getElementById('deductionSpecialControls').classList.add('hidden');
 document.getElementById('qModalPitBanner').classList.add('hidden');
 document.getElementById('qModalQuestionText').textContent = m8QuestionPrompt(col, qObj);
+m8WatchFirst(col, qObj);
 document.getElementById('qModalHintBox').classList.add('hidden');
 document.getElementById('qModalChoicesGrid').classList.add('hidden');
 document.getElementById('answerRevealContainer').classList.add('hidden');
@@ -9422,6 +9443,7 @@ const opt = prepareChoiceOptions(nq);
 Object.assign(qObj, nq, { options: opt.options, correctIndex: opt.correctIndex }, keep);
 m8OpenAttempt(col, qObj);
 document.getElementById('qModalQuestionText').textContent = m8QuestionPrompt(col, qObj);
+m8WatchFirst(col, qObj);
 m8SetAnswerText(qObj);
 document.getElementById('qModalVerifyText').textContent = qObj.info;
 document.getElementById('qModalHintBox').classList.add('hidden');
