@@ -1856,5 +1856,14 @@ body.show-board .tabs{left:14px;transform:none;bottom:34px}
 })();
 </script>
 
+<script>/* Arabic-Indic and Persian digits typed into number boxes (room codes) become 0-9, and anything else is dropped. */
+document.addEventListener('input', function (e) {
+  var el = e.target;
+  if (!el || el.tagName !== 'INPUT' || el.getAttribute('inputmode') !== 'numeric') return;
+  var v = el.value.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+                  .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+                  .replace(/\D/g, '');
+  if (v !== el.value) el.value = v;
+}, true);</script>
 </body>
 </html>
