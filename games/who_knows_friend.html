@@ -613,7 +613,7 @@ canvas.draw-pad {
 window.GAME_CONFIG = {"slug":"who_knows_friend","title":"مين فينا؟","subtitle":"أسئلة الشلة والمواقف الشخصية · تصويت فوري بالجوال · إضافة أسئلة مخصصة","accent":"#F59E0B","questions":["من هو أكثر شخص في الشلة يتأخر عن المواعيد ويقول «أنا عند الإشارة»؟","من هو أكثر شخص ممكن يسافر فجأة بدون ما يخطط قبلها؟","من هو أكثر شخص ينسى أغراضه (شاحن، مفاتيح، سماعة) في الاستراحة؟","من هو أكثر شخص يعرف يرتّب السفرات والميزانية للشلة كلها؟","مين أكثر واحد في الشلة يقول «جاي» وهو توه بيلبس؟","مين أكثر واحد يطلب أكل وما يدفع؟","مين أكثر واحد ينام أول واحد في الاستراحة؟","مين أكثر واحد يضيع مفاتيحه؟","مين أكثر واحد يحب يتصور؟","مين أكثر واحد يعصّب لو خسر في البلوت؟","مين أكثر واحد يتأخر على الرد في القروب؟","مين أكثر واحد يرسل مقاطع في القروب؟","مين أكثر واحد يعرف أخبار الكل؟","مين أكثر واحد يحب التخفيضات؟","مين أكثر واحد يقدر يعيش بدون جوال يوم كامل؟","مين أكثر واحد بيصير مشهور؟","مين أكثر واحد يطبخ زين؟","مين أكثر واحد يضحك على أي شي؟","مين أكثر واحد يكذب كذبات بيضا؟","مين أكثر واحد يحب السفر؟","مين أكثر واحد يصرف فلوسه أول الشهر؟","مين أكثر واحد يعرف يسوق بالرمل؟","مين أكثر واحد يغيّر رأيه بسرعة؟","مين أكثر واحد يحب الحلا؟","مين أكثر واحد يخاف من الصراصير؟","مين أكثر واحد يقول «آخر مرة» ويرجع يسويها؟","مين أكثر واحد يتحمس للمباريات؟","مين أكثر واحد يكون منظّم الطلعات؟","مين أكثر واحد يتأخر على الدوام؟","مين أكثر واحد عنده ألعاب بلايستيشن؟","مين أكثر واحد يقدر يقنعك بأي شي؟","مين أكثر واحد بيتزوج أول؟","مين أكثر واحد يحب القهوة؟","مين أكثر واحد يقول نكت بايخة؟","مين أكثر واحد ينسى المناسبات؟","مين أكثر واحد يحب البر؟","مين أكثر واحد يقعد على جواله وقت السوالف؟","مين أكثر واحد صوته عالي؟","مين أكثر واحد يجيب العلم قبل الكل؟","مين أكثر واحد يعرف يصلّح أي شي خربان؟","مين أكثر واحد يحب الأفلام الرعب؟","مين أكثر واحد يقول «بكرة أبدأ الدايت»؟","مين أكثر واحد كريم مع الشلة؟","مين أكثر واحد يكسب في التحديات؟","مين أكثر واحد ينسى يرد على المكالمات؟","مين أكثر واحد يقعد للفجر؟","مين أكثر واحد يحب يعطي نصايح؟","مين أكثر واحد يصير زعلان بسرعة ويرضى بسرعة؟","مين أكثر واحد يتكلم عن أكله كثير؟","مين أكثر واحد يقدر يطلع الشلة من أي مشكلة؟","مين أكثر واحد بيصير مليونير؟","مين أكثر واحد يعرف كل الأغاني؟","مين أكثر واحد يجيب الهدايا الحلوة؟","مين أكثر واحد لو ضاع في البر بيرجع بروحه؟"]};
 /*dw-shuffle-rounds*/ (function (c) { if (!c) return; Object.keys(c).forEach(function (k) { var a = c[k]; if (!Array.isArray(a) || ["segments","decks","wordPacks"].indexOf(k) !== -1) return; for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } }); })(window.GAME_CONFIG);
 </script>
-<script id="dwHelpData">window.DW_HELP = {"title":"شرح لعبة: من يعرف صاحبه؟ — ديوانية بلس","subtitle":"أسئلة عن أعضاء المجموعة قابلة للتعديل والإضافة الفورية","tabs":[{"label":"فكرة اللعبة","lead":"أسئلة طريفة عن أعضاء الشلة (من الأكثر تأخراً؟ من يسافر فجأة؟) مع إمكانية كتابة وإضافة أسئلتكم الخاصة مباشرة أثناء اللعب!","steps":[{"h":"١. التصويت وكشف الأغلبية","t":"يصوّت الجميع وتظهر حصيلة الأصوات على الشاشة."}]}]};</script>
+<script id="dwHelpData">window.DW_HELP = {"title": "مين يعرف صاحبه — ديوانية بلس", "subtitle": "من ٣ إلى ١٠ · جوال واحد يتمرر · تصويت سري", "tabs": [{"label": "طريقة اللعب", "lead": "يطلع سؤال مثل «مين أكثر واحد يتأخر؟».", "steps": [{"h": "التصويت بالسر", "t": "الجوال يلف على الكل، وكل واحد يختار اسم بدون ما أحد يشوف."}, {"h": "النتيجة", "t": "بعد آخر صوت تنكشف الأصوات على الشاشة، والأكثر ياخذ التاج 👑."}, {"h": "أسئلتكم", "t": "تقدرون تضيفون أسئلة من عندكم عن الشلة."}]}]};</script>
 <div id="gameRoot"></div>
 <div id="qrModal" class="modal-bg">
   <div class="modal-card" style="text-align:center">
@@ -806,6 +806,11 @@ window.GAME_CONFIG = {"slug":"who_knows_friend","title":"مين فينا؟","sub
     ST.statusMsg = 'دور السوبرفايزر (قائد الفريق الأحمر 🔴) لإعطاء شفرة من كلمة واحدة وعدد البطاقات المرتبطة.';
   }
 
+  function wkNextQ() {
+    var pool = (ST.wkCustom || []).concat(CFG.questions);
+    if (!ST.wkOrder || !ST.wkOrder.length) ST.wkOrder = shuffle(pool.slice());
+    return ST.wkOrder.pop();
+  }
   function initGameEngine() {
     stopTimer();
     var slug = CFG.slug;
@@ -921,14 +926,17 @@ window.GAME_CONFIG = {"slug":"who_knows_friend","title":"مين فينا؟","sub
       };
       ST.statusMsg = 'المكتبة الصامتة ولا تضحك: نفّذ التحدي بصمت تام ودون ابتسامة — أي صوت يرصده عداد الضجيج يخصم النقاط!';
     } else if (slug === 'who_knows_friend') {
+      var wkNames = ST.wkNames || [];
       ST.gameData = {
-        questions: CFG.questions.slice(),
-        qIdx: 0,
+        phase: wkNames.length ? 'pass' : 'setup',
+        names: wkNames.slice(),
+        voter: 0,
+        open: false,
         votes: {},
-        revealed: false,
-        targetPlayer: ST.players[0].name
+        q: wkNames.length ? wkNextQ() : '',
+        err: ''
       };
-      ST.statusMsg = 'من يعرف صاحبه؟ صوّتوا لأكثر شخص ينطبق عليه السؤال أو أضف سؤالاً مخصصاً عن شلتكم!';
+      ST.statusMsg = wkNames.length ? 'مرّروا الجوال: كل واحد يصوّت بالسر.' : 'اكتبوا أسماء الشلة (٣ إلى ١٠).';
     } else if (slug === 'draw_guess') {
       var item = CFG.prompts[(ST.round - 1) % CFG.prompts.length];
       ST.gameData = {
@@ -1257,22 +1265,14 @@ window.GAME_CONFIG = {"slug":"who_knows_friend","title":"مين فينا؟","sub
 
     // 9. WHO KNOWS FRIEND (من يعرف صاحبه؟)
     if (slug === 'who_knows_friend') {
-      var curQ = gd.questions[gd.qIdx % gd.questions.length];
-      return '<div class="score-strip">' +
-        '<div class="score-box active-turn"><span>👥 سؤال الشلة رقم ' + arNum(gd.qIdx + 1) + '</span><b style="color:var(--gold)">قابل للتعديل والإضافة</b></div>' +
-      '</div>' +
-      '<div style="background:rgba(245,185,66,0.14);border:2px solid var(--gold);padding:22px;border-radius:18px;text-align:center;margin-bottom:14px">' +
-        '<h3 style="margin:0;font-size:23px">' + esc(curQ) + '</h3>' +
-      '</div>' +
-      '<div class="grid-4" style="margin-bottom:14px">' +
-        ST.players.map(function(p) {
-          var cnt = gd.votes[p.name] || 0;
-          return '<button type="button" class="btn btn-sec" style="flex-direction:column;padding:14px" data-act="wk-vote" data-name="' + esc(p.name) + '">' +
-            '<b>' + esc(p.name) + '</b>' +
-            '<span class="badge badge-gold">' + arNum(cnt) + ' أصوات</span>' +
-          '</button>';
-        }).join('') +
-      '</div>';
+      if (gd.phase === 'setup') return '<div style="text-align:center;padding:20px;font-weight:900;font-size:18px">👥 اكتبوا أسماءكم في جوال المضيف</div>';
+      var bd = '<div style="background:rgba(245,185,66,0.14);border:2px solid var(--gold);padding:22px;border-radius:18px;text-align:center;margin-bottom:14px">' +
+        '<h3 style="margin:0;font-size:23px">' + esc(gd.q) + '</h3></div>';
+      if (gd.phase !== 'reveal') return bd + '<div style="text-align:center;font-weight:800">🗳️ صوّت ' + arNum(gd.voter) + ' من ' + arNum(gd.names.length) + '</div>';
+      var tally = gd.names.map(function(n) { return { n: n, c: gd.votes[n] || 0 }; }).sort(function(x, y) { return y.c - x.c; });
+      return bd + '<div class="grid-4">' + tally.map(function(t, i) {
+        return '<div class="score-box ' + (i === 0 && t.c ? 'active-turn' : '') + '"><b>' + (i === 0 && t.c ? '👑 ' : '') + esc(t.n) + '</b><span class="badge badge-gold">' + arNum(t.c) + ' صوت</span></div>';
+      }).join('') + '</div>';
     }
 
     // 10. DRAW & GUESS + FAKE ARTIST (ارسم وخمّن والرسام المندس)
@@ -1395,11 +1395,29 @@ window.GAME_CONFIG = {"slug":"who_knows_friend","title":"مين فينا؟","sub
     }
 
     if (slug === 'who_knows_friend') {
-      return '<div style="display:flex;flex-direction:column;gap:10px">' +
-        '<label style="font-size:13px;color:var(--muted)">أضف سؤالاً مخصصاً عن شلتكم ليظهر فوراً على الشاشة:</label>' +
-        '<input id="wkCustomQInp" class="inp" placeholder="مثال: من أكثر شخص ينسى محفظته في الطلعات؟">' +
-        '<button type="button" class="btn btn-gold btn-sm" data-act="wk-add-q">+ إضافة السؤال وعرضه فوراً</button>' +
-      '</div>';
+      var W = function(h) { return '<div style="display:flex;flex-direction:column;gap:10px;text-align:center">' + h + '</div>'; };
+      if (gd.phase === 'setup') {
+        var dr = ST.wkDraft || ['', '', ''];
+        return W('<div style="font-weight:900">أسماء الشلة (٣ إلى ١٠)</div>' +
+          dr.map(function(v, i) { return '<input class="inp wk-name" maxlength="14" placeholder="لاعب ' + arNum(i + 1) + '" value="' + esc(v) + '">'; }).join('') +
+          '<div style="display:flex;gap:8px;justify-content:center">' +
+            (dr.length < 10 ? '<button type="button" class="btn btn-sec btn-sm" data-act="wk-add">+ لاعب</button>' : '') +
+            (dr.length > 3 ? '<button type="button" class="btn btn-sec btn-sm" data-act="wk-del">− لاعب</button>' : '') +
+          '</div>' +
+          (gd.err ? '<div style="color:var(--rose);font-weight:800;font-size:13px">' + esc(gd.err) + '</div>' : '') +
+          '<button type="button" class="btn btn-gold" data-act="wk-start">يلا نبدأ ⬅</button>');
+      }
+      if (gd.phase === 'pass') {
+        var who = gd.names[gd.voter];
+        if (!gd.open) return W('<div style="font-size:13px;color:var(--muted)">' + esc(gd.q) + '</div><div style="font-size:18px;font-weight:900">📱 عطوا الجوال لـ ' + esc(who) + '</div><button type="button" class="btn btn-gold" data-act="wk-open">🗳️ أنا ' + esc(who) + ' — أصوّت</button>');
+        return W('<div style="font-weight:900">' + esc(gd.q) + '</div><div style="font-size:13px;color:var(--muted)">اختار بالسر يا ' + esc(who) + ':</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + gd.names.map(function(n) { return '<button type="button" class="btn btn-sec" data-act="wk-vote" data-name="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>');
+      }
+      return W('<button type="button" class="btn btn-gold" data-act="wk-next">السؤال التالي ⬅</button>' +
+        '<details style="text-align:start"><summary style="cursor:pointer;font-size:13px">+ أضف سؤال من عندكم</summary>' +
+          '<input id="wkCustomQInp" class="inp" maxlength="120" placeholder="مثال: مين أكثر واحد ينسى محفظته؟" style="margin-top:8px">' +
+          '<button type="button" class="btn btn-sec btn-sm" data-act="wk-add-q" style="margin-top:6px">أضف وخلّه الجاي</button></details>' +
+        '<button type="button" class="btn btn-sec btn-sm" data-act="wk-edit">تعديل الأسماء</button>');
     }
 
     if (slug === 'draw_guess') {
@@ -1854,20 +1872,47 @@ window.GAME_CONFIG = {"slug":"who_knows_friend","title":"مين فينا؟","sub
       renderAll();
     }
     // WHO KNOWS FRIEND ACTIONS
-    else if (act === 'wk-vote') {
+    else if (act === 'wk-add' || act === 'wk-del') {
+      var d = [].map.call(document.querySelectorAll('.wk-name'), function(i) { return i.value; });
+      if (act === 'wk-add' && d.length < 10) d.push('');
+      if (act === 'wk-del' && d.length > 3) d.pop();
+      ST.wkDraft = d; renderAll();
+    } else if (act === 'wk-start') {
+      var ln = [].map.call(document.querySelectorAll('.wk-name'), function(i) { return i.value.trim(); });
+      ST.wkDraft = ln;
+      ln = ln.map(function(v, i) { return v || ('لاعب ' + arNum(i + 1)); });
+      if (ln.filter(function(v, i) { return ln.indexOf(v) === i; }).length !== ln.length) { gd.err = 'فيه اسمين متشابهين، غيّروا واحد.'; renderAll(); return; }
+      ST.wkNames = ln; initGameEngine(); renderAll();
+    } else if (act === 'wk-edit') {
+      ST.wkDraft = (ST.wkNames || []).slice(); ST.wkNames = null; initGameEngine(); renderAll();
+    } else if (act === 'wk-open') {
+      if (gd.phase !== 'pass') return;
+      gd.open = true; renderAll();
+    } else if (act === 'wk-vote') {
+      if (gd.phase !== 'pass' || !gd.open) return;
       var nm = btn.getAttribute('data-name');
       gd.votes[nm] = (gd.votes[nm] || 0) + 1;
+      gd.open = false; gd.voter++;
       AUDIO.sfx('click');
+      if (gd.voter >= gd.names.length) {
+        gd.phase = 'reveal';
+        var top = gd.names.slice().sort(function(x, y) { return (gd.votes[y] || 0) - (gd.votes[x] || 0); });
+        var mx = gd.votes[top[0]] || 0;
+        var tops = top.filter(function(n) { return (gd.votes[n] || 0) === mx; });
+        ST.statusMsg = tops.length > 1 ? '🤝 تعادل: ' + tops.join(' و ') : '👑 الشلة اختارت: ' + tops[0];
+        AUDIO.sfx('win');
+      }
       renderAll();
+    } else if (act === 'wk-next') {
+      initGameEngine(); renderAll();
     } else if (act === 'wk-add-q') {
       var qInp = document.getElementById('wkCustomQInp');
-      if (qInp && qInp.value.trim()) {
-        gd.questions.unshift(qInp.value.trim());
-        gd.qIdx = 0;
-        gd.votes = {};
-        AUDIO.sfx('win');
-        renderAll();
-      }
+      var qv = qInp ? qInp.value.trim() : '';
+      if (!qv) return;
+      ST.wkCustom = (ST.wkCustom || []).concat([qv]);
+      ST.wkOrder = (ST.wkOrder || []).concat([qv]);
+      AUDIO.sfx('win');
+      initGameEngine(); renderAll();
     }
     // DRAW & GUESS ACTIONS
     else if (act === 'dg-mode') {
