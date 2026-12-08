@@ -7281,7 +7281,7 @@ return { team1: m.team1Name || 'الفريق الأول', team2: m.team2Name || 
 }
 function bzRoundOpen() {
 const q = document.getElementById('questionModal');
-return !!(state.match && state.match.active && state.match.activeCell && q && !q.classList.contains('hidden'));
+return !!(state.match && state.match.active && state.match.activeCell && !state.modal.watchingClip && q && !q.classList.contains('hidden'));
 }
 function bzHostSend(type, fields) {
 try { if (hostRoom) hostRoom.send(type, fields); } catch (e) { }
@@ -8930,7 +8930,8 @@ document.getElementById('m8PhotoChallengeToggle').setAttribute('aria-pressed', S
 // «ركّز» questions: the clip plays first with the question hidden. «اعرض السؤال» removes the clip (no second look)
 // and shows the question.
 function m8WatchFirst(col, qObj) {
-if (!qObj || !qObj.watchFirst || state.modal.answerRevealed) return;
+state.modal.watchingClip = Boolean(qObj?.watchFirst && !state.modal.answerRevealed);
+if (!state.modal.watchingClip) return;
 const el = document.getElementById('qModalQuestionText');
 el.textContent = '👀 ركّزوا في المقطع لين آخره… السؤال يطلع بعده';
 const btn = document.createElement('button');
@@ -8939,11 +8940,17 @@ btn.className = 'mt-3 px-5 py-2 rounded-2xl font-black text-base';
 btn.style.cssText = 'display:block;margin:12px auto 0;background:#f59e0b;color:#111;border:0';
 btn.textContent = '✅ خلص المقطع، اعرض السؤال';
 btn.addEventListener('click', () => {
+if (!state.modal.watchingClip) return;
+state.modal.watchingClip = false;
 const art = document.getElementById('visualArtContainer');
 if (art) art.innerHTML = '';
 const stage = document.getElementById('qModalVisualStage');
 if (stage) stage.classList.add('hidden');
 el.textContent = m8QuestionPrompt(col, qObj);
+state.modal.questionOpenedAt = performance.now();
+m8BuzzRoundStart();
+startQuestionTimer(m8QTimer(qObj));
+m8ApplyArmedLifelines(state.match);
 });
 el.appendChild(btn);
 }
@@ -9197,7 +9204,6 @@ state.modal.doubleForTeam = null;
 state.modal.buzzerWinner = null;
 state.modal.buzzerPlayerName = null;
 state.modal.questionOpenedAt = performance.now();
-m8BuzzRoundStart();
 state.modal.answerRevealed = false; { const qc = document.getElementById('questionModalCard'); if (qc) qc.classList.remove('m8-rv'); }
 state.modal.viewingQuestion = false;
 state.modal.qStageHiddenOnReveal = false;
@@ -9259,11 +9265,18 @@ document.getElementById('awardT4Pts').textContent = `+${qObj.points}`;
 m8ApplySurpriseUI(qObj, true);
 document.getElementById('questionModal').classList.remove('hidden');
 startQuestionTimer(m8QTimer(qObj));
+if (!state.modal.watchingClip) {
+m8BuzzRoundStart();
+m8ApplyArmedLifelines(m);
+}
+}
+function m8ApplyArmedLifelines(m) {
 if (m.armedLifelines) {
 const armedTeam = m.armedLifelines.team || state.modal.answeringTeam || m.currentTurn;
 if (m.armedLifelines.swap && m.lifelines[armedTeam].swap) {
 m.armedLifelines.swap = false;
 triggerSwapQuestionLifeline();
+if (state.modal.watchingClip) return;
 }
 if (m.armedLifelines.pit && m.lifelines[armedTeam].pit) {
 m.armedLifelines.pit = false;
@@ -9317,6 +9330,7 @@ const card = document.getElementById('questionModalCard'); if (card) card.classL
 if (on) { const md = document.getElementById('questionModal'); if (md) md.scrollTop = 0; try { window.scrollTo(0, 0); } catch (e) {} }
 }
 function revealAnswerAndSurprise() {
+if (state.modal.watchingClip) return;
 if (state.modal.viewingQuestion) { m8BackToAnswer(); return; }
 m8StopAnswerCountdown();
 const cell = state.match.activeCell;
@@ -9403,6 +9417,7 @@ return `<button type="button" data-use-life="${k}" ${on ? '' : 'disabled'} class
 renderSideScores();
 }
 function passQuestionToOtherTeam() {
+if (state.modal.watchingClip) return;
 playSound('buzzer');
 const keys = activeTeamKeys();
 const cur = keys.indexOf(state.modal.answeringTeam || state.match.currentTurn);
@@ -9442,6 +9457,7 @@ Object.keys(qObj).forEach(k => { delete qObj[k]; });
 const opt = prepareChoiceOptions(nq);
 Object.assign(qObj, nq, { options: opt.options, correctIndex: opt.correctIndex }, keep);
 m8OpenAttempt(col, qObj);
+state.modal.answerRevealed = false;
 document.getElementById('qModalQuestionText').textContent = m8QuestionPrompt(col, qObj);
 m8WatchFirst(col, qObj);
 m8SetAnswerText(qObj);
@@ -9451,6 +9467,7 @@ document.getElementById('qModalChoicesGrid').classList.add('hidden');
 document.getElementById('answerRevealContainer').classList.add('hidden');
 state.modal.answerRevealed = false; { const qc = document.getElementById('questionModalCard'); if (qc) qc.classList.remove('m8-rv'); }
 renderQuestionVisual(m, col, qObj);
+if (state.modal.watchingClip) m8BuzzRoundEnd();
 startQuestionTimer(m8QTimer(qObj));
 updateModalLifelineButtons();
 renderBoardView();
@@ -9496,6 +9513,7 @@ function closeQuestionModal() {
 m8AnswerMode(false);
 m8StopAnswerCountdown();
 stopQuestionTimer();
+state.modal.watchingClip = false;
 const modal = document.getElementById('questionModal');
 modal.querySelectorAll('audio, video').forEach((media) => media.pause());
 modal.classList.add('hidden');
@@ -9514,8 +9532,9 @@ function startQuestionTimer(seconds) {
 stopQuestionTimer();
 state.modal.timerTotal = seconds;
 state.modal.timerRemaining = seconds;
-state.modal.timerPaused = false;
+state.modal.timerPaused = Boolean(state.modal.watchingClip);
 updateTimerUI();
+if (state.modal.watchingClip) return;
 state.modal.timerInterval = setInterval(() => {
 if (state.modal.timerPaused) return;
 if (state.modal.timerRemaining > 0) {
@@ -9554,6 +9573,7 @@ circ.classList.toggle('m8-timer-zero', r === 0);
 try { m8PixTick(); } catch (e) {}
 }
 function triggerOptionsLifeline(teamKey) {
+if (state.modal.watchingClip) return;
 const cell = state.match.activeCell;
 if (!cell) return;
 const m = state.match;
@@ -9597,6 +9617,7 @@ renderBoardView();
 showToast('🎯 تم إظهار الخيارات الأربعة!', 'info');
 }
 function triggerHintLifeline(teamKey) {
+if (state.modal.watchingClip) return;
 const cell = state.match.activeCell;
 if (!cell) return;
 const m = state.match;
@@ -9618,6 +9639,7 @@ showToast('💡 تم كشف التلميح الذكي وإضافة 30 ثانية
 }
 // New help tools (used from inside the question).
 function m8UseNewLifeline(key) {
+if (state.modal.watchingClip) return;
 const cell = state.match.activeCell;
 if (!cell) return;
 const m = state.match;
@@ -9692,6 +9714,7 @@ const tName = getTeamName(tKey);
 showToast(`🪤 فعّل «${tName}» وسيلة الحفرة! إذا أجاب صح سيخصم نقاط السؤال من الخصم أيضاً!`, 'warn');
 }
 function pressBuzzer(teamKey, playerName = '') {
+if (state.modal.watchingClip) return;
 if (state.modal.buzzerWinner) return;
 playSound('buzzer');
 state.modal.buzzerWinner = teamKey;
@@ -11187,6 +11210,7 @@ switchView('setup');
 });
 document.getElementById('closeQuestionModalBtn').addEventListener('click', () => closeQuestionModal());
 document.getElementById('qTimerToggleBtn').addEventListener('click', () => {
+if (state.modal.watchingClip) return;
 state.modal.timerPaused = !state.modal.timerPaused;
 updateTimerUI();
 });
@@ -11194,6 +11218,7 @@ document.getElementById('qTimerResetBtn').addEventListener('click', () => {
 { const c = state.match.activeCell; const q = c && state.match.boardColumns[c.colIdx].questions[c.qIdx]; startQuestionTimer(m8QTimer(q)); }
 });
 document.getElementById('qTimerAdd15Btn').addEventListener('click', () => {
+if (state.modal.watchingClip) return;
 state.modal.timerRemaining += 15;
 updateTimerUI();
 });
