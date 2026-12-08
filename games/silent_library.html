@@ -1531,7 +1531,7 @@ window.GAME_CONFIG = {"slug":"silent_library","title":"ممنوع تضحك","sub
         (showPhone ? (
           '<aside class="panel-box">' +
             '<div class="panel-head">' +
-              '<div><span class="badge badge-gold">🎮 لوحة التحكم</span><h3 style="margin:6px 0 0;font-size:16.5px">أزرار اللعب</h3></div>' +
+              '<div><span class="badge badge-gold">🎮 لوحة التحكم</span><h3 style="margin:6px 0 0;font-size:16.5px">' + (!showBoard && ST.statusMsg ? esc(ST.statusMsg) : 'أزرار اللعب') + '</h3></div>' +
             '</div>' +
             phoneHtml +
           '</aside>'

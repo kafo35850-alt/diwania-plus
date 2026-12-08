@@ -955,7 +955,9 @@ window.GAME_CONFIG = {"slug":"how_much_price","title":"كم سعره؟","subtitl
       };
       ST.statusMsg = 'تحدي الملاعب والرياضات الإلكترونية: كرة قدم، ملاعب، شعارات، EA FC، Valorant، وRocket League!';
     } else if (slug === 'how_much_price') {
-      var prod = CFG.products[(ST.round - 1) % CFG.products.length];
+      // Random order, no repeats until every product has been shown.
+      if (!ST.hpOrder || !ST.hpOrder.length) ST.hpOrder = shuffle(CFG.products.slice());
+      var prod = ST.hpOrder.pop();
       ST.gameData = {
         prod: prod,
         teamGuesses: [0, 0],
@@ -1416,11 +1418,21 @@ window.GAME_CONFIG = {"slug":"how_much_price","title":"كم سعره؟","subtitl
     }
 
     if (slug === 'how_much_price') {
+      if (gd.revealed) {
+        return '<div style="display:flex;flex-direction:column;gap:10px;text-align:center">' +
+          '<div style="font-size:14px;color:var(--muted)">' + esc(gd.prod.name) + '</div>' +
+          '<div style="font-size:24px;font-weight:900;color:var(--teal)">السعر الحقيقي: ' + arNum(gd.prod.price) + ' ر.س</div>' +
+          (gd.winnerText ? '<div style="padding:10px;background:rgba(16,185,129,0.2);border-radius:12px;font-weight:900">' + esc(gd.winnerText) + '</div>' : '') +
+          '<button type="button" class="btn btn-gold" data-act="next-round">المنتج التالي ⬅</button>' +
+        '</div>';
+      }
       return '<div style="display:flex;flex-direction:column;gap:10px">' +
-        '<label style="font-size:13px;color:var(--muted)">أدخل تخمين الفريق ١ للسعر (ر.س):</label>' +
-        '<input id="hpGuess1" type="number" class="inp" value="2500">' +
-        '<label style="font-size:13px;color:var(--muted)">أدخل تخمين الفريق ٢ للسعر (ر.س):</label>' +
-        '<input id="hpGuess2" type="number" class="inp" value="3200">' +
+        '<div style="padding:10px;background:rgba(255,255,255,0.06);border-radius:12px;text-align:center;font-weight:800">🏷️ ' + esc(gd.prod.name) + '</div>' +
+        '<label for="hpGuess1" style="font-size:13px;color:var(--muted)">تخمين الفريق ١ (ر.س):</label>' +
+        '<input id="hpGuess1" type="number" inputmode="numeric" min="0" class="inp" placeholder="مثال: 250">' +
+        '<label for="hpGuess2" style="font-size:13px;color:var(--muted)">تخمين الفريق ٢ (ر.س):</label>' +
+        '<input id="hpGuess2" type="number" inputmode="numeric" min="0" class="inp" placeholder="مثال: 300">' +
+        (gd.err ? '<div style="color:var(--rose);font-size:13px;font-weight:800;text-align:center">' + esc(gd.err) + '</div>' : '') +
         '<button type="button" class="btn btn-gold" data-act="hp-submit">💰 كشف السعر الحقيقي وحساب الأقرب!</button>' +
       '</div>';
     }
@@ -1531,7 +1543,7 @@ window.GAME_CONFIG = {"slug":"how_much_price","title":"كم سعره؟","subtitl
         (showPhone ? (
           '<aside class="panel-box">' +
             '<div class="panel-head">' +
-              '<div><span class="badge badge-gold">🎮 لوحة التحكم</span><h3 style="margin:6px 0 0;font-size:16.5px">أزرار اللعب</h3></div>' +
+              '<div><span class="badge badge-gold">🎮 لوحة التحكم</span><h3 style="margin:6px 0 0;font-size:16.5px">' + (!showBoard && ST.statusMsg ? esc(ST.statusMsg) : 'أزرار اللعب') + '</h3></div>' +
             '</div>' +
             phoneHtml +
           '</aside>'
@@ -1919,11 +1931,18 @@ window.GAME_CONFIG = {"slug":"how_much_price","title":"كم سعره؟","subtitl
     }
     // HOW MUCH PRICE ACTIONS
     else if (act === 'hp-submit') {
-      var g1 = parseInt((document.getElementById('hpGuess1') || {}).value, 10) || 0;
-      var g2 = parseInt((document.getElementById('hpGuess2') || {}).value, 10) || 0;
+      if (gd.revealed) return;
+      var r1 = ((document.getElementById('hpGuess1') || {}).value || '').trim();
+      var r2 = ((document.getElementById('hpGuess2') || {}).value || '').trim();
+      var g1 = parseInt(r1, 10), g2 = parseInt(r2, 10);
+      if (!r1 || !r2 || isNaN(g1) || isNaN(g2) || g1 < 0 || g2 < 0) { gd.err = 'اكتبوا تخمين الفريقين أول (أرقام بس).'; renderAll(); return; }
+      gd.err = '';
       gd.revealed = true;
       var d1 = Math.abs(gd.prod.price - g1), d2 = Math.abs(gd.prod.price - g2);
-      if (d1 <= d2) {
+      if (d1 === d2) {
+        ST.teamScores[0] += 150; ST.teamScores[1] += 150;
+        gd.winnerText = '🤝 تعادل! الفريقين على نفس البُعد (فرق ' + arNum(d1) + ' ر.س) وكل فريق +١٥٠';
+      } else if (d1 < d2) {
         ST.teamScores[0] += 300;
         gd.winnerText = '🏆 الفريق ١ أقرب للسعر الحقيقي (فرق ' + arNum(d1) + ' ر.س) وكسب +٣٠٠ نقطة!';
       } else {

@@ -1162,7 +1162,7 @@ window.GAME_CONFIG = {"slug":"radar_guess","title":"الرادار","subtitle":"
         (showPhone ? (
           '<aside class="panel-box">' +
             '<div class="panel-head">' +
-              '<div><span class="badge badge-gold">🎮 لوحة التحكم (التحكم السري)</span><h3 style="margin:6px 0 0;font-size:17px">أزرار اللعب</h3></div>' +
+              '<div><span class="badge badge-gold">🎮 لوحة التحكم (التحكم السري)</span><h3 style="margin:6px 0 0;font-size:17px">' + (!showBoard && ST.statusMsg ? esc(ST.statusMsg) : 'أزرار اللعب') + '</h3></div>' +
             '</div>' +
             renderPhoneHtml() +
           '</aside>'

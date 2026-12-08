@@ -764,13 +764,14 @@ window.GAME_CONFIG = {"slug":"mazad30","title":"مزاد ٣٠ ثانية","subti
         '<div style="text-align:center">' +
           '<div style="margin-bottom:12px"><span class="timer-ring" id="liveTimerVal">' + arNum(ST.timerSec) + ' ث</span></div>' +
           '<div style="font-size:18px;font-weight:900;margin-bottom:12px">الإجابات الصحيحة المسجلة: <span style="color:var(--teal)">' + arNum(gd.namedItems.length) + '</span> من <span style="color:var(--gold)">' + arNum(gd.currentBid) + '</span></div>' +
-          '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px">' +
+          (ST.viewMode === 'board' ? '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px">' + gd.namedItems.map(function(item) { return '<span class="badge badge-gold">✓ ' + esc(item) + '</span>'; }).join('') + '</div>' : '') +
+          (ST.viewMode === 'board' ? '' : '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px">' +
             gd.availableItems.map(function(item) {
               var used = gd.namedItems.indexOf(item) !== -1;
               return '<button class="btn ' + (used ? 'btn-teal' : 'btn-sec') + ' btn-sm" data-act="mz-tick-item" data-item="' + esc(item) + '" ' + (used ? 'disabled' : '') + '>' + (used ? '✓ ' : '+ ') + esc(item) + '</button>';
             }).join('') +
           '</div>' +
-          '<button class="btn btn-gold" data-act="mz-add-manual">+ احتساب إجابة صحيحة إضافية ✓</button>' +
+          '<button class="btn btn-gold" data-act="mz-add-manual">+ احتساب إجابة صحيحة إضافية ✓</button>') +
         '</div>'
       ) : (
         '<div style="text-align:center;padding:16px;background:rgba(16,185,129,0.16);border:1px solid var(--emerald);border-radius:16px">' +
@@ -971,14 +972,34 @@ window.GAME_CONFIG = {"slug":"mazad30","title":"مزاد ٣٠ ثانية","subti
     }
 
     if (slug === 'mazad30') {
+      if (gd.phase === 'countdown') {
+        return '<div style="display:flex;flex-direction:column;gap:10px;text-align:center">' +
+          '<div style="font-size:13px;color:var(--muted)">الفريق ' + arNum(gd.bidHolderTeam) + ' يعدّ الحين — اضغط على كل جواب صحيح يقوله</div>' +
+          '<div style="font-size:20px;font-weight:900">' + arNum(gd.namedItems.length) + ' / ' + arNum(gd.currentBid) + '</div>' +
+          '<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">' +
+            gd.availableItems.map(function(item) {
+              var used = gd.namedItems.indexOf(item) !== -1;
+              return '<button class="btn ' + (used ? 'btn-teal' : 'btn-sec') + ' btn-sm" data-act="mz-tick-item" data-item="' + esc(item) + '" ' + (used ? 'disabled' : '') + '>' + (used ? '✓ ' : '+ ') + esc(item) + '</button>';
+            }).join('') +
+          '</div>' +
+          '<button class="btn btn-gold" data-act="mz-add-manual">+ جواب صحيح مو في القائمة ✓</button>' +
+        '</div>';
+      }
+      if (gd.phase === 'result') {
+        return '<div style="display:flex;flex-direction:column;gap:10px;text-align:center">' +
+          '<div style="font-weight:900">' + esc(gd.roundWinner) + '</div>' +
+          '<button class="btn btn-gold" data-act="next-round">الجولة التالية ⬅</button>' +
+        '</div>';
+      }
       return '<div style="display:flex;flex-direction:column;gap:12px">' +
         '<div style="padding:12px;background:rgba(255,255,255,0.05);border-radius:14px;text-align:center">' +
-          '<div style="font-size:13px;color:var(--muted)">المزايدة الحالية</div>' +
+          '<div style="font-size:13px;color:var(--muted)">' + esc(gd.cat.title) + ' — المزايدة الحالية</div>' +
           '<div style="font-size:30px;font-weight:900;color:var(--gold)">' + arNum(gd.currentBid) + ' إجابات</div>' +
+          '<div style="font-size:13px;color:var(--muted)">صاحب المزايدة: الفريق ' + arNum(gd.bidHolderTeam) + '</div>' +
         '</div>' +
-        '<button class="btn btn-gold" data-act="mz-bid-up" data-team="1">🔼 أزايد بـ ' + arNum(gd.currentBid + 1) + ' إجابات (الفريق ١)</button>' +
-        '<button class="btn btn-teal" data-act="mz-bid-up" data-team="2">🔼 أزايد بـ ' + arNum(gd.currentBid + 1) + ' إجابات (الفريق ٢)</button>' +
-        '<button class="btn btn-rose" data-act="mz-start-clock">🔨 اترك المزاد للخصم وابدأ الـ ٣٠ ثانية!</button>' +
+        '<button class="btn btn-gold" data-act="mz-bid-up" data-team="1">🔼 الفريق ١ يزايد بـ ' + arNum(gd.currentBid + 1) + ' إجابات</button>' +
+        '<button class="btn btn-teal" data-act="mz-bid-up" data-team="2">🔼 الفريق ٢ يزايد بـ ' + arNum(gd.currentBid + 1) + ' إجابات</button>' +
+        '<button class="btn btn-rose" data-act="mz-start-clock">🔨 خلاص! الفريق ' + arNum(gd.bidHolderTeam) + ' يبدأ الـ ٣٠ ثانية</button>' +
       '</div>';
     }
 
@@ -1162,7 +1183,7 @@ window.GAME_CONFIG = {"slug":"mazad30","title":"مزاد ٣٠ ثانية","subti
         (showPhone ? (
           '<aside class="panel-box">' +
             '<div class="panel-head">' +
-              '<div><span class="badge badge-gold">🎮 لوحة التحكم (التحكم السري)</span><h3 style="margin:6px 0 0;font-size:17px">أزرار اللعب</h3></div>' +
+              '<div><span class="badge badge-gold">🎮 لوحة التحكم (التحكم السري)</span><h3 style="margin:6px 0 0;font-size:17px">' + (!showBoard && ST.statusMsg ? esc(ST.statusMsg) : 'أزرار اللعب') + '</h3></div>' +
             '</div>' +
             renderPhoneHtml() +
           '</aside>'
@@ -1252,12 +1273,14 @@ window.GAME_CONFIG = {"slug":"mazad30","title":"مزاد ٣٠ ثانية","subti
       SFX.play('click');
       renderAll();
     } else if (act === 'mz-bid-up') {
+      if (gd.phase !== 'bidding') return;
       var tm = parseInt(btn.getAttribute('data-team'), 10);
       gd.currentBid++;
       gd.bidHolderTeam = tm;
       SFX.play('click');
       renderAll();
     } else if (act === 'mz-start-clock') {
+      if (gd.phase !== 'bidding') return;
       gd.phase = 'countdown';
       SFX.play('buzz');
       startTimer(30, function() {
@@ -1271,6 +1294,7 @@ window.GAME_CONFIG = {"slug":"mazad30","title":"مزاد ٣٠ ثانية","subti
       });
       renderAll();
     } else if (act === 'mz-tick-item') {
+      if (gd.phase !== 'countdown') return;
       var itm = btn.getAttribute('data-item');
       if (gd.namedItems.indexOf(itm) === -1) gd.namedItems.push(itm);
       SFX.play('win');
@@ -1282,6 +1306,7 @@ window.GAME_CONFIG = {"slug":"mazad30","title":"مزاد ٣٠ ثانية","subti
       }
       renderAll();
     } else if (act === 'mz-add-manual') {
+      if (gd.phase !== 'countdown') return;
       gd.namedItems.push('إجابة #' + (gd.namedItems.length + 1));
       SFX.play('win');
       if (gd.namedItems.length >= gd.currentBid) {
