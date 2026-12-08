@@ -1091,7 +1091,7 @@ window.GAME_CONFIG = {"slug":"mystery_button","title":"الزر الغامض","s
       (gd.activeChallenge ? (
         '<div style="background:rgba(168,85,247,0.22);border:2px solid #C084FC;padding:14px;border-radius:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">' +
           '<span>⚡ <b>تحدي إضافي خاص:</b> ' + esc(gd.activeChallenge) + '</span>' +
-          '<button type="button" class="btn btn-teal btn-sm" data-act="mb-complete-ch">✓ أنجزنا التحدي (+٥٠٠)</button>' +
+          '<span style="display:flex;gap:6px"><button type="button" class="btn btn-teal btn-sm" data-act="mb-complete-ch">✓ نجحوا (+٥٠٠)</button><button type="button" class="btn btn-sec btn-sm" data-act="mb-fail-ch">✗ ما نجحوا</button></span>' +
         '</div>'
       ) : '') +
       '<div style="display:flex;gap:10px;justify-content:center;margin-bottom:12px;flex-wrap:wrap">' +
@@ -1687,6 +1687,7 @@ window.GAME_CONFIG = {"slug":"mystery_button","title":"الزر الغامض","s
       var bNum = parseInt(btn.getAttribute('data-num'), 10);
       var bObj = gd.buttons[bNum - 1];
       if (!bObj || bObj.opened) return;
+      if (gd.activeChallenge) { ST.statusMsg = 'خلّصوا تحدي السرعة أول!'; renderAll(); return; }
       bObj.opened = true;
       var inf = bObj.info;
       var tIdx = gd.turnTeam - 1;
@@ -1716,20 +1717,31 @@ window.GAME_CONFIG = {"slug":"mystery_button","title":"الزر الغامض","s
         var tmp = ST.teamScores[0]; ST.teamScores[0] = ST.teamScores[1]; ST.teamScores[1] = tmp;
         ST.statusMsg = '🔄 زر التبديل النادر! تم تبديل بنوك الفريقين بالكامل!';
         AUDIO.sfx('gavel');
+      } else if (inf.challenge) {
+        var CH = ['سمّوا ٣ دول عربية تبدأ بحرف الميم في ١٠ ثواني!', 'سمّوا ٤ أكلات شعبية في ١٠ ثواني!', 'سمّوا ٣ لاعبين سعوديين في ١٠ ثواني!', 'سمّوا ٥ ألوان بالإنقليزي في ١٠ ثواني!', 'سمّوا ٣ مدن سعودية تبدأ بحرف الألف في ١٠ ثواني!', 'سمّوا ٤ حيوانات تعيش في البحر في ١٠ ثواني!'];
+        gd.activeChallenge = CH[Math.floor(Math.random() * CH.length)];
+        ST.statusMsg = '⚡ الزر رقم ' + arNum(bNum) + ': تحدي سرعة! نجحوا = +٥٠٠';
+        AUDIO.sfx('win');
       } else {
         gd.roundPot = Math.max(0, gd.roundPot + (inf.pts || 0));
         if (inf.shield) gd.shields[tIdx]++;
-        if (inf.challenge) gd.activeChallenge = inf.challenge;
         ST.statusMsg = inf.icon + ' الزر رقم ' + arNum(bNum) + ': ' + inf.label;
         AUDIO.sfx(inf.pts < 0 ? 'alarm' : 'win');
       }
       renderAll();
+    } else if (act === 'mb-fail-ch') {
+      if (!gd.activeChallenge) return;
+      gd.activeChallenge = '';
+      ST.statusMsg = '✗ ما نجحوا بالتحدي.';
+      renderAll();
     } else if (act === 'mb-complete-ch') {
+      if (!gd.activeChallenge) return;
       gd.roundPot += 500;
       gd.activeChallenge = '';
       AUDIO.sfx('win');
       renderAll();
     } else if (act === 'mb-bank') {
+      if (gd.roundPot <= 0 || gd.activeChallenge) return;
       ST.teamScores[gd.turnTeam - 1] += gd.roundPot;
       gd.roundPot = 0;
       gd.turnTeam = gd.turnTeam === 1 ? 2 : 1;
