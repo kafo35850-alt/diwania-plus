@@ -461,9 +461,9 @@ canvas.draw-pad {
 
 </script>
 <script>
-window.GAME_CONFIG = {"slug":"liars_table","title":"طاولة الكذابين","subtitle":"أوراق البلاط السرية · زر «كذّاب!» الحاسم · قفل الإقصاء السداسي","accent":"#F43F5E","decks":["👑 التاج","⚔️ السيف","🛡️ الدرع","💎 الجوهرة"]};
+window.GAME_CONFIG = {"slug":"liars_table","title":"طاولة الكذابين","subtitle":"ارمِ أوراقك مقلوبة · صدّق أو اقفط · ٣ أخطاء وتطلع","accent":"#F43F5E","decks":["👑 التاج","⚔️ السيف","🛡️ الدرع","💎 الجوهرة"]};
 </script>
-<script id="dwHelpData">window.DW_HELP = {"title":"طاولة الكذابين — ديوانية بلس","subtitle":"من ٣ إلى ١٢ لاعباً · رمي الأوراق المقلوبة وتحدي كشف الكذبة على الطاولة!","tabs":[{"label":"١. فكرة اللعبة","lead":"تحدد كل جولة رتبة مطلوبة على الطاولة (مثل: ورقة الملك أو الآس). يرمي اللاعب أوراقه مقلوبة ويدّعي أنها مطابقة للرتبة!","steps":[{"h":"رمي الأوراق بالادعاء","t":"يمكنك قول الحقيقة أو التخلص من أوراقك بالخداع دون أن يرتجف صوتك."},{"h":"صيحة «كذاب!»","t":"إذا شك أي لاعب في صدق الرمية، يضغط زر «كذاب!» لتنكشف الأوراق على الشاشة الرئيسية فوراً!"}]},{"label":"٢. اللعب عبر الـ QR","lead":"يرى كل لاعب أوراقه السرية في جواله ويختار الأوراق التي يرميها.","steps":[{"h":"اختيار الأوراق السرية","t":"حدد من ١ إلى ٣ أوراق من يدك واضغط إرسال للطاولة."},{"h":"زر الاعتراض الفوري","t":"يظهر زر «كشفته كذاب!» في جوالات بقية اللاعبين قبل انتقال الدور."}]},{"label":"٣. النقاط والفوز","lead":"الفائز هو أول من يتخلص من جميع أوراقه وينجو من العقاب.","steps":[{"h":"كشف كذبة حقيقية","t":"يسحب الكاذب كامل كومة الطاولة وتُخصم منه نقاط مجازفة."},{"h":"اتهام خاطئ للاعب صادق","t":"يتحمل المتسرع عقوبة الكومة وتُضاف نقاط الصدق للاعب المتهم."}]},{"label":"٤. نصائح المشرف","lead":"شجع اللاعبين على النظر في عيون بعضهم قبل الضغط على زر الكشف!","steps":[{"h":"الجولات السريعة","t":"كلما قلت الأوراق في اليد زاد احتمال الخداع."}]}]};</script>
+<script id="dwHelpData">window.DW_HELP = {"title": "طاولة الكذّابين — ديوانية بلس", "subtitle": "من ٢ إلى ٦ لاعبين · جوال واحد يتمرر · ارمِ أوراقك مقلوبة واقفط الكذّاب", "tabs": [{"label": "١. الفكرة", "lead": "كل جولة لها «ورقة الطاولة» (👑 أو ⚔️ أو 🛡️). كل لاعب عنده ٥ أوراق سرية.", "steps": [{"h": "دورك", "t": "ترمي ١ إلى ٣ أوراق مقلوبة وتقول إنها كلها ورقة الطاولة. ممكن تكون صادق وممكن تكذب."}, {"h": "الجوكر", "t": "🃏 الجوكر يحسب صح دايم."}]}, {"label": "٢. القفطة", "lead": "اللي بعدك يا يصدّقك ويكمل، يا يقول «كذّاب!» وتنكشف الأوراق.", "steps": [{"h": "كنت تكذب", "t": "تاخذ ❌."}, {"h": "كنت صادق", "t": "اللي اتهمك ياخذ ❌."}, {"h": "٣ ❌", "t": "تطلع من الطاولة. آخر واحد يبقى يفوز."}]}]};</script>
 <div id="gameRoot"></div>
 <div id="qrModal" class="modal-bg">
   <div class="modal-card" style="text-align:center">
@@ -584,6 +584,27 @@ window.GAME_CONFIG = {"slug":"liars_table","title":"طاولة الكذابين"
   }
 
   // Initialize game-specific state
+  var LT_EMBLEMS = ['👑 التاج', '⚔️ السيف', '🛡️ الدرع'];
+  var LT_JOKER = '🃏 الجوكر';
+  function ltAlive(gd) { return gd.names.map(function(_, i) { return i; }).filter(function(i) { return gd.strikes[i] < 3; }); }
+  function ltDeal(gd, starter) {
+    var alive = ltAlive(gd);
+    var deck = [];
+    LT_EMBLEMS.forEach(function(em) { for (var n = 0; n < alive.length * 2 + 1; n++) deck.push(em); });
+    for (var j = 0; j < Math.ceil(alive.length / 2) + 1; j++) deck.push(LT_JOKER);
+    deck = shuffle(deck);
+    gd.hands = gd.names.map(function() { return []; });
+    alive.forEach(function(i) { gd.hands[i] = deck.splice(0, 5); });
+    gd.target = LT_EMBLEMS[Math.floor(Math.random() * LT_EMBLEMS.length)];
+    gd.lastPlay = null; gd.pile = 0; gd.selected = []; gd.handOpen = false; gd.reveal = null;
+    gd.turn = alive.indexOf(starter) !== -1 ? starter : alive[0];
+    gd.phase = 'pass';
+  }
+  function ltNext(gd, from) {
+    var n = gd.names.length;
+    for (var k = 1; k <= n; k++) { var i = (from + k) % n; if (gd.strikes[i] < 3) return i; }
+    return from;
+  }
   function initGameEngine() {
     stopTimer();
     var slug = CFG.slug;
@@ -641,24 +662,17 @@ window.GAME_CONFIG = {"slug":"liars_table","title":"طاولة الكذابين"
       };
       ST.statusMsg = 'كل لاعب يرسم خطاً واحداً فقط في اللوحة المشتركة دون كشف الكلمة للرسام المندس!';
     } else if (slug === 'liars_table') {
-      var emblems = ['👑 التاج', '⚔️ السيف', '🛡️ الدرع', '💎 الجوهرة'];
-      var target = emblems[(ST.round - 1) % emblems.length];
-      var deck = [];
-      emblems.forEach(function(em) { for (var n = 0; n < 5; n++) deck.push(em); });
-      deck.push('🃏 الجوكر'); deck.push('🃏 الجوكر');
-      deck = shuffle(deck);
+      var names = ST.ltNames || [];
       ST.gameData = {
-        targetEmblem: target,
-        hand: deck.slice(0, 5),
-        selectedIndices: [],
-        lastPlay: null, // { playerName, count, actualCards }
-        pileCount: 0,
-        chamberRisk: [0, 0, 0, 0],
-        eliminated: [false, false, false, false],
-        phase: 'play', // play | challenge_result
-        verdictText: ''
+        names: names.slice(),
+        strikes: names.map(function() { return 0; }),
+        phase: names.length ? 'deal' : 'setup',
+        turn: 0,
+        winner: '',
+        err: ''
       };
-      ST.statusMsg = 'ورقة الطاولة المطلوبة في هذه الجولة: ' + target + ' — ارمِ أوراقك سراً أو اقفط الكذّاب!';
+      if (names.length) ltDeal(ST.gameData, Math.floor(Math.random() * names.length));
+      ST.statusMsg = names.length ? 'الطاولة جاهزة!' : 'اكتبوا أسماء اللاعبين (٢ إلى ٦).';
     } else if (slug === 'vault50') {
       var types = [];
       for (var a = 0; a < 22; a++) types.push({ kind: 'gold', label: '+٣٠٠ نقطة', pts: 300 });
@@ -818,26 +832,21 @@ window.GAME_CONFIG = {"slug":"liars_table","title":"طاولة الكذابين"
     }
 
     if (slug === 'liars_table') {
-      return '<div class="score-strip">' +
-        '<div class="score-box active-turn"><span>🃏 الورقة المطلوبة على الطاولة</span><b style="font-size:20px;color:var(--gold)">' + esc(gd.targetEmblem) + '</b></div>' +
-        '<div class="score-box"><span>📥 الأوراق المرمية مقلوبة</span><b style="font-size:20px;color:var(--teal)">' + arNum(gd.pileCount) + ' أوراق</b></div>' +
+      if (gd.phase === 'setup') return '<div style="text-align:center;padding:20px;font-weight:900;font-size:18px">🃏 اكتبوا أسماءكم في جوال المضيف</div>';
+      var lb = '<div class="score-strip">' +
+        '<div class="score-box"><span>🎯 ورقة الطاولة</span><b style="font-size:22px;color:var(--gold)">' + esc(gd.target) + '</b></div>' +
+        '<div class="score-box"><span>🂠 الأوراق على الطاولة</span><b style="font-size:22px;color:var(--teal)">' + arNum(gd.pile) + '</b></div>' +
       '</div>' +
-      '<div class="grid-4" style="margin-bottom:14px">' +
-        ST.players.map(function(p, idx) {
-          var out = gd.eliminated[idx];
-          return '<div class="score-box" style="flex-direction:column;align-items:flex-start;gap:6px;opacity:' + (out ? '0.4' : '1') + '">' +
-            '<b>' + esc(p.name) + (out ? ' (مُقصى 💀)' : '') + '</b>' +
-            '<span class="badge ' + (gd.chamberRisk[idx] >= 3 ? 'badge-rose' : 'badge-gold') + '">قفل الخطر: ' + arNum(gd.chamberRisk[idx]) + ' / ٦</span>' +
-          '</div>';
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px">' +
+        gd.names.map(function(nm, i) {
+          var out = gd.strikes[i] >= 3;
+          return '<div class="score-box ' + (i === gd.turn && !out ? 'active-turn' : '') + '" style="' + (out ? 'opacity:.4' : '') + '"><span>' + esc(nm) + (out ? ' ☠️' : '') + '</span><b>' + (out ? 'طلع' : '🂠 ' + arNum((gd.hands[i] || []).length)) + '</b><span style="font-size:12px">' + '❌'.repeat(gd.strikes[i]) + '</span></div>';
         }).join('') +
-      '</div>' +
-      (gd.lastPlay ? (
-        '<div style="background:rgba(244,63,94,0.14);border:1px solid var(--rose);padding:16px;border-radius:16px;text-align:center;margin-bottom:12px">' +
-          '<div style="font-size:17px;font-weight:900;margin-bottom:10px">رمى «' + esc(gd.lastPlay.playerName) + '» ' + arNum(gd.lastPlay.count) + ' أوراق مقلوبة ويقول إنها كلها (' + esc(gd.targetEmblem) + ')!</div>' +
-          '<button class="btn btn-rose" data-act="lt-call-liar">🚨 اقفطه: كذّاب! (اكشف الأوراق المقلوبة)</button>' +
-        '</div>'
-      ) : '<div style="text-align:center;padding:18px;color:var(--muted)">بانتظار رمي أوراق مقلوبة من جوال اللاعب...</div>') +
-      (gd.verdictText ? '<div style="background:rgba(245,185,66,0.15);border:1px solid var(--gold);padding:14px;border-radius:14px;text-align:center;font-weight:800">' + esc(gd.verdictText) + '</div>' : '');
+      '</div>';
+      if (gd.lastPlay && gd.phase !== 'reveal') lb += '<div style="padding:12px;border:1px solid var(--gold);border-radius:12px;text-align:center;font-weight:800">' + esc(gd.names[gd.lastPlay.by]) + ' رمى ' + arNum(gd.lastPlay.cards.length) + ' ورقة وقال: كلها ' + esc(gd.target) + '</div>';
+      if (gd.phase === 'reveal' && gd.reveal) lb += '<div style="padding:14px;background:rgba(245,185,66,0.16);border:1px solid var(--gold);border-radius:14px;text-align:center;font-weight:900;font-size:17px">' + esc(gd.reveal.text) + '<div style="margin-top:6px;font-size:15px">الأوراق: ' + gd.reveal.cards.map(esc).join(' ، ') + '</div></div>';
+      if (gd.phase === 'over') lb += '<div style="padding:16px;background:rgba(16,185,129,0.2);border:1px solid var(--emerald);border-radius:14px;text-align:center;font-weight:900;font-size:20px">🏆 ' + esc(gd.winner) + ' فاز بالطاولة!</div>';
+      return lb;
     }
 
     if (slug === 'vault50') {
@@ -1005,17 +1014,46 @@ window.GAME_CONFIG = {"slug":"liars_table","title":"طاولة الكذابين"
     }
 
     if (slug === 'liars_table') {
-      return '<div style="display:flex;flex-direction:column;gap:12px">' +
-        '<div style="font-size:13.5px;color:var(--muted)">أوراقك السرية في جوالك (اختر ١ إلى ٣ أوراق لرميها مقلوبة على أنها <b>' + esc(gd.targetEmblem) + '</b>):</div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          gd.hand.map(function(card, idx) {
-            var sel = gd.selectedIndices.indexOf(idx) !== -1;
-            return '<button class="btn ' + (sel ? 'btn-gold' : 'btn-sec') + '" data-act="lt-toggle-card" data-idx="' + idx + '">' + esc(card) + '</button>';
-          }).join('') +
-        '</div>' +
-        '<button class="btn btn-teal" data-act="lt-play-selected" ' + (!gd.selectedIndices.length ? 'disabled' : '') + '>🃏 ارمِ الأوراق المحددة مقلوبة (' + arNum(gd.selectedIndices.length) + ')</button>' +
-        '<button class="btn btn-rose" data-act="lt-call-liar" ' + (!gd.lastPlay ? 'disabled' : '') + '>🚨 اقفط آخر لاعب: كذّاب!</button>' +
-      '</div>';
+      var W = function(h) { return '<div style="display:flex;flex-direction:column;gap:10px;text-align:center">' + h + '</div>'; };
+      if (gd.phase === 'setup') {
+        var dr = ST.ltDraft || ['', '', ''];
+        return W('<div style="font-weight:900">أسماء اللاعبين (٢ إلى ٦)</div>' +
+          dr.map(function(v, i) { return '<input class="inp lt-name" maxlength="14" placeholder="لاعب ' + arNum(i + 1) + '" value="' + esc(v) + '">'; }).join('') +
+          '<div style="display:flex;gap:8px;justify-content:center">' +
+            (dr.length < 6 ? '<button class="btn btn-sec btn-sm" data-act="lt-add-name">+ لاعب</button>' : '') +
+            (dr.length > 2 ? '<button class="btn btn-sec btn-sm" data-act="lt-del-name">− لاعب</button>' : '') +
+          '</div>' +
+          (gd.err ? '<div style="color:var(--rose);font-weight:800;font-size:13px">' + esc(gd.err) + '</div>' : '') +
+          '<button class="btn btn-gold" data-act="lt-save-names">وزّع الأوراق ⬅</button>');
+      }
+      var me = gd.names[gd.turn];
+      if (gd.phase === 'pass') {
+        return W('<div style="font-size:18px;font-weight:900">📱 عطوا الجوال لـ ' + esc(me) + '</div>' +
+          '<div style="font-size:13px;color:var(--muted)">ورقة الطاولة: <b>' + esc(gd.target) + '</b></div>' +
+          '<button class="btn btn-gold" data-act="lt-open">👁️ أنا ' + esc(me) + '</button>');
+      }
+      if (gd.phase === 'decide') {
+        var lp = gd.lastPlay;
+        return W('<div style="font-weight:900;font-size:17px">' + esc(gd.names[lp.by]) + ' رمى ' + arNum(lp.cards.length) + ' ورقة وقال: كلها ' + esc(gd.target) + '</div>' +
+          '<div style="font-size:13px;color:var(--muted)">تصدّقه؟</div>' +
+          '<button class="btn btn-rose" data-act="lt-call-liar">🚨 كذّاب! اكشف أوراقه</button>' +
+          ((gd.hands[gd.turn] || []).length ? '<button class="btn btn-teal" data-act="lt-believe">أصدّقه — أكمل دوري</button>' : '<button class="btn btn-teal" data-act="lt-believe">أصدّقه (ما عندي أوراق)</button>'));
+      }
+      if (gd.phase === 'hand') {
+        var hand = gd.hands[gd.turn] || [];
+        return W('<div style="font-weight:900">أوراقك يا ' + esc(me) + ' — اختر ١ إلى ٣ وارمها على إنها ' + esc(gd.target) + '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+            hand.map(function(c, i) { var sel = gd.selected.indexOf(i) !== -1; return '<button class="btn ' + (sel ? 'btn-gold' : 'btn-sec') + '" data-act="lt-toggle-card" data-idx="' + i + '">' + esc(c) + '</button>'; }).join('') +
+          '</div>' +
+          '<div style="font-size:12.5px;color:var(--muted)">🃏 الجوكر يحسب صح دايم.</div>' +
+          '<button class="btn btn-teal" data-act="lt-play-selected" ' + (!gd.selected.length ? 'disabled' : '') + '>🂠 ارمِ (' + arNum(gd.selected.length) + ') مقلوبة</button>');
+      }
+      if (gd.phase === 'reveal') {
+        return W('<div style="font-weight:800">الأوراق: ' + gd.reveal.cards.map(esc).join(' ، ') + '</div>' +
+          '<button class="btn btn-gold" data-act="lt-redeal">توزيع جديد ⬅</button>');
+      }
+      return W('<button class="btn btn-gold" data-act="lt-restart">طاولة جديدة بنفس اللاعبين ⬅</button>' +
+        '<button class="btn btn-sec btn-sm" data-act="lt-edit-names">تعديل اللاعبين</button>');
     }
 
     if (slug === 'vault50') {
@@ -1336,37 +1374,77 @@ window.GAME_CONFIG = {"slug":"liars_table","title":"طاولة الكذابين"
         gd.winnerText = '❌ تخمين خاطئ («' + gw + '»)! الكلمة الصحيحة هي «' + gd.secretWord + '» — فاز الفنانون!';
       }
       renderAll();
-    } else if (act === 'lt-toggle-card') {
-      var cIdx = parseInt(btn.getAttribute('data-idx'), 10);
-      var pos = gd.selectedIndices.indexOf(cIdx);
-      if (pos !== -1) gd.selectedIndices.splice(pos, 1);
-      else if (gd.selectedIndices.length < 3) gd.selectedIndices.push(cIdx);
-      SFX.play('click');
-      renderAll();
-    } else if (act === 'lt-play-selected') {
-      if (!gd.selectedIndices.length) return;
-      var played = gd.selectedIndices.map(function(i){ return gd.hand[i]; });
-      gd.hand = gd.hand.filter(function(_, i){ return gd.selectedIndices.indexOf(i) === -1; });
-      gd.selectedIndices = [];
-      gd.pileCount += played.length;
-      gd.lastPlay = { playerIdx: 0, playerName: ST.players[0].name, count: played.length, actualCards: played };
-      gd.verdictText = '';
-      SFX.play('click');
-      renderAll();
-    } else if (act === 'lt-call-liar') {
-      if (!gd.lastPlay) return;
-      var liar = gd.lastPlay.actualCards.some(function(c){ return c !== gd.targetEmblem && c !== '🃏 الجوكر'; });
-      if (liar) {
-        SFX.play('win');
-        gd.chamberRisk[gd.lastPlay.playerIdx]++;
-        gd.verdictText = '🚨 قفطة في محلها! الأوراق المرمية كانت [' + gd.lastPlay.actualCards.join(' ، ') + '] — ارتفع قفل الخطر على ' + gd.lastPlay.playerName + '!';
-      } else {
-        SFX.play('alarm');
-        gd.chamberRisk[1]++;
-        gd.verdictText = '🛡️ كان صادقاً! جميع أوراقه مطابقة [' + gd.lastPlay.actualCards.join(' ، ') + '] — العقاب يرتد على المتّهِم!';
+    } else if (act === 'lt-add-name' || act === 'lt-del-name') {
+      var d = [].map.call(document.querySelectorAll('.lt-name'), function(i) { return i.value; });
+      if (act === 'lt-add-name' && d.length < 6) d.push('');
+      if (act === 'lt-del-name' && d.length > 2) d.pop();
+      ST.ltDraft = d; renderAll();
+    } else if (act === 'lt-save-names') {
+      var ln = [].map.call(document.querySelectorAll('.lt-name'), function(i) { return i.value.trim(); });
+      ST.ltDraft = ln;
+      ln = ln.map(function(v, i) { return v || ('لاعب ' + arNum(i + 1)); });
+      if (ln.filter(function(v, i) { return ln.indexOf(v) === i; }).length !== ln.length) { gd.err = 'فيه اسمين متشابهين، غيّروا واحد.'; renderAll(); return; }
+      ST.ltNames = ln; initGameEngine(); renderAll();
+    } else if (act === 'lt-edit-names') {
+      ST.ltDraft = (ST.ltNames || []).slice(); ST.ltNames = null; initGameEngine(); renderAll();
+    } else if (act === 'lt-restart') {
+      initGameEngine(); renderAll();
+    } else if (act === 'lt-open') {
+      if (gd.phase !== 'pass') return;
+      gd.phase = gd.lastPlay ? 'decide' : 'hand';
+      if (gd.phase === 'hand' && !(gd.hands[gd.turn] || []).length) { ltDeal(gd, gd.turn); }
+      SFX.play('click'); renderAll();
+    } else if (act === 'lt-believe') {
+      if (gd.phase !== 'decide') return;
+      if ((gd.hands[gd.turn] || []).length) { gd.phase = 'hand'; }
+      else {
+        // Nobody can continue with an empty hand: next player with cards plays on.
+        var nx = gd.turn, guard = 0;
+        do { nx = ltNext(gd, nx); guard++; } while (!(gd.hands[nx] || []).length && guard <= gd.names.length);
+        if (!(gd.hands[nx] || []).length || nx === gd.lastPlay.by) { ST.statusMsg = 'خلصت الأوراق بدون قفطة — توزيع جديد!'; ltDeal(gd, ltNext(gd, gd.turn)); }
+        else { gd.turn = nx; gd.phase = 'pass'; }
       }
-      gd.lastPlay = null;
-      gd.pileCount = 0;
+      renderAll();
+    } else if (act === 'lt-toggle-card') {
+      if (gd.phase !== 'hand') return;
+      var cIdx = parseInt(btn.getAttribute('data-idx'), 10);
+      var pos = gd.selected.indexOf(cIdx);
+      if (pos !== -1) gd.selected.splice(pos, 1);
+      else if (gd.selected.length < 3) gd.selected.push(cIdx);
+      SFX.play('click'); renderAll();
+    } else if (act === 'lt-play-selected') {
+      if (gd.phase !== 'hand' || !gd.selected.length) return;
+      var hand = gd.hands[gd.turn];
+      var played = gd.selected.map(function(i) { return hand[i]; });
+      gd.hands[gd.turn] = hand.filter(function(_, i) { return gd.selected.indexOf(i) === -1; });
+      gd.selected = [];
+      gd.pile += played.length;
+      gd.lastPlay = { by: gd.turn, cards: played };
+      ST.statusMsg = gd.names[gd.turn] + ' رمى ' + arNum(played.length) + ' ورقة وقال: كلها ' + gd.target;
+      gd.turn = ltNext(gd, gd.turn);
+      gd.phase = 'pass';
+      SFX.play('click'); renderAll();
+    } else if (act === 'lt-call-liar') {
+      if (gd.phase !== 'decide' || !gd.lastPlay) return;
+      var lp = gd.lastPlay;
+      var lied = lp.cards.some(function(c) { return c !== gd.target && c !== LT_JOKER; });
+      var loser = lied ? lp.by : gd.turn;
+      gd.strikes[loser]++;
+      var outTxt = gd.strikes[loser] >= 3 ? ' وطلع من الطاولة ☠️' : ' (' + arNum(gd.strikes[loser]) + ' من ٣)';
+      gd.reveal = { cards: lp.cards, loser: loser, text: (lied ? '🚨 قفطة! ' + gd.names[lp.by] + ' كان يكذب' : '🛡️ ' + gd.names[lp.by] + ' كان صادق') + ' — ❌ على ' + gd.names[loser] + outTxt };
+      ST.statusMsg = gd.reveal.text;
+      gd.phase = 'reveal';
+      SFX.play(lied ? 'win' : 'alarm');
+      var alive = ltAlive(gd);
+      if (alive.length === 1) { gd.winner = gd.names[alive[0]]; ST.teamScores[0]++; }
+      renderAll();
+    } else if (act === 'lt-redeal') {
+      if (gd.phase !== 'reveal') return;
+      var al = ltAlive(gd);
+      if (al.length === 1) { gd.phase = 'over'; ST.statusMsg = '🏆 ' + gd.winner + ' فاز!'; renderAll(); return; }
+      var st = gd.strikes[gd.reveal.loser] >= 3 ? ltNext(gd, gd.reveal.loser) : gd.reveal.loser;
+      ltDeal(gd, st);
+      ST.statusMsg = 'توزيع جديد! ورقة الطاولة: ' + gd.target;
       renderAll();
     } else if (act === 'v50-open' || act === 'v50-random') {
       // The random pick works on the control-only view too, where the vault grid is not shown.

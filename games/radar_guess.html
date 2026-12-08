@@ -676,7 +676,8 @@ window.GAME_CONFIG = {"slug":"radar_guess","title":"الرادار","subtitle":"
       };
       ST.statusMsg = 'افتحوا الخزائن الـ ٥٠ لجمع النقاط، وأمّنوا رصيدكم في البنك قبل ضغط زر الإنذار!';
     } else if (slug === 'radar_guess') {
-      var myst = CFG.mysteries[(ST.round - 1) % CFG.mysteries.length];
+      if (!ST.rgOrder || !ST.rgOrder.length) ST.rgOrder = shuffle(CFG.mysteries.slice());
+      var myst = ST.rgOrder.pop();
       ST.gameData = {
         mystery: myst,
         clueIdx: 0,
@@ -686,7 +687,7 @@ window.GAME_CONFIG = {"slug":"radar_guess","title":"الرادار","subtitle":"
         solved: false,
         winnerText: ''
       };
-      ST.statusMsg = 'اكشف التلميحات تدريجياً واضغط الجرس مبكراً لحصد أعلى النقاط!';
+      ST.statusMsg = 'تلميح ورا تلميح… أول فريق يعرف الجواب يقوله بصوت عالي!';
     } else if (slug === 'alibi_court') {
       var caze = CFG.cases[(ST.round - 1) % CFG.cases.length];
       ST.gameData = {
@@ -881,7 +882,7 @@ window.GAME_CONFIG = {"slug":"radar_guess","title":"الرادار","subtitle":"
       '</div>' +
       (gd.solved ? (
         '<div style="padding:14px;background:rgba(16,185,129,0.2);border:1px solid var(--emerald);border-radius:14px;text-align:center">' +
-          '<b style="display:block;font-size:18px;margin-bottom:8px">' + esc(gd.winnerText) + ' — الإجابة: ' + esc(gd.mystery.answer) + '</b>' +
+          '<b style="display:block;font-size:18px;margin-bottom:8px">' + esc(gd.winnerText) + '<br>الإجابة: ' + esc(gd.mystery.answer) + '</b>' +
           '<button class="btn btn-gold" data-act="next-round">اللغز التالي ⬅</button>' +
         '</div>'
       ) : (
@@ -1032,12 +1033,25 @@ window.GAME_CONFIG = {"slug":"radar_guess","title":"الرادار","subtitle":"
     }
 
     if (slug === 'radar_guess') {
-      return '<div style="display:flex;flex-direction:column;gap:10px">' +
-        '<div style="font-size:13.5px;color:var(--muted)">اضغط جرس فريقك واختَر الإجابة الصحيحة من جهازك:</div>' +
-        gd.mystery.options.map(function(opt) {
-          return '<button class="btn btn-gold" data-act="rg-answer" data-ans="' + esc(opt) + '">🔔 ' + esc(opt) + '</button>';
-        }).join('') +
-      '</div>';
+      var W = function(h) { return '<div style="display:flex;flex-direction:column;gap:10px;text-align:center">' + h + '</div>'; };
+      if (gd.solved) return W('<div>الإجابة: <b>' + esc(gd.mystery.answer) + '</b></div><button class="btn btn-gold" data-act="next-round">اللغز التالي ⬅</button>');
+      var pts = gd.ptsSchedule[gd.clueIdx] || 150;
+      var locked = gd.lockedTeams || {};
+      return W('<div style="padding:10px;border:1px dashed var(--gold);border-radius:12px">🤫 الجواب (لك بس): <b style="color:var(--gold)">' + esc(gd.mystery.answer) + '</b></div>' +
+        '<div style="font-size:13px;color:var(--muted)">تلميح ' + arNum(gd.clueIdx + 1) + ' من ' + arNum(gd.mystery.clues.length) + ': ' + esc(gd.mystery.clues[gd.clueIdx]) + '</div>' +
+        '<div style="font-size:13px;color:var(--muted)">مين جاوب صح؟ (+' + arNum(pts) + ')</div>' +
+        '<div class="grid-2">' +
+          '<button class="btn btn-gold" data-act="rg-correct" data-team="1" ' + (locked[1] ? 'disabled' : '') + '>✅ الفريق ١</button>' +
+          '<button class="btn btn-teal" data-act="rg-correct" data-team="2" ' + (locked[2] ? 'disabled' : '') + '>✅ الفريق ٢</button>' +
+        '</div>' +
+        '<div class="grid-2">' +
+          '<button class="btn btn-sec btn-sm" data-act="rg-wrong" data-team="1" ' + (locked[1] ? 'disabled' : '') + '>❌ الفريق ١ غلط</button>' +
+          '<button class="btn btn-sec btn-sm" data-act="rg-wrong" data-team="2" ' + (locked[2] ? 'disabled' : '') + '>❌ الفريق ٢ غلط</button>' +
+        '</div>' +
+        '<div style="font-size:12px;color:var(--muted)">اللي يغلط ينقفل لين التلميح الجاي.</div>' +
+        (gd.clueIdx < gd.mystery.clues.length - 1
+          ? '<button class="btn btn-sec" data-act="rg-next-clue">🔍 التلميح التالي</button>'
+          : '<button class="btn btn-rose" data-act="rg-give-up">محد عرفها — اكشف الجواب</button>'));
     }
 
     if (slug === 'alibi_court') {
@@ -1403,23 +1417,36 @@ window.GAME_CONFIG = {"slug":"radar_guess","title":"الرادار","subtitle":"
       SFX.play('win');
       renderAll();
     } else if (act === 'rg-next-clue') {
+      if (gd.solved) return;
       if (gd.clueIdx < gd.mystery.clues.length - 1) {
         gd.clueIdx++;
+        gd.lockedTeams = {};
         SFX.play('click');
         renderAll();
       }
-    } else if (act === 'rg-answer') {
-      var ans = btn.getAttribute('data-ans');
+    } else if (act === 'rg-correct') {
+      if (gd.solved) return;
+      var tm = parseInt(btn.getAttribute('data-team'), 10);
+      if ((gd.lockedTeams || {})[tm]) return;
       var pts = gd.ptsSchedule[gd.clueIdx] || 150;
-      if (ans === gd.mystery.answer) {
-        ST.teamScores[0] += pts;
-        gd.solved = true;
-        gd.winnerText = '🎯 إجابة صحيحة من التلميح رقم ' + arNum(gd.clueIdx + 1) + ' (+' + arNum(pts) + ' نقطة)!';
-        SFX.play('win');
-      } else {
-        ST.statusMsg = '❌ تخمين خاطئ («' + ans + '»)! اكشف التلميح التالي لتقريب الإجابة.';
-        SFX.play('alarm');
-      }
+      ST.teamScores[tm - 1] += pts;
+      gd.solved = true;
+      gd.winnerText = '🎯 الفريق ' + arNum(tm) + ' عرفها من التلميح ' + arNum(gd.clueIdx + 1) + ' (+' + arNum(pts) + ')';
+      ST.statusMsg = gd.winnerText;
+      SFX.play('win');
+      renderAll();
+    } else if (act === 'rg-wrong') {
+      if (gd.solved) return;
+      var tw = parseInt(btn.getAttribute('data-team'), 10);
+      gd.lockedTeams = gd.lockedTeams || {}; gd.lockedTeams[tw] = true;
+      ST.statusMsg = '❌ الفريق ' + arNum(tw) + ' غلط — الفرصة للفريق الثاني على نفس التلميح.';
+      SFX.play('alarm');
+      renderAll();
+    } else if (act === 'rg-give-up') {
+      if (gd.solved) return;
+      gd.solved = true;
+      gd.winnerText = '😅 محد عرفها هالمرة';
+      ST.statusMsg = gd.winnerText;
       renderAll();
     } else if (act === 'ac-toggle-alibi') {
       gd.showSecretAlibi = !gd.showSecretAlibi;
