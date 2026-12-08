@@ -1180,10 +1180,15 @@ window.GAME_CONFIG = {"slug":"fortune_wheel","title":"عجلة الحظ","subtit
         '<div class="score-box"><span>🎲 وضع المخاطرة</span><button type="button" class="btn ' + (gd.riskMode ? 'btn-rose' : 'btn-sec') + ' btn-sm" data-act="fw-toggle-risk">' + (gd.riskMode ? 'مفعّل (×٢)' : 'عادي (×١)') + '</button></div>' +
       '</div>' +
       '<div style="text-align:center;padding:16px">' +
-        '<div style="width:220px;height:220px;margin:0 auto 14px;border-radius:50%;border:6px solid var(--gold);background:conic-gradient(#F5B942 0deg 60deg, #2DD4BF 60deg 120deg, #F43F5E 120deg 180deg, #A855F7 180deg 240deg, #10B981 240deg 300deg, #F97316 300deg 360deg);display:grid;place-items:center;box-shadow:0 0 32px rgba(245,185,66,0.35);transition:transform 0.7s cubic-bezier(0.2,0.9,0.3,1);transform:rotate(' + gd.angle + 'deg)">' +
-          '<div style="width:84px;height:84px;border-radius:50%;background:#0A0F24;border:3px solid var(--gold);display:grid;place-items:center;font-weight:900;color:var(--gold)">🎡 الحظ</div>' +
+        '<div style="font-size:28px;line-height:1;color:var(--gold)">▼</div>' +
+        '<div id="fwWheel" style="position:relative;width:240px;height:240px;margin:0 auto 14px;border-radius:50%;border:6px solid var(--gold);background:conic-gradient(#F5B942 0deg 60deg, #2DD4BF 60deg 120deg, #F43F5E 120deg 180deg, #A855F7 180deg 240deg, #10B981 240deg 300deg, #F97316 300deg 360deg);box-shadow:0 0 32px rgba(245,185,66,0.35);transition:transform 2.2s cubic-bezier(0.15,0.85,0.25,1);transform:rotate(' + (gd.shownAngle || 0) + 'deg)">' +
+          gd.segments.map(function(sg, i) {
+            var ang = i * 60 + 30;
+            return '<div style="position:absolute;inset:0;transform:rotate(' + ang + 'deg);pointer-events:none"><div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);font-weight:900;font-size:13px;color:#0A0F24;text-align:center;width:60px;line-height:1.15">' + esc(sg.label.split(' ')[0]) + '<br>' + (sg.pts > 0 ? '+' : '') + arNum(sg.pts) + '</div></div>';
+          }).join('') +
+          '<div style="position:absolute;inset:78px;border-radius:50%;background:#0A0F24;border:3px solid var(--gold);display:grid;place-items:center;font-weight:900;color:var(--gold)">🎡</div>' +
         '</div>' +
-        '<button type="button" class="btn btn-gold" style="padding:13px 28px;font-size:16px" data-act="fw-spin">🎡 أدر دائرة الحظ الآن!</button>' +
+        '<button type="button" class="btn btn-gold" style="padding:13px 28px;font-size:16px" data-act="fw-spin" ' + (gd.spinning ? 'disabled' : '') + '>🎡 الفريق ' + arNum(gd.turnTeam) + ': أدر العجلة!</button>' +
         (gd.lastSegment ? '<div style="margin-top:14px;padding:14px;background:rgba(245,185,66,0.16);border:1px solid var(--gold);border-radius:14px;font-weight:900;font-size:17px">' + esc(gd.lastSegment) + '</div>' : '') +
       '</div>';
     }
@@ -1799,15 +1804,39 @@ window.GAME_CONFIG = {"slug":"fortune_wheel","title":"عجلة الحظ","subtit
       AUDIO.sfx('click');
       renderAll();
     } else if (act === 'fw-spin') {
-      var seg = gd.segments[Math.floor(Math.random() * gd.segments.length)];
-      gd.angle += 720 + Math.floor(Math.random() * 360);
+      if (gd.spinning) return;
+      var si = Math.floor(Math.random() * gd.segments.length);
+      var seg = gd.segments[si];
+      // Land the pointer (top) on the middle of slice si.
+      var target = 360 - (si * 60 + 30);
+      var cur = ((gd.angle % 360) + 360) % 360;
+      gd.angle += 1440 + ((target - cur + 360) % 360);
+      gd.spinning = true;
       var mult = gd.riskMode ? 2 : 1;
-      var delta = (seg.pts || 0) * mult;
-      ST.teamScores[gd.turnTeam - 1] += delta;
-      gd.lastSegment = seg.label + ' (' + (delta >= 0 ? '+' : '') + arNum(delta) + ' نقطة)';
-      gd.turnTeam = gd.turnTeam === 1 ? 2 : 1;
-      AUDIO.sfx(delta >= 0 ? 'win' : 'alarm');
+      var team = gd.turnTeam, ti = team - 1, oi = ti === 0 ? 1 : 0;
       renderAll();
+      requestAnimationFrame(function() { requestAnimationFrame(function() {
+        var wEl = document.getElementById('fwWheel');
+        if (wEl) wEl.style.transform = 'rotate(' + gd.angle + 'deg)';
+        gd.shownAngle = gd.angle;
+      }); });
+      setTimeout(function() {
+        if (ST.gameData !== gd) return;
+        var delta = (seg.pts || 0) * mult;
+        if (/سرقة/.test(seg.label)) {
+          var take = Math.min(Math.max(ST.teamScores[oi], 0), delta);
+          ST.teamScores[oi] -= take; ST.teamScores[ti] += take; delta = take;
+          gd.lastSegment = '🧲 الفريق ' + arNum(team) + ' سرق ' + arNum(take) + ' نقطة من الخصم!';
+        } else {
+          ST.teamScores[ti] += delta;
+          gd.lastSegment = 'الفريق ' + arNum(team) + ': ' + seg.label + (mult > 1 ? ' (×٢ = ' + (delta >= 0 ? '+' : '') + arNum(delta) + ')' : '');
+        }
+        ST.statusMsg = gd.lastSegment + ' — الدور للفريق ' + arNum(team === 1 ? 2 : 1);
+        gd.turnTeam = team === 1 ? 2 : 1;
+        gd.spinning = false;
+        AUDIO.sfx(delta >= 0 ? 'win' : 'alarm');
+        renderAll();
+      }, 2300);
     }
     // FRIENDS COURT ACTIONS
     else if (act === 'fc-next-ev') {
