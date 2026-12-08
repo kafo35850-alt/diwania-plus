@@ -964,12 +964,15 @@ window.GAME_CONFIG = {"slug":"pressure_seat","title":"ممنوع نعم ولا",
       };
       ST.statusMsg = 'كم سعرها؟ خمّن السعر الحقيقي بالريال السعودي دون تجاوز السقف، أو قارن أغلى وأرخص!';
     } else if (slug === 'pressure_seat') {
+      ST.psTurn = ST.psTurn ? (ST.psTurn === 1 ? 2 : 1) : 1;
       ST.gameData = {
         qIdx: 0,
         questions: shuffle(CFG.questions),
         streak: 0,
         roundPoints: 0,
-        running: false
+        running: false,
+        done: false,
+        team: ST.psTurn
       };
       ST.statusMsg = 'كرسي الضغط (الاستفزاز): ٦٠ ثانية من الأسئلة المباغتة بدون قول (نعم / لا / أبيض / أسود)!';
     }
@@ -1337,7 +1340,9 @@ window.GAME_CONFIG = {"slug":"pressure_seat","title":"ممنوع نعم ولا",
     if (slug === 'pressure_seat') {
       var curQ = gd.questions[gd.qIdx % gd.questions.length];
       return '<div class="score-strip">' +
-        '<div class="score-box active-turn"><span>🔥 نقاط كرسي الضغط</span><b style="font-size:22px;color:var(--gold)">' + arNum(gd.roundPoints) + '</b></div>' +
+        '<div class="score-box"><span>🟡 الفريق ١</span><b style="font-size:20px;color:var(--gold)">' + arNum(ST.teamScores[0]) + '</b></div>' +
+        '<div class="score-box"><span>🟢 الفريق ٢</span><b style="font-size:20px;color:var(--teal)">' + arNum(ST.teamScores[1]) + '</b></div>' +
+        '<div class="score-box active-turn"><span>🔥 على الكرسي: الفريق ' + arNum(gd.team) + '</span><b style="font-size:22px;color:var(--gold)">' + arNum(gd.roundPoints) + '</b></div>' +
         '<div class="score-box"><span>⚡ سلسلة الصمود</span><b style="font-size:22px;color:var(--teal)">' + arNum(gd.streak) + '</b></div>' +
         '<div class="score-box"><span>⏱️ المؤقت</span><b id="liveTimerVal" style="font-size:22px;color:var(--rose)">' + arNum(ST.timerSec) + ' ث</b></div>' +
       '</div>' +
@@ -1345,9 +1350,10 @@ window.GAME_CONFIG = {"slug":"pressure_seat","title":"ممنوع نعم ولا",
         '<div style="font-size:clamp(20px,3vw,26px);font-weight:900">' + esc(curQ) + '</div>' +
       '</div>' +
       '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' +
-        (!gd.running ? '<button type="button" class="btn btn-gold" data-act="ps-start">▶️ ابدأ عدّاد الـ ٦٠ ثانية</button>' : '') +
+        (gd.done ? '<button type="button" class="btn btn-gold" data-act="next-round">الدور للفريق ' + arNum(gd.team === 1 ? 2 : 1) + ' ⬅</button>' :
+        !gd.running ? '<button type="button" class="btn btn-gold" data-act="ps-start">▶️ ابدأ عدّاد الـ ٦٠ ثانية</button>' :
         '<button type="button" class="btn btn-teal" data-act="ps-pass-q">✓ نجا من السؤال (+١٠٠)</button>' +
-        '<button type="button" class="btn btn-rose" data-act="ps-trap">🚨 قفطة! قال نعم/لا أو تردد</button>' +
+        '<button type="button" class="btn btn-rose" data-act="ps-trap">🚨 قفطة! قال نعم/لا أو تردد</button>') +
       '</div>';
     }
 
@@ -1935,17 +1941,25 @@ window.GAME_CONFIG = {"slug":"pressure_seat","title":"ممنوع نعم ولا",
     }
     // PRESSURE SEAT ACTIONS
     else if (act === 'ps-start') {
+      if (gd.running || gd.done) return;
       gd.running = true;
       AUDIO.sfx('gavel');
-      startTimer(60, function() { gd.running = false; renderAll(); });
+      startTimer(60, function() {
+        gd.running = false; gd.done = true;
+        ST.teamScores[gd.team - 1] += gd.roundPoints;
+        ST.statusMsg = '⏱️ خلص الوقت! الفريق ' + arNum(gd.team) + ' كسب +' + arNum(gd.roundPoints);
+        renderAll();
+      });
       renderAll();
     } else if (act === 'ps-pass-q') {
+      if (!gd.running) return;
       gd.qIdx++;
       gd.streak++;
       gd.roundPoints += 100;
       AUDIO.sfx('win');
       renderAll();
     } else if (act === 'ps-trap') {
+      if (!gd.running) return;
       gd.qIdx++;
       gd.streak = 0;
       gd.roundPoints = Math.max(0, gd.roundPoints - 50);
