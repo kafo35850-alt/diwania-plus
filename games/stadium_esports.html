@@ -946,11 +946,16 @@ window.GAME_CONFIG = {"slug":"stadium_esports","title":"أسئلة الكورة"
       };
       ST.statusMsg = 'ارسم وخمّن (مع طور الرسام المندس وتحدي الرسم الصعب): لوحة رسم حية بألوان وممحاة ومؤقت!';
     } else if (slug === 'stadium_esports') {
-      var q = CFG.questions[(ST.round - 1) % CFG.questions.length];
+      if (!ST.seOrder || !ST.seOrder.length) ST.seOrder = shuffle(CFG.questions.slice());
+      var q = ST.seOrder.pop();
+      ST.seTurn = ST.seTurn ? (ST.seTurn === 1 ? 2 : 1) : 1;
+      q = Object.assign({}, q, { options: shuffle(q.options.slice()) });
       ST.gameData = {
         q: q,
         clueStep: 1,
         answered: false,
+        team: ST.seTurn,
+        stealing: false,
         winnerText: ''
       };
       ST.statusMsg = 'تحدي الملاعب والرياضات الإلكترونية: كرة قدم، ملاعب، شعارات، EA FC، Valorant، وRocket League!';
@@ -1299,22 +1304,25 @@ window.GAME_CONFIG = {"slug":"stadium_esports","title":"أسئلة الكورة"
     // 11. STADIUM & ESPORTS (تحدي الملاعب والرياضات الإلكترونية)
     if (slug === 'stadium_esports') {
       return '<div class="score-strip">' +
-        '<div class="score-box"><span>🟡 الفريق الأول</span><b style="font-size:22px;color:var(--gold)">' + arNum(ST.teamScores[0]) + '</b></div>' +
-        '<div class="score-box"><span>🟢 الفريق الثاني</span><b style="font-size:22px;color:var(--teal)">' + arNum(ST.teamScores[1]) + '</b></div>' +
-        '<div class="score-box active-turn"><span>🎮 المجال</span><b style="color:var(--gold-light)">' + esc(gd.q.domain) + '</b></div>' +
+        '<div class="score-box ' + (gd.team === 1 ? 'active-turn' : '') + '"><span>🟡 الفريق الأول</span><b style="font-size:22px;color:var(--gold)">' + arNum(ST.teamScores[0]) + '</b></div>' +
+        '<div class="score-box ' + (gd.team === 2 ? 'active-turn' : '') + '"><span>🟢 الفريق الثاني</span><b style="font-size:22px;color:var(--teal)">' + arNum(ST.teamScores[1]) + '</b></div>' +
+        '<div class="score-box"><span>🎮 المجال</span><b style="color:var(--gold-light)">' + esc(gd.q.domain) + '</b></div>' +
       '</div>' +
       '<div style="background:rgba(255,255,255,0.06);border:1.5px solid var(--gold);padding:18px;border-radius:18px;margin-bottom:14px">' +
         '<h3 style="margin:0 0 10px;font-size:20px">' + esc(gd.q.title) + '</h3>' +
         gd.q.clues.slice(0, gd.clueStep).map(function(c, i) {
           return '<div style="padding:8px 12px;background:rgba(0,0,0,0.3);border-radius:10px;margin-bottom:6px"><b>الدليل ' + arNum(i + 1) + ':</b> ' + esc(c) + '</div>';
         }).join('') +
-        (gd.clueStep < gd.q.clues.length ? '<button type="button" class="btn btn-sec btn-sm" data-act="se-more-clue">🔍 كشف دليل إضافي</button>' : '') +
+        (gd.clueStep < gd.q.clues.length && !gd.answered && !gd.stealing ? '<button type="button" class="btn btn-sec btn-sm" data-act="se-more-clue">🔍 دليل إضافي (الجائزة تنقص ١٠٠)</button>' : '') +
       '</div>' +
+      (gd.answered ? '<div style="text-align:center"><button type="button" class="btn btn-gold" data-act="next-round">السؤال التالي (الفريق ' + arNum(gd.team === 1 ? 2 : 1) + ') ⬅</button></div>' :
+      '<div style="text-align:center;font-weight:900;margin-bottom:8px">' + (gd.stealing ? '⚡ فرصة سرقة للفريق ' + arNum(gd.team === 1 ? 2 : 1) + ' (+٢٠٠)' : 'دور الفريق ' + arNum(gd.team) + ' — الجائزة +' + arNum(Math.max(100, 500 - gd.clueStep * 100))) + '</div>' +
       '<div class="grid-2">' +
         gd.q.options.map(function(opt) {
-          return '<button type="button" class="btn btn-gold" data-act="se-ans" data-ans="' + esc(opt) + '">⚽ ' + esc(opt) + '</button>';
+          var bad = (gd.wrong || []).indexOf(opt) !== -1;
+          return '<button type="button" class="btn ' + (bad ? 'btn-sec' : 'btn-gold') + '" data-act="se-ans" data-ans="' + esc(opt) + '" ' + (bad ? 'disabled' : '') + '>' + (bad ? '❌ ' : '⚽ ') + esc(opt) + '</button>';
         }).join('') +
-      '</div>' +
+      '</div>') +
       (gd.winnerText ? '<div style="margin-top:12px;padding:12px;background:rgba(16,185,129,0.2);border:1px solid var(--emerald);border-radius:12px;text-align:center;font-weight:900">' + esc(gd.winnerText) + '</div>' : '');
     }
 
@@ -1902,19 +1910,31 @@ window.GAME_CONFIG = {"slug":"stadium_esports","title":"أسئلة الكورة"
     }
     // STADIUM & ESPORTS ACTIONS
     else if (act === 'se-more-clue') {
+      if (gd.answered || gd.stealing || gd.clueStep >= gd.q.clues.length) return;
       gd.clueStep++;
       AUDIO.sfx('card_flip');
       renderAll();
     } else if (act === 'se-ans') {
+      if (gd.answered) return;
       var sa = btn.getAttribute('data-ans');
+      var who = gd.stealing ? (gd.team === 1 ? 2 : 1) : gd.team;
+      var pts = gd.stealing ? 200 : Math.max(100, 500 - gd.clueStep * 100);
       if (sa === gd.q.answer) {
-        ST.teamScores[0] += 400;
-        gd.winnerText = '⚽ إجابة صحيحة: «' + sa + '» (+٤٠٠ نقطة)!';
+        ST.teamScores[who - 1] += pts;
+        gd.answered = true;
+        gd.winnerText = '⚽ صح! «' + sa + '» — الفريق ' + arNum(who) + ' +' + arNum(pts);
         AUDIO.sfx('win');
+      } else if (!gd.stealing) {
+        gd.wrong = [sa];
+        gd.stealing = true;
+        gd.winnerText = '❌ غلط! الفريق ' + arNum(gd.team === 1 ? 2 : 1) + ' عنده فرصة يسرق السؤال.';
+        AUDIO.sfx('alarm');
       } else {
-        gd.winnerText = '❌ إجابة خاطئة! اكشف الدليل التالي.';
+        gd.answered = true;
+        gd.winnerText = '❌ حتى السرقة غلط! الجواب: «' + gd.q.answer + '»';
         AUDIO.sfx('alarm');
       }
+      ST.statusMsg = gd.winnerText;
       renderAll();
     }
     // HOW MUCH PRICE ACTIONS
