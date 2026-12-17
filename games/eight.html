@@ -6943,7 +6943,7 @@ const rawQuestions = (Array.isArray(cat.questions) && cat.questions.length) ? ca
 const pool = rawQuestions.map((q, idx) => m8WithPics({ ...q, uid: q.uid || `${cat.id}_q${idx + 1}`, points: Number(q.points || 200), info: q.info || q.a }));
 const byUid = new Map(pool.map(q => [q.uid, q]));
 const picked = saved.uids.map(u => byUid.get(u)).filter(Boolean);
-if (picked.length < saved.uids.length) return null; // the category changed since: pick fresh questions
+if (picked.length < saved.uids.length) throw new Error('بعض أسئلة القيم السابق تغيّرت وتعذّرت إعادته.');
 const reserve = { 200: [], 400: [], 600: [] };
 pool.forEach(q => { if (!picked.includes(q) && reserve[q.points]) reserve[q.points].push(q); });
 picked.sort((a, b) => a.points - b.points);
@@ -6968,12 +6968,28 @@ bar.innerHTML = '🔁 هذا قيمك السابق — نفس الـ٨ فئات 
 host.insertBefore(bar, host.firstChild);
 });
 }
-function m8SaveBoard(columns) {
+async function m8SaveBoard(columns) {
 if (m8Replay()) return;
 const token = new URLSearchParams(location.search).get('t');
 if (!token) return;
 const cats = columns.map(c => ({ id: c.id, name: c.name, icon: c.icon, owner: c.owner, uids: c.questions.map(q => q.uid) }));
-fetch('/api/play/eight-board', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ token, cats }), keepalive: true }).catch(() => {});
+const body = JSON.stringify({ token, cats, attempt: crypto.randomUUID() });
+const send = () => fetch('/api/play/eight-board', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+const response = await send().catch(() => send());
+const result = await response.json();
+if (response.status === 409 && result.code === 'EIGHT_NEW_LAUNCH_REQUIRED') {
+  m8RequestNewLaunch();
+  return false;
+}
+if (!response.ok || !result.ok) throw new Error(result.error || 'تعذّر التحقق من إذن بدء القيم.');
+return true;
+}
+function m8RequestNewLaunch() {
+if (window.parent !== window) {
+  window.parent.postMessage({ type: 'DW_EIGHT_NEW_LAUNCH' }, location.origin);
+} else {
+  window.location.assign('/');
+}
 }
 function m8AnswerTolerance(q) {
 // Numeric "measurement" answers (heights, lengths, areas, speeds...) get an accepted range, tighter for harder questions.
@@ -8689,7 +8705,6 @@ saveAccountData();
 }
 }
 playSound('double_surprise');
-state.match.active = true;
 state.match.teamCount = parseInt((document.getElementById('teamCountSelect') && document.getElementById('teamCountSelect').value) || '2', 10) || 2;
 state.match.team1Name = document.getElementById('team1NameInput').value.trim() || 'الفريق الأول';
 state.match.team2Name = document.getElementById('team2NameInput').value.trim() || 'الفريق الثاني';
@@ -8772,8 +8787,9 @@ if (!sharedCols.length && (state.settings.giftsEnabled || state.settings.trapsEn
 try { showToast('ℹ️ ما فيه فئة مشتركة 🟣 في هذه المباراة، لذلك لن تظهر هدية ولا فخ.', 'info'); } catch (e) { }
 }
 }
+if (await m8SaveBoard(columns) === false) return;
+state.match.active = true;
 state.match.boardColumns = columns;
-m8SaveBoard(columns);
 renderBoardView();
 switchView('board');
 }

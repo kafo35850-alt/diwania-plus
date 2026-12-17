@@ -4678,7 +4678,7 @@ html.dw-game-open #dwApp { visibility: hidden; }
       if (frameWrap && iframe) {
         frameTitle.textContent = cleanTitle(res.gameTitle);
         iframe.onload = function () { syncGameRoleToFrame(); syncAudioButtonsUI(); watchTrialStart(iframe); };
-        TRIAL_WATCH.arm(!res.deduplicated && (res.isFreeTrial || res.costDeducted > 0) ? slug : null, res.costDeducted > 0 ? idemKey : null);
+        TRIAL_WATCH.arm(slug !== 'eight' && !res.deduplicated && (res.isFreeTrial || res.costDeducted > 0) ? slug : null, res.costDeducted > 0 ? idemKey : null);
         iframe.removeAttribute('srcdoc');
         iframe.src = res.playUrl;
         frameWrap.dataset.gameSlug = slug;
@@ -4692,6 +4692,16 @@ html.dw-game-open #dwApp { visibility: hidden; }
       return res;
     });
   }
+
+  window.addEventListener('message', function (event) {
+    if (event.origin !== location.origin || !event.data || event.data.type !== 'DW_EIGHT_NEW_LAUNCH') return;
+    var frame = document.getElementById('dwGameIframe');
+    var wrap = document.getElementById('dwGameFrameWrap');
+    if (!frame || event.source !== frame.contentWindow || !wrap.classList.contains('open') || wrap.dataset.gameSlug !== 'eight' || STATE.launchInFlight) return;
+    var close = wrap.querySelector('[data-act="close-game-frame"]');
+    if (close) close.click();
+    launchGameWithCreditCheck('eight', 'eight_' + crypto.randomUUID());
+  });
 
   window.launchGameWithCreditCheck = launchGameWithCreditCheck;
 
