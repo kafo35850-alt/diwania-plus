@@ -2746,10 +2746,15 @@ html.dw-game-open #dwApp { visibility: hidden; }
   }
 
   // One window for adding or editing a question: admin editor (Eight / Qaftah) and player suggestions.
+  function editorCategoryUsesQr() {
+    if (STATE.editorGameId !== 'game_eight') return false;
+    var category = STATE.categories.find(function (c) { return c.slug === STATE.editorCatSlug; });
+    return !!category && (category.isCharades || /^(charades_|imagine_scenes$)/.test(category.slug));
+  }
   function openQEditor(opts) {
     STATE.qEditor = {
       mode: opts.mode, itemId: opts.itemId || null, index: opts.index != null ? opts.index : null,
-      withMedia: opts.withMedia !== false, allowVideo: !!opts.allowVideo,
+      withMedia: opts.withMedia !== false, allowVideo: !!opts.allowVideo, qrImage: opts.mode === 'admin' && editorCategoryUsesQr(),
       points: Number(opts.points || 200), q: opts.q || '', a: opts.a || '', hint: opts.hint || '',
       qm: mediaOf(opts.qm), am: mediaOf(opts.am), busy: {}
     };
@@ -2762,6 +2767,7 @@ html.dw-game-open #dwApp { visibility: hidden; }
     var m = e[slot];
     var title = slot === 'qm' ? 'وسائط السؤال' : 'وسائط الإجابة';
     var sub = slot === 'qm' ? 'اختياري: صورة أو صوت أو فيديو يطلع مع السؤال.' : 'اختياري: صورة أو صوت أو فيديو يطلع بعد كشف الإجابة.';
+    if (e.qrImage && slot === 'qm') sub = 'ارفع الصورة هنا. يظهر QR تلقائياً عند فتح السؤال، والممثل يشوف الصورة على جواله.';
     var accept = 'image/*,audio/*,video/*';
     var lim = DiwaniyaServerKernel.loadDB().media || { videoMb: 25 };
     var formats = 'أي صيغة: صور، صوت، فيديو (لين ' + arNum(lim.videoMb) + ' ميقا)';
@@ -3795,13 +3801,14 @@ html.dw-game-open #dwApp { visibility: hidden; }
 
     if (st === 'editor') {
       var isEight = STATE.editorGameId === 'game_eight';
+      var qrCategory = editorCategoryUsesQr();
       var ePics = DiwaniyaServerKernel.loadDB().eightPics || {};
       var allEditorItems = getEditorQuestionsForCurrentSelection().map(function (it) {
         // What the game really shows: the question's own media, else the game's built-in picture for it.
         var pic = isEight ? (ePics[it.id] || []) : [];
         var seed = function (k) { return k ? { t: 'image', u: '/media/med_seed_' + k } : null; };
         return { id: it.id, points: Number(it.difficulty_points || 200), q: it.prompt_text || '', a: it.answer_text || '', hint: it.extra_info || '',
-          qm: it.qm, am: it.am, builtin: !!it.has_builtin_media, isCharades: !!it.isCharades,
+          qm: it.qm, am: it.am, builtin: !!it.has_builtin_media, isCharades: !!it.isCharades || qrCategory,
           qmShow: mediaOf(it.qm) || (it.noQm ? null : seed(pic[0])), amShow: mediaOf(it.am) || (it.noAm ? null : seed(pic[1])) };
       });
       // Easy first, then medium, then hard (stable within a level).
