@@ -7547,5 +7547,524 @@
       }
     ],
     "item_count": 24
+  },
+  {
+    "id": "cat_custom_know_the_flag",
+    "slug": "custom_know_the_flag",
+    "name": "اعرف العلم",
+    "macro_group": "إسلاميات وتاريخ وجغرافيا",
+    "sub_group": "جغرافيا",
+    "description": "شوف العلم وسمّ الدولة اللي يمثلها.",
+    "icon": "🏳️",
+    "sort_order": 92,
+    "is_visible": 1,
+    "item_count": 36,
+    "poster": "/eight-media/8d6989f9df711d7dfc00.webp",
+    "questions": [
+      {
+        "uid": "custom_know_the_flag_sa",
+        "points": 200,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "السعودية",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/86e5ab06997a6101fb79.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/86e5ab06997a6101fb79.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_eg",
+        "points": 200,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "مصر",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/be0114eda28894bb96d4.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/be0114eda28894bb96d4.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_ae",
+        "points": 200,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "الإمارات",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/3cc40d2dbc1cc9aa1144.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/3cc40d2dbc1cc9aa1144.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_kw",
+        "points": 200,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "الكويت",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/0a5c971ad8350aa067f2.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/0a5c971ad8350aa067f2.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_qa",
+        "points": 200,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "قطر",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/d08631da0c96d79e2c5e.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/d08631da0c96d79e2c5e.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_us",
+        "points": 200,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "الولايات المتحدة",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/9c508752999bd9e95e28.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/9c508752999bd9e95e28.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_gb",
+        "points": 200,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "المملكة المتحدة",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/f0e2e9ff5651d90adf3c.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/f0e2e9ff5651d90adf3c.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_fr",
+        "points": 200,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "فرنسا",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/2a6bcabc4fd5dc9ae17d.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/2a6bcabc4fd5dc9ae17d.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_jp",
+        "points": 200,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "اليابان",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/f11b6f53e961204fbed7.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/f11b6f53e961204fbed7.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_br",
+        "points": 200,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "البرازيل",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/4df8bc70783720acd653.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/4df8bc70783720acd653.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_ca",
+        "points": 200,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "كندا",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/b98861165e070e812071.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/b98861165e070e812071.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_tr",
+        "points": 200,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "تركيا",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/5e1c9d8bbc73b53c7694.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/5e1c9d8bbc73b53c7694.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_ar",
+        "points": 400,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "الأرجنتين",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/2a9bf4e5967610f445fb.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/2a9bf4e5967610f445fb.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_kr",
+        "points": 400,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "كوريا الجنوبية",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/2093e0f0074a98084d19.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/2093e0f0074a98084d19.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_za",
+        "points": 400,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "جنوب أفريقيا",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/19b0a7a00615c4bf55ca.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/19b0a7a00615c4bf55ca.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_se",
+        "points": 400,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "السويد",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/9f75ffb31452aeaa3179.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/9f75ffb31452aeaa3179.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_gr",
+        "points": 400,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "اليونان",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/a8c01fc5bb1bf80a49f9.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/a8c01fc5bb1bf80a49f9.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_pt",
+        "points": 400,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "البرتغال",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/a841889b118a77e7c1be.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/a841889b118a77e7c1be.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_pk",
+        "points": 400,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "باكستان",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/393856d3dfc7a711bdcb.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/393856d3dfc7a711bdcb.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_ma",
+        "points": 400,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "المغرب",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/6bc53823a589db8882b6.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/6bc53823a589db8882b6.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_mx",
+        "points": 400,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "المكسيك",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/ea2f3c3d65b712af5548.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/ea2f3c3d65b712af5548.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_au",
+        "points": 400,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "أستراليا",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/098f47a040b3522d4919.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/098f47a040b3522d4919.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_ch",
+        "points": 400,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "سويسرا",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/a15949f07fd849d83c72.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/a15949f07fd849d83c72.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_no",
+        "points": 400,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "النرويج",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/6552742cc0a2c8819558.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/6552742cc0a2c8819558.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_ki",
+        "points": 600,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "كيريباتي",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/11ad8a0b2d1f9d701f53.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/11ad8a0b2d1f9d701f53.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_tv",
+        "points": 600,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "توفالو",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/ef306bd170364573ba5f.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/ef306bd170364573ba5f.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_nr",
+        "points": 600,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "ناورو",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/1c9fde8f468ac3b91aad.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/1c9fde8f468ac3b91aad.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_mh",
+        "points": 600,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "جزر مارشال",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/dd027603a367538fe64e.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/dd027603a367538fe64e.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_fm",
+        "points": 600,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "ولايات ميكرونيسيا المتحدة",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/12f5e59297c8d5a29425.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/12f5e59297c8d5a29425.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_km",
+        "points": 600,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "جزر القمر",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/d3fae6ab329addcf7d24.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/d3fae6ab329addcf7d24.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_st",
+        "points": 600,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "ساو تومي وبرينسيب",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/6874565eb7259b5fd4e2.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/6874565eb7259b5fd4e2.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_gw",
+        "points": 600,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "غينيا بيساو",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/479ecf674bac381bf36e.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/479ecf674bac381bf36e.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_dm",
+        "points": 600,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "دومينيكا",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/f680dfb91a6ff942bebc.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/f680dfb91a6ff942bebc.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_ag",
+        "points": 600,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "أنتيغوا وبربودا",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/d650e2a30ca5dbee9aed.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/d650e2a30ca5dbee9aed.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_kn",
+        "points": 600,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "سانت كيتس ونيفيس",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/fb362e75e827de68c4de.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/fb362e75e827de68c4de.webp"
+        }
+      },
+      {
+        "uid": "custom_know_the_flag_vu",
+        "points": 600,
+        "q": "وش اسم الدولة اللي يمثلها هذا العلم؟",
+        "a": "فانواتو",
+        "qm": {
+          "t": "image",
+          "u": "/eight-media/6569e5a4182e889688b6.webp"
+        },
+        "am": {
+          "t": "image",
+          "u": "/eight-media/6569e5a4182e889688b6.webp"
+        }
+      }
+    ]
   }
 ]

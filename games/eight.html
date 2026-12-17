@@ -9001,7 +9001,7 @@ visualArt.innerHTML = dwMediaHtml(questionMedia) +
 if (questionMedia?.t === 'image' && col.id === 'custom_photo_closeup' && !state.modal.answerRevealed) {
 const scale = { 200: 1.55, 400: 1.7, 600: 1.85 }[Number(qObj.points)] || 1.7;
 m8SetPhotoCrop(true, scale, qObj.photoFocus || {});
-} else if (questionMedia?.t === 'image' && !String(col.id || '').startsWith('series_') && !col.isCharades && !qObj.photo && !qObj.rebus && !qObj.fantasy && !state.modal.answerRevealed) {
+} else if (questionMedia?.t === 'image' && !String(col.id || '').startsWith('series_') && col.id !== 'custom_know_the_flag' && !col.isCharades && !qObj.photo && !qObj.rebus && !qObj.fantasy && !state.modal.answerRevealed) {
 cropControls.classList.remove('hidden');
 m8SetPhotoCrop(false);
 }
